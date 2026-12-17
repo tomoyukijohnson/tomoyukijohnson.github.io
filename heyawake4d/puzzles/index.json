@@ -1,3 +1,5 @@
 [
-  { "id": "example-3333", "file": "example-3333.json" }
+  {"id": "nyumon-2222", "file": "nyumon-2222.json", "level": {"ja": "入門", "en": "Beginner"}, "size": "2×2×2×2"},
+  {"id": "shokyu-3332", "file": "shokyu-3332.json", "level": {"ja": "初級", "en": "Easy"}, "size": "3×3×3×2"},
+  {"id": "example-3333", "file": "example-3333.json", "level": {"ja": "標準", "en": "Standard"}, "size": "3×3×3×3"}
 ]

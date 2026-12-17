@@ -8,6 +8,7 @@ import {
   createBoard, checkSolution, liveCheck, statesFromSolution, longRuns, whiteComponents,
   BLACK, WHITE, UNKNOWN,
 } from '../js/engine.js';
+import { countSolutions } from '../js/solver.js';
 
 const dir = fileURLToPath(new URL('../puzzles/', import.meta.url));
 const load = (f) => JSON.parse(readFileSync(dir + f, 'utf8'));
@@ -128,4 +129,23 @@ test('every puzzle in puzzles/ loads and its solution (if any) is valid', () => 
   // no stray puzzle files missing from index.json
   const files = readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'index.json');
   assert.deepEqual(files.sort(), index.map((e) => e.file).sort());
+});
+
+test('every puzzle has exactly one solution, and it is the one in the file', () => {
+  for (const entry of load('index.json')) {
+    const p = load(entry.file);
+    const b = createBoard(p);
+    const res = countSolutions(b, 2);
+    assert.equal(res.count, 1, `${p.id}: ${res.count} solutions`);
+    if (p.solution) {
+      const black = blackSetOf(b, p.solution);
+      assert.ok(res.solutions[0].every((v, i) => v === black.has(i)), `${p.id}: solver finds a different solution`);
+    }
+  }
+});
+
+test('solver: removing every number from a puzzle leaves more than one solution', () => {
+  const p = load('nyumon-2222.json');
+  const b = createBoard({ ...p, rooms: p.rooms.map(({ clue, ...r }) => r) });
+  assert.ok(countSolutions(b, 2).count > 1);
 });

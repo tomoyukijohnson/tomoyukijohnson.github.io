@@ -40,7 +40,11 @@ async function main() {
   applyLang();
   try {
     const list = await fetchJSON('puzzles/index.json');
-    const entry = list.find((e) => e.id === params.get('p')) || list[0];
+    // ?p=<id> first, then the level played last time, else the first (easiest)
+    const entry = list.find((e) => e.id === params.get('p')) ||
+      list.find((e) => e.id === store.get('heyawake4d:puzzle')) || list[0];
+    store.set('heyawake4d:puzzle', entry.id);
+    setupLevels(list, entry);
     const puzzle = await fetchJSON('puzzles/' + entry.file);
     await loadFonts();
     start(puzzle);
@@ -71,9 +75,45 @@ function renderMessage() {
   el.textContent = message ? message.parts.map(([k, v]) => t(lang, k, v)).join(' ') : '';
 }
 
+// ---- level switch (top left): one entry per puzzle in puzzles/index.json ----
+let renderLevels = () => {};
+function setupLevels(list, current) {
+  const btn = $('#level-btn'), menu = $('#level-menu');
+  const name = (e) => (e.level && (e.level[lang] || e.level.ja)) || e.id;
+  renderLevels = () => {
+    btn.textContent = name(current);
+    menu.innerHTML = '';
+    for (const e of list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitemradio');
+      b.setAttribute('aria-checked', String(e.id === current.id));
+      b.append(name(e));
+      const size = document.createElement('span');
+      size.className = 'size';
+      size.textContent = e.size || '';
+      b.append(size);
+      b.onclick = () => {
+        if (e.id === current.id) { open(false); return; }
+        store.set('heyawake4d:puzzle', e.id);
+        const u = new URL(location.href);
+        u.searchParams.set('p', e.id);
+        location.href = u.toString();
+      };
+      menu.append(b);
+    }
+  };
+  const open = (o) => { menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
+  btn.onclick = (ev) => { ev.stopPropagation(); open(menu.hidden); };
+  document.addEventListener('pointerdown', (ev) => { if (!menu.hidden && !menu.contains(ev.target) && !btn.contains(ev.target)) open(false); });
+  document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') open(false); });
+  renderLevels();
+}
+
 function applyLang() {
   document.documentElement.lang = lang;
   document.title = t(lang, 'title');
+  renderLevels();
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(lang, el.dataset.i18n);
   // buttons get a label for screen readers and a short explanation shown on hover (see tooltips below)
   for (const el of document.querySelectorAll('[data-i18n-title]')) {
@@ -116,7 +156,9 @@ function setupTooltips() {
 
 // help dialog: game figures and the toolbar's own icons
 function fillHelp() {
-  for (const el of document.querySelectorAll('.help [data-fig]')) el.innerHTML = FIGURES[el.dataset.fig]();
+  for (const el of document.querySelectorAll('.help [data-fig]')) {
+    el.innerHTML = FIGURES[el.dataset.fig](el.closest('[data-lang]')?.dataset.lang || 'ja');
+  }
   for (const el of document.querySelectorAll('.help [data-ico]')) {
     const src = document.querySelector(el.dataset.ico);
     if (src) el.appendChild(src.cloneNode(true));

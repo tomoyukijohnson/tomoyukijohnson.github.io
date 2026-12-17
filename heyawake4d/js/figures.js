@@ -51,12 +51,20 @@ export const FIGURES = {
   // R1: two black neighbours (wrong)
   r1: () => `<div class="fig-pair">${row(['A', 'A', 'B'], ['b', 'b', 'w'], { err: [0, 1], mark: 'ng' })}${row(['A', 'A', 'B'], ['b', 'w', 'b'], { mark: 'ok' })}</div>`,
   // the three cell states
-  states: () => {
-    const xs = [10, 40, 70, 100], y = 10, cls = ['', 'black', 'white', ''];
-    let s = '<svg xmlns="http://www.w3.org/2000/svg" class="slices-svg fig fig-inline" viewBox="0 0 110 20" width="176" height="32" aria-hidden="true">';
-    xs.forEach((x, k) => {
-      s += `<g class="cell ${cls[k]}"><circle class="disc" cx="${x}" cy="${y}" r="${CR}"/></g>`;
-      if (k < 3) s += `<path class="fig-arrow" d="M${x + 10} ${y} h10 m-3 -3 l3 3 l-3 3"/>`;
+  // the cycle a tap goes through, each circle labelled
+  states: (lang = 'ja') => {
+    const names = lang === 'en' ? ['undecided', 'black', 'white', 'undecided'] : ['未定', '黒', '白', '未定'];
+    const step = lang === 'en' ? 58 : 44, x0 = 26, y = 13, cls = ['', 'black', 'white', ''];
+    const w = x0 * 2 + step * 3;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" class="slices-svg fig fig-states" viewBox="0 0 ${w} 40" width="${w * 1.6}" height="64" aria-hidden="true">`;
+    names.forEach((name, k) => {
+      const x = x0 + k * step;
+      s += `<g class="cell ${cls[k]}"><circle class="disc" cx="${x}" cy="${y}" r="${CR + 1.5}"/></g>`;
+      s += `<text class="fig-label" x="${x}" y="${y + 23}" text-anchor="middle">${name}</text>`;
+      if (k < 3) {
+        const a = x + CR + 7, b = x + step - CR - 7;
+        s += `<path class="fig-arrow" d="M${a} ${y} H${b} m-3.5 -3.5 l3.5 3.5 l-3.5 3.5"/>`;
+      }
     });
     return s + '</svg>';
   },
