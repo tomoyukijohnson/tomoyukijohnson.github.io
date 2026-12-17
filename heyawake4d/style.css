@@ -207,8 +207,8 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .rules { list-style: none; padding: 0; }
 .help .rules li { margin-bottom: 0.5rem; }
 .help .tag-r { font-family: 'LM Roman', serif; margin-right: 0.5em; }
-.help .fig { display: block; margin: 0.3rem 0 0.1rem; }
-.help .fig-pair { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; align-items: center; }
+.help .fig { display: block; margin: 0.3rem 0 0.1rem; text-align: center; }
+.help .fig-pair { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; align-items: center; justify-content: center; } /* all help diagrams are centred */
 .help .cap { display: block; color: var(--faint); }
 .help .slices-svg { width: auto; height: auto; display: inline-block; vertical-align: middle; }
 .help .slices-svg .cell { cursor: default; }
@@ -219,7 +219,15 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .ctl .fig { margin: 0; flex: none; }
 /* the tap explanation: sentence on its own line, the labelled cycle below it */
 .help .ctl li.tap-item { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
+.help .ctl li.tap-item .fig { align-self: center; } /* the 未定 → 黒 → 白 → 未定 cycle, centred */
 .help .fig-states { max-width: 100%; height: auto; }
+.help .fig-board { display: block; max-width: 100%; height: auto; margin: 0.4rem auto 0.2rem; }
+.help .fig-link { fill: none; stroke-width: 1.4; stroke-linecap: round; }
+.help .fig-link.hot { stroke-width: 2.2; }
+.help .fig-link-x { fill: none; stroke-width: 1.3; stroke-dasharray: 2.5 2; }
+.help .fig-ring { fill: none; stroke: var(--fg); stroke-width: 0.9; }
+.help .r2-notes { margin: 0.3rem 0 0; padding-left: 1.2em; }
+.help .r2-notes li { margin: 0.15rem 0; }
 .help .fig-label { font-family: var(--font-text); font-size: 9px; fill: var(--fg); }
 .help .ico { display: inline-flex; flex: none; width: 22px; height: 22px; }
 .help .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
