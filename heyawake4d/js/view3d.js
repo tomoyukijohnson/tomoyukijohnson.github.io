@@ -54,6 +54,13 @@ export class View3D {
     const el = this.renderer.domElement;
     el.className = 'view3d-canvas';
     container.appendChild(el);
+    // arrowheads of the hint arcs: flat triangles drawn over the canvas in
+    // screen space, so they look like arrows from any angle (see drawHeads)
+    this.headSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    this.headSvg.setAttribute('class', 'arc-heads');
+    this.headSvg.setAttribute('aria-hidden', 'true');
+    container.appendChild(this.headSvg);
+    this.heads = [];
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.OrthographicCamera(-V, V, V, -V, 0.1, 1000);
@@ -380,6 +387,7 @@ export class View3D {
   updateHilite() {
     this.disposeGroup(this.hiliteGroup);
     const t = this.hover ?? this.pinned;
+    this.heads = [];
     if (t !== null && this.opts.hint) {
       const { neighbours, coords } = this.board;
       for (const j of neighbours[t]) {
@@ -484,16 +492,60 @@ export class View3D {
   arc(group, i, j, color, width) {
     const q = this.pos[j];
     const pts = this.arcPoints(i, j);
-    group.add(this.polyline(pts, this.lineMat({ color, width })));
-    // arrowhead pointing into j along the curve's final direction, just outside its disc
-    const dir = q.clone().sub(pts[pts.length - 4]).normalize();
-    const head = new THREE.Mesh(
-      new THREE.ConeGeometry(0.12, 0.34, 12),
-      new THREE.MeshBasicMaterial({ color })
-    );
-    head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-    head.position.copy(q).addScaledVector(dir, -(R + 0.2));
-    group.add(head);
+    // drawn as a flat screen-space curve with an arrowhead (drawHeads), trimmed
+    // at the highlight around both cells, so it always reads as a clean arrow
+    this.heads.push({ pts, i, j, color, width });
+  }
+
+  // Hint arcs in screen space: the 3D curve (perpendicular to both faces) is
+  // projected, cut where it enters the highlight around each cell, and ends in
+  // a flat arrowhead at the target's highlight. Drawn over the canvas so the
+  // arrow is never hidden inside a disc or squashed when it comes at the viewer.
+  drawHeads() {
+    if (!this.heads.length) {
+      if (this.headSvg.firstChild) this.headSvg.textContent = '';
+      return;
+    }
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const pxPerUnit = (rect.height * this.camera.zoom) / (this.camera.top - this.camera.bottom);
+    const v = new THREE.Vector3();
+    const toScreen = (p) => { v.copy(p).project(this.camera); return [((v.x + 1) / 2) * rect.width, ((1 - v.y) / 2) * rect.height]; };
+    const halo = (c) => (R * this.depthScale[c] * this.cellScale[c] * pxPerUnit) / DISC; // radius of the highlight ring
+    const LEN = 11, HALF = 4.6;
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    // point where the polyline (from its start) first gets farther than r from c
+    const exitAt = (P, c, r) => {
+      for (let k = 1; k < P.length; k++) {
+        const d0 = dist(P[k - 1], c), d1 = dist(P[k], c);
+        if (d0 < r && d1 >= r) { const t = (r - d0) / Math.max(d1 - d0, 1e-6); return { k, p: [P[k - 1][0] + (P[k][0] - P[k - 1][0]) * t, P[k - 1][1] + (P[k][1] - P[k - 1][1]) * t] }; }
+        if (d0 >= r) return { k: k - 1, p: P[k - 1] };
+      }
+      return null;
+    };
+    let out = '';
+    for (const { pts, i, j, color, width } of this.heads) {
+      const P = pts.map(toScreen);
+      const a = toScreen(this.pos[i]), q = toScreen(this.pos[j]);
+      const start = exitAt(P, a, halo(i) + 1);
+      const R2 = [...P].reverse();
+      const tipHit = exitAt(R2, q, halo(j) + 1);
+      if (!start || !tipHit) continue;
+      const tip = tipHit.p;
+      // the arrow's base: LEN back along the curve from the tip
+      const baseHit = exitAt(R2.slice(tipHit.k).map((p) => p), tip, LEN) || { k: R2.length - 1 - tipHit.k, p: R2[R2.length - 1] };
+      const baseIdx = R2.length - 1 - (tipHit.k + baseHit.k); // index in P
+      const base = baseHit.p;
+      if (baseIdx <= start.k) continue; // too short to draw
+      const line = [start.p, ...P.slice(start.k + 1, baseIdx), base];
+      let ux = tip[0] - base[0], uy = tip[1] - base[1];
+      const L = Math.hypot(ux, uy) || 1;
+      ux /= L; uy /= L;
+      const bx = tip[0] - ux * LEN, by = tip[1] - uy * LEN;
+      out += `<path d="M${line.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L')}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      out += `<path d="M${tip[0].toFixed(1)} ${tip[1].toFixed(1)} L${(bx - uy * HALF).toFixed(1)} ${(by + ux * HALF).toFixed(1)} ` +
+        `L${(bx + uy * HALF).toFixed(1)} ${(by - ux * HALF).toFixed(1)} Z" fill="${color}"/>`;
+    }
+    this.headSvg.innerHTML = out;
   }
 
   // ---- textures ------------------------------------------------------------
@@ -703,6 +755,7 @@ export class View3D {
       }
       this.placeCells();
       this.renderer.render(this.scene, this.camera);
+      this.drawHeads();
     });
   }
 
