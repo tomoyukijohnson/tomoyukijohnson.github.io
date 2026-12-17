@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Shared article layout (every page under article/). Load it AFTER the
+   page's own <style>, so these spacing rules always win and every article
+   looks the same: the fish article's spacing is the reference.
+
+   Typography (fonts, sizes, LaTeX spacing) is in assets/site.css.
+   The table of contents on wide screens is assets/toc.js.
+   ========================================================================== */
+
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* the top of every article: a calm 4rem before the title, 6rem after the
+   header before the text begins */
+header {
+  padding-top: 4rem;
+  margin-bottom: 6rem;
+}
+header h1 { margin: 0 0 0.6rem; font-size: 2rem; line-height: 1.35; }
+header img { margin-top: 0 !important; margin-bottom: 1rem; user-select: none; -webkit-user-select: none; }
+header .meta, .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.5rem; }
+
+.content p { margin: 0 0 1rem; }
+.content h2 { margin: 2.6rem 0 1rem; scroll-margin-top: 1.5rem; }
+.content h3 { margin: 2rem 0 0.8rem; scroll-margin-top: 1.5rem; }
+
+footer {
+  margin-top: 2rem;
+  padding: 3rem 0;
+  text-align: center;
+}
+
+/* ---- table of contents (assets/toc.js), only when there is room beside the text ---- */
+.toc {
+  position: fixed; top: 6rem; width: 13rem; max-height: calc(100vh - 8rem); overflow-y: auto;
+  left: calc(50% - 350px - 13rem - 3rem); /* just left of the 700px text column */
+  font-size: 0.88rem; line-height: 1.5; display: none;
+}
+@media (min-width: 1280px) { .toc.has-items { display: block; } }
+.toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid rgba(127, 127, 127, 0.3); }
+.toc li { margin: 0; }
+.toc li.sub a { padding-left: 1.6rem; font-size: 0.95em; }
+.toc a {
+  display: block; padding: 0.3rem 0.8rem; margin-left: -1px; border-left: 2px solid transparent;
+  color: var(--muted); text-decoration: none; transition: color 0.15s, border-color 0.15s;
+}
+.toc a:hover { color: var(--fg); text-decoration: none; }
+.toc a.current { color: var(--fg); border-left-color: var(--fg); }
+
+/* the "<<<" back link: the same blue on every article */
+footer a.back-home { color: #007acc; }
+@media (prefers-color-scheme: dark) { footer a.back-home { color: #66b3ff; } }

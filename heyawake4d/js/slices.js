@@ -1,7 +1,7 @@
 // 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
 // z across and w down. Rooms are rounded rectangles, cells are small circles,
 // thick room-coloured edges inside a room and thin dashed grey edges between rooms.
-import { BLACK, WHITE } from './engine.js';
+import { BLACK, WHITE } from './engine.js?v=202612180853';
 
 const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
 const PAD = 14.17; // panel padding around the outer cells
@@ -186,9 +186,21 @@ export class SlicesView {
       if (e.button > 0) return;
       svg.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 1) start = { moved: false, multi: false, type: e.pointerType, down: { x: e.clientX, y: e.clientY } };
+      if (pts.size === 1) start = { moved: false, multi: false, long: false, type: e.pointerType, down: { x: e.clientX, y: e.clientY } };
       else start.multi = true;
       begin();
+      // long press: hold still for 450 ms (touch and pen) to pin the cell, as in the 3D view
+      clearTimeout(this.lpTimer);
+      if (pts.size === 1 && e.pointerType !== 'mouse') {
+        const g = start;
+        this.lpTimer = setTimeout(() => {
+          if (g !== start || g.moved || g.multi || pts.size !== 1) return;
+          const el = document.elementFromPoint(g.down.x, g.down.y);
+          const c = el && el.closest && el.closest('.cell');
+          g.long = true;
+          this.h.onLongPress?.(c ? Number(c.dataset.i) : null);
+        }, 450);
+      }
     });
     svg.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId)) return;
@@ -210,7 +222,8 @@ export class SlicesView {
     const end = (e) => {
       if (!pts.has(e.pointerId)) return;
       pts.delete(e.pointerId);
-      if (e.type === 'pointerup' && pts.size === 0 && !start.moved && !start.multi) {
+      clearTimeout(this.lpTimer);
+      if (e.type === 'pointerup' && pts.size === 0 && !start.moved && !start.multi && !start.long) {
         // a tap: the cell under the finger (generous hit areas in the SVG)
         const el = document.elementFromPoint(e.clientX, e.clientY);
         const c = el && el.closest && el.closest('.cell');

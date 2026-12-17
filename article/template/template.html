@@ -1,10 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<!--
+  ARTICLE TEMPLATE. Copy this folder to article/<name>/, rename the file to
+  <name>.html, then replace everything marked TODO. Read README.md (next to
+  this file) first: it lists the site's rules (fonts, languages, maths, ...).
+-->
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f9f9f9">
-    <title>Article Title</title>
+    <!-- TODO: title in both languages (the language switch swaps them) -->
+    <title>記事のタイトル</title>
+    <meta name="title-ja" content="記事のタイトル">
+    <meta name="title-en" content="Article title">
+    <!-- TODO: an SVG icon for this article (also shown in the article list), or keep the empty one -->
     <link rel="icon" href="data:,">
     <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
     <link rel="preload" href="../../fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,100 +23,55 @@
     <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
     <link rel="stylesheet" href="../../assets/site.css">
     <script defer src="../../assets/latex-spacing.js"></script>
+    <!-- language (日本語 / English): not deferred, so the right one shows from the start -->
+    <script src="../../assets/site-lang.js"></script>
     <style>
-        :root {
-            color-scheme: light dark;
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            background: #f9f9f9;
-            color: #111111;
-        }
-        @media (prefers-color-scheme: dark) {
-            body {
-                background: #1e1e1e;
-                color: #f2f2f2;
-            }
-            .container {
-                background: #1e1e1e;
-            }
-            header .title-text {
-                color: #b3b3b3;
-                font-weight:600;
-            }
-            .meta {
-                color: #999;
-            }
-            footer {
-                border-top-color: #444;
-            }
-            footer a {
-                color: #66b3ff;
-            }
-        }
-        .container {
-            max-width: 700px;
-            margin: 0 auto;
-            padding: 20px;
-            box-shadow: none;
-        }
-        header h1 {
-            margin-top: 0;
-        }
-        .title-text {
-            color: #666;
-            font-weight:600;
-        }
-        .meta {
-            color: #666;
-            font-size: 0.9rem;
-            margin-bottom: 1.5rem;
-        }
-        .content p {
-            margin-bottom: 1rem;
-        }
-        footer {
-            margin-top: 2rem;
-            padding-top: 3rem;
-            padding-bottom: 3rem;
-            text-align: center;
-        }
-        footer a {
-            color: #007acc;
-            text-decoration: none;
-        }
-        footer a:hover {
-            text-decoration: underline;
-        }
-        header img {
-            user-select: none;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            margin-bottom: 1rem;
-            margin-top: 4rem;
-        }
-        header {
-            margin-bottom: 6rem;
-        }
+        /* Styles only this article needs (figures, demos, ...). Never set
+           font-family here; spacing and layout come from article.css below. */
+        .content a { color: inherit; text-underline-offset: 0.2em; }
+        figure { margin: 1.5rem 0; text-align: center; }
+        figcaption { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
     </style>
+    <!-- shared article layout (spacing like the fish article) and the table of contents -->
+    <link rel="stylesheet" href="../../assets/article.css">
+    <script defer src="../../assets/toc.js"></script>
 </head>
 <body>
     <div class="container">
         <header>
-            <picture>
-                <source srcset="titleB.svg" media="(prefers-color-scheme: dark)">
-                <img src="title.svg" alt="Article title" style="max-width: 80%; height: auto; display: block; margin-bottom: 1rem; margin-left: 0;">
-            </picture>
-            <p class="title-text">Article Title</p>
+            <!-- TODO: title and date in both languages (or a title image, see article/fish) -->
+            <h1><span data-l="ja">記事のタイトル</span><span data-l="en" lang="en">Article title</span></h1>
+            <p class="meta"><span data-l="ja">2026年1月1日</span><span data-l="en" lang="en">January 1, 2026</span></p>
         </header>
+
         <section class="content">
-        <h2>Section Title</h2>
-        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+            <!-- Each block twice: data-l="ja" and data-l="en". Only the current
+                 language is shown. h2 / h3 headings appear in the table of contents. -->
+            <p data-l="ja">導入の文章。数式は \(v_{魚} \rightarrow v_{魚} + \delta v\) のように書き、tools/prerender_math.py で SVG にする。</p>
+            <p data-l="en" lang="en">An opening paragraph. Write maths like \(v_{\mathrm{fish}} \rightarrow v_{\mathrm{fish}} + \delta v\) and run tools/prerender_math.py to turn it into SVG.</p>
+
+            <h2 data-l="ja">最初の節</h2>
+            <h2 data-l="en" lang="en">First section</h2>
+            <p data-l="ja">本文。</p>
+            <p data-l="en" lang="en">Body text.</p>
+
+            <figure>
+                <!-- an image with a dark-mode version -->
+                <picture>
+                    <source srcset="figureD.svg" media="(prefers-color-scheme: dark)">
+                    <img src="figure.svg" alt="図の説明" data-en-alt="What the figure shows" style="max-width: 100%; height: auto;">
+                </picture>
+                <figcaption><span data-l="ja">図の説明</span><span data-l="en" lang="en">What the figure shows</span></figcaption>
+            </figure>
+
+            <h2 data-l="ja">次の節</h2>
+            <h2 data-l="en" lang="en">Next section</h2>
+            <p data-l="ja">本文。</p>
+            <p data-l="en" lang="en">Body text.</p>
         </section>
+
         <footer>
-            <p><a href="../../index.html">&lt;&lt;&lt;</a></p>
+            <p><a class="back-home" href="../../index.html" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles">&lt;&lt;&lt;</a></p>
         </footer>
     </div>
 </body>

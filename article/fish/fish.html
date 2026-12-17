@@ -258,7 +258,8 @@
            requestFullscreen (the wrapper), so these rules reshape it and
            its children to fill the screen and swap which button shows. */
         .fish-tank-wrap:fullscreen,
-        .fish-tank-wrap:-webkit-full-screen {
+        .fish-tank-wrap:-webkit-full-screen,
+        .fish-tank-wrap.pseudo-fs {
             width: 100vw;
             height: 100vh;
             display: flex;
@@ -267,20 +268,57 @@
             background: #000;
         }
         .fish-tank-wrap:fullscreen .fish-tank,
-        .fish-tank-wrap:-webkit-full-screen .fish-tank {
+        .fish-tank-wrap:-webkit-full-screen .fish-tank,
+        .fish-tank-wrap.pseudo-fs .fish-tank {
             width: 100vw;
             height: 100vh;
             max-width: none;
             aspect-ratio: unset;
         }
         .fish-tank-wrap:fullscreen .fish-fullscreen-btn,
-        .fish-tank-wrap:-webkit-full-screen .fish-fullscreen-btn {
+        .fish-tank-wrap:-webkit-full-screen .fish-fullscreen-btn,
+        .fish-tank-wrap.pseudo-fs .fish-fullscreen-btn {
             display: none;
         }
         .fish-tank-wrap:fullscreen .fish-fullscreen-exit,
-        .fish-tank-wrap:-webkit-full-screen .fish-fullscreen-exit {
+        .fish-tank-wrap:-webkit-full-screen .fish-fullscreen-exit,
+        .fish-tank-wrap.pseudo-fs .fish-fullscreen-exit {
             display: flex;
             opacity: 1;
+        }
+        /* Phones without the Fullscreen API for page elements (iPhone Safari
+           only allows it for videos): the wrapper is fixed over the whole
+           window instead, with page scrolling locked while it is open. */
+        .fish-tank-wrap.pseudo-fs {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            margin: 0 !important;
+            z-index: 1000;
+        }
+        .fish-tank-wrap.pseudo-fs .fish-tank {
+            width: 100%;
+            height: 100%;
+        }
+        .fish-tank-wrap.pseudo-fs .fish-fullscreen-exit {
+            top: calc(12px + env(safe-area-inset-top));
+            right: calc(12px + env(safe-area-inset-right));
+            width: 44px;
+            height: 44px;
+            font-size: 20px;
+        }
+        html.pseudo-fs-open, html.pseudo-fs-open body {
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+        /* a bigger tap target for the full-screen button on touch screens */
+        @media (hover: none) {
+            .fish-tank-wrap .fish-fullscreen-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 19px;
+            }
         }
         .fish-reset {
             font-size: 13px;
@@ -303,6 +341,9 @@
             }
         }
     </style>
+    <!-- shared article layout (spacing like the fish article) and the table of contents -->
+    <link rel="stylesheet" href="../../assets/article.css">
+    <script defer src="../../assets/toc.js"></script>
 </head>
 <body>
     <div class="container">
@@ -315,7 +356,8 @@
                 <source srcset="titleED.svg" media="(prefers-color-scheme: dark)">
                 <img src="titleE.svg" alt="Thinking About Schools of Fish" style="max-width: 80%; height: auto; display: block; margin-bottom: 0; margin-left: 0; padding-bottom: 10px;">
             </picture>
-<!--<p class="title-text">魚の群れを考える</p>-->            
+<!--<p class="title-text">魚の群れを考える</p>-->
+            <p class="meta"><span data-l="ja">2026年6月5日</span><span data-l="en" lang="en">June 5, 2026</span></p>            
         </header>
         <p data-l="ja">最近、魚の群れの動画を見た。すぐに<a href="https://www.youtube.com/watch?v=bqtqltqcQhw" target="_blank" rel="noopener noreferrer">魚の群れをプログラミングで再現してみる動画</a>を思い出して、土日のプロジェクトとして自力で考えてみた。ちなみにこういったモデルを<b>Boid Model</b>と呼ぶらしい。</p>
         <p data-l="en" lang="en">Recently I watched a video of a school of fish. It immediately reminded me of a <a href="https://www.youtube.com/watch?v=bqtqltqcQhw" target="_blank" rel="noopener noreferrer">video that recreates a school of fish in code</a>, so I tried to work it out myself as a weekend project. Apparently this kind of model is called a <b>Boid Model</b>.</p>
@@ -398,7 +440,7 @@
         </div>
         <h2 data-l="ja">視点のガタつきを直す</h2>
         <h2 data-l="en" lang="en">Fixing the shaky view</h2>
-        <p data-l="ja">魚の視点にしてみると、Rayが壁や障害物を検知した瞬間に視界がガタガタ震えることに気づいた。原因は主に3つ。(1) Rayが当たった瞬間に回避力が段差的にオンになり、避けた途端にRayが外れて力が消え、また群れの力で壁に向き直って再検知……という切り替えが毎フレーム繰り返されるバンバン制御になっていたこと。(2) 至近距離では力が飽和して、1フレームで進行方向がほぼ書き換わってしまうこと。(3) 衝突判定用の球がローポリなので、Rayが面をまたぐたびに反射方向（＝理想速度）が飛び飛びに変わること。</p>
+        <p data-l="ja">魚の視点にしてみると、Rayが壁や障害物を検知した瞬間に視界がガタガタ震えることに気づいた。原因は主に3つ。(1) Rayが当たった瞬間に回避力が段差的にオンになり、避けた途端にRayが外れて力が消え、また群れの力で壁に向き直って再検知…という切り替えが毎フレーム繰り返されるバンバン制御になっていたこと。(2) 至近距離では力が飽和して、1フレームで進行方向がほぼ書き換わってしまうこと。(3) 衝突判定用の球がローポリなので、Rayが面をまたぐたびに反射方向（＝理想速度）が飛び飛びに変わること。</p>
         <p data-l="en" lang="en">From the fish’s point of view, I noticed that the view shook violently the moment a ray detected a wall or an obstacle. There were three main causes. (1) The avoidance force switched on abruptly when the ray hit; as soon as the fish turned away, the ray missed and the force vanished, then the schooling force turned it back toward the wall and it was detected again. This bang-bang switching repeated every frame. (2) At close range the force saturated and rewrote the direction of travel almost completely in a single frame. (3) The collision sphere is low-poly, so every time the ray crossed from one face to the next, the reflected direction (that is, the ideal velocity) jumped.</p>
         <p data-l="ja">そこで、検知範囲の端では力が滑らかに0になるようにフェードを掛け、力の上限も下げて数フレームかけて曲がるようにし、壁からの力は毎フレーム少しずつ混ぜ込むローパスフィルタを通し、球面の法線はポリゴンの面ではなく球の式から正確に求めるようにした。外から眺める分にはほとんど分からないが、一人称では向きの震えがそのまま画面全体の揺れになるので、大きな違いが出る。</p>
         <p data-l="en" lang="en">So I faded the force smoothly to 0 at the edge of the detection range, lowered the force limit so that a turn takes several frames, passed the wall force through a low-pass filter that blends it in a little each frame, and computed the sphere’s normal exactly from the sphere’s equation instead of from its polygon faces. From outside you can hardly see the difference, but in first person any jitter in direction becomes a shake of the whole screen, so it makes a big difference.</p>
@@ -2073,11 +2115,26 @@
       function enableFullscreenToggle(wrap) {
         const enterBtn = wrap.querySelector('.fish-fullscreen-btn');
         const exitBtn = wrap.querySelector('.fish-fullscreen-exit');
+        // Fallback when the browser has no Fullscreen API for this element
+        // (iPhone Safari) or refuses the request: fill the window with CSS.
+        const pseudo = (on) => {
+          wrap.classList.toggle('pseudo-fs', on);
+          document.documentElement.classList.toggle('pseudo-fs-open', on);
+          requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        };
+        const onKey = (e) => { if (e.key === 'Escape' && wrap.classList.contains('pseudo-fs')) pseudo(false); };
+        document.addEventListener('keydown', onKey);
         enterBtn.addEventListener('click', () => {
           const request = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
-          if (request) request.call(wrap);
+          const enabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+          if (!request || !enabled) { pseudo(true); return; }
+          try {
+            const p = request.call(wrap);
+            if (p && p.catch) p.catch(() => pseudo(true));
+          } catch { pseudo(true); }
         });
         exitBtn.addEventListener('click', () => {
+          if (wrap.classList.contains('pseudo-fs')) { pseudo(false); return; }
           const exit = document.exitFullscreen || document.webkitExitFullscreen;
           if (exit) exit.call(document);
         });

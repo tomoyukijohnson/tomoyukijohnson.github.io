@@ -2,7 +2,17 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- app-like on phones: the page itself never zooms (the puzzle has its own zoom) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
+  <!-- "Add to Home Screen" opens it full screen, like an app -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="4Dへやわけ">
+  <link rel="apple-touch-icon" href="icon-180.png">
   <title>4D Heyawake</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
@@ -13,8 +23,8 @@
   <link rel="preload" href="../fonts/harano-aji/gothic-000.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../assets/site.css">
   <script defer src="../assets/latex-spacing.js"></script>
-  <link rel="stylesheet" href="fonts/latex.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fonts/latex.css?v=202612180853">
+  <link rel="stylesheet" href="style.css?v=202612180853">
   <script type="importmap">
     {
       "imports": {
@@ -23,19 +33,22 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=202612180853"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
   <div class="corner-tl">
     <a id="back" class="iconbtn" href="../index.html" data-i18n-title="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
-    <button id="view-toggle" type="button" class="iconbtn view-toggle">
-      <span class="when-3d"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></span><span class="when-slices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span></button>
     <!-- level (puzzle) switch: filled in from puzzles/index.json -->
     <div class="level">
       <button id="level-btn" type="button" class="level-btn" data-i18n-title="level" aria-haspopup="menu" aria-expanded="false"></button>
       <div id="level-menu" class="lang-menu level-menu" role="menu" hidden></div>
     </div>
+  </div>
+  <!-- 3D / slices: both choices written out, the current one filled -->
+  <div id="view-switch" class="view-switch" role="group">
+    <button type="button" data-view-pick="3d" data-i18n="view3dShort" data-i18n-title="to3d" aria-pressed="true">3D</button>
+    <button type="button" data-view-pick="slices" data-i18n="viewSlicesShort" data-i18n-title="toSlices" aria-pressed="false">スライス</button>
   </div>
   <div class="corner-tr">
     <span id="timer" class="timer">0:00</span>
@@ -111,7 +124,7 @@
         <ul class="ctl">
           <li class="tap-item"><span>マスをタップ（クリック）するたびに色が変わる。</span><span class="fig" data-fig="states"></span></li>
           <li><i class="ico" data-ico="#hint svg"></i><span>ヒント：カーソルを乗せた（スマホでは長押しした）マスの隣を光らせる。</span></li>
-          <li><i class="ico" data-ico="#view-toggle .when-3d svg"></i><i class="ico" data-ico="#view-toggle .when-slices svg"></i><span>3D 表示とスライス表示を切り替える。</span></li>
+          <li class="noicon"><span>上の「3D｜スライス」で、3D 表示とスライス表示を切り替える。</span></li>
           <li><i class="ico" data-ico="#opts-btn svg"></i><span>表示の設定：ライン表示、点線、透視、間隔、注目、視点リセット。</span></li>
           <li><i class="ico" data-ico="#check svg"></i><span>チェック：盤面がルールを満たしているかを調べる。</span></li>
           <li><i class="ico" data-ico="#show-solution svg"></i><span>正解の盤面を表示する。</span></li>
@@ -145,7 +158,7 @@
         <ul class="ctl">
           <li class="tap-item"><span>Each tap (click) on a cell changes its colour:</span><span class="fig" data-fig="states"></span></li>
           <li><i class="ico" data-ico="#hint svg"></i><span>Hint: light up the neighbours of the hovered (long-pressed on a phone) cell.</span></li>
-          <li><i class="ico" data-ico="#view-toggle .when-3d svg"></i><i class="ico" data-ico="#view-toggle .when-slices svg"></i><span>Switch between the 3D view and the slices view.</span></li>
+          <li class="noicon"><span>Switch between the 3D view and the slices view with “3D | Slices” at the top.</span></li>
           <li><i class="ico" data-ico="#opts-btn svg"></i><span>View options: lines, dashed lines, X-ray, spread, focus, reset view.</span></li>
           <li><i class="ico" data-ico="#check svg"></i><span>Check the board against the rules.</span></li>
           <li><i class="ico" data-ico="#show-solution svg"></i><span>Show the solution.</span></li>

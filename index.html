@@ -59,10 +59,15 @@
             outline: none;
         }
         .entry-title {
+            display: flex; align-items: center; gap: 0.55rem;
             margin: 0 0 0.35rem;
             font-size: 1.35rem;
             font-weight: 600;
             line-height: 1.4;
+        }
+        /* the article's own icon (SVG, so it stays sharp), centred on the title */
+        .entry-icon {
+            flex: none; width: 1.05em; height: 1.05em; display: block;
         }
         .entry .meta {
             margin: 0;
@@ -91,13 +96,13 @@
         <ol class="backlog">
             <li>
                 <a class="entry" href="article/heyawake/heyawake.html">
-                    <h2 class="entry-title"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></h2>
+                    <h2 class="entry-title"><img class="entry-icon" src="heyawake4d/icon.svg" alt="" width="22" height="22"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></h2>
                     <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
                 </a>
             </li>
             <li>
                 <a class="entry" href="article/fish/fish.html">
-                    <h2 class="entry-title"><span data-l="ja">魚の群れを考える</span><span data-l="en" lang="en">Thinking About Schools of Fish</span></h2>
+                    <h2 class="entry-title"><img class="entry-icon" src="article/fish/icon.svg" alt="" width="22" height="22"><span data-l="ja">魚の群れを考える</span><span data-l="en" lang="en">Thinking About Schools of Fish</span></h2>
                     <p class="meta"><span data-l="ja">2026年6月5日</span><span data-l="en" lang="en">June 5, 2026</span></p>
                 </a>
             </li>

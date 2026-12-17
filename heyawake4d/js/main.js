@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js';
-import { View3D } from './view3d.js';
-import { SlicesView } from './slices.js';
-import { t } from './i18n.js';
-import { FIGURES } from './figures.js';
+} from './engine.js?v=202612180853';
+import { View3D } from './view3d.js?v=202612180853';
+import { SlicesView } from './slices.js?v=202612180853';
+import { t } from './i18n.js?v=202612180853';
+import { FIGURES } from './figures.js?v=202612180853';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -16,7 +16,7 @@ const $ = (sel) => document.querySelector(sel);
 const params = new URLSearchParams(location.search);
 // the language is shared with the rest of the site (assets/site-lang.js uses the same key)
 let lang = params.get('lang') || store.get('site:lang') || store.get('heyawake4d:lang') ||
-  ((navigator.language || '').startsWith('ja') ? 'ja' : 'en');
+  (((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en'); // the device language
 if (!['ja', 'en'].includes(lang)) lang = 'en';
 
 const GROUP_COLORS = ['#ff7f0e', '#9467bd', '#17becf', '#e377c2', '#8c564b', '#bcbd22'];
@@ -33,6 +33,15 @@ function loadFonts() {
   const wanted = ['16px "LM Roman"', '700 16px "LM Sans"', '16px "LM Math"'].map((f) => document.fonts.load(f, '0w=\u{1D464}'));
   return Promise.race([Promise.allSettled(wanted), new Promise((r) => setTimeout(r, 2500))]);
 }
+
+// iPhone Safari ignores user-scalable=no; cancelling its gesture events (and
+// multi-finger touch moves outside the puzzle) keeps the page from zooming.
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+}
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1 && !e.target.closest('.slices-svg, .view3d-canvas')) e.preventDefault();
+}, { passive: false });
 
 async function main() {
   setupTooltips();
@@ -114,7 +123,11 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.title = t(lang, 'title');
   renderLevels();
-  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(lang, el.dataset.i18n);
+  // a missing translation never shows its key: the element keeps its own text
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const v = t(lang, el.dataset.i18n);
+    if (v !== el.dataset.i18n) el.textContent = v;
+  }
   // buttons get a label for screen readers and a short explanation shown on hover (see tooltips below)
   for (const el of document.querySelectorAll('[data-i18n-title]')) {
     el.removeAttribute('title');
@@ -234,15 +247,18 @@ function start(puzzle) {
       cycle(i);
     },
     onHover(i) { setHover(i); },
-    onLongPress(i) {
-      pinned = i === pinned ? null : i;
-      if (i !== null) select(i);
-      view.setPinned(pinned);
-      showCellInfo(pinned);
-      renderSlices();
-      if (i !== null && navigator.vibrate) navigator.vibrate(12);
-    },
+    onLongPress: (i) => longPress(i),
   });
+  // long press (both views): pin the cell, showing its coordinates and, with
+  // the hint on, its neighbours
+  function longPress(i) {
+    pinned = i === pinned ? null : i;
+    if (i !== null) select(i);
+    view.setPinned(pinned);
+    showCellInfo(pinned);
+    renderSlices();
+    if (i !== null && navigator.vibrate) navigator.vibrate(12);
+  }
   let slices = null;
   const renderSlices = () => slices && slices.render(game.states, currentFeedback, hint ? hover ?? pinned : null, selected);
 
@@ -462,14 +478,11 @@ function start(puzzle) {
     $('#slices-wrap').hidden = mode !== 'slices';
     document.body.dataset.view = mode;
     viewMode = mode;
-    const vt = $('#view-toggle');
-    vt.dataset.i18nTitle = mode === '3d' ? 'toSlices' : 'to3d';
-    vt.setAttribute('aria-label', t(lang, vt.dataset.i18nTitle));
-    vt.dataset.tip = t(lang, 'tip_' + vt.dataset.i18nTitle);
+    for (const b of document.querySelectorAll('[data-view-pick]')) b.setAttribute('aria-pressed', String(b.dataset.viewPick === mode));
     setOpts(false);
     if (mode === 'slices' && !slices) {
       slices = new SlicesView($('#slices-wrap'), board, {
-        onTap: (i) => cycle(i), onHover: setHover,
+        onTap: (i) => cycle(i), onHover: setHover, onLongPress: (i) => longPress(i),
         onZoom: (z) => { $('#slices-fit').hidden = !z; },
       });
     }
@@ -478,7 +491,7 @@ function start(puzzle) {
   };
   let viewMode = '3d';
   $('#slices-fit').onclick = () => slices && slices.resetZoom();
-  $('#view-toggle').onclick = () => setViewMode(viewMode === '3d' ? 'slices' : '3d');
+  for (const b of document.querySelectorAll('[data-view-pick]')) b.onclick = () => setViewMode(b.dataset.viewPick);
   setViewMode(store.get('heyawake4d:view') === 'slices' ? 'slices' : '3d');
 
   // language, help
@@ -541,6 +554,12 @@ function start(puzzle) {
   // draw them again with the right fonts
   document.fonts.addEventListener('loadingdone', () => view.refreshTextures());
   document.fonts.ready.then(() => view.refreshTextures());
+
+  // first visit: open the explanation straight away (once; the ? button opens it later)
+  if (!store.get('heyawake4d:helpSeen')) {
+    store.set('heyawake4d:helpSeen', '1');
+    $('#help').showModal();
+  }
 
   // for debugging in the console
   window.heyawake = { board, game, view };

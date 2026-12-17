@@ -16,7 +16,7 @@
   };
   const valid = (v) => v === 'ja' || v === 'en';
   const q = new URLSearchParams(location.search).get('lang');
-  let lang = valid(q) ? q : valid(store.get()) ? store.get() : ((navigator.language || '').startsWith('ja') ? 'ja' : 'en');
+  let lang = valid(q) ? q : valid(store.get()) ? store.get() : (((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en'); // the device language
   document.documentElement.lang = lang;
 
   const original = new Map(); // element -> { attr: value in the page's own language }

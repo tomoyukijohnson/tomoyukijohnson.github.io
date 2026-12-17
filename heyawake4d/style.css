@@ -80,7 +80,7 @@ body {
 
 /* ---- text: plain black, no backgrounds ---- */
 .message {
-  position: fixed; top: calc(18px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(58px + env(safe-area-inset-top)); /* just under the 3D | スライス switch */ left: 50%; transform: translateX(-50%);
   margin: 0; max-width: min(560px, calc(100vw - 200px)); text-align: center;
   font-size: 0.9rem; line-height: 1.45; z-index: 2; pointer-events: none;
 }
@@ -108,9 +108,6 @@ body {
   display: flex; align-items: center; gap: 2px; z-index: 3;
 }
 .toolbar .sep { width: 1px; height: 22px; background: var(--fg); opacity: 0.25; margin: 0 6px; }
-.view-toggle .when-slices, body[data-view='slices'] .view-toggle .when-3d { display: none; }
-body[data-view='slices'] .view-toggle .when-slices { display: inline-flex; }
-.view-toggle span { display: inline-flex; }
 body[data-view='slices'] .only-3d, body[data-view='slices'] .axes { display: none; }
 body:not([data-view='slices']) .only-slices { display: none; }
 
@@ -199,7 +196,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help h2 { margin: 0 0 0.5rem; }
 .help h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
 .help p, .help ul, .help ol { margin: 0.25rem 0; }
-.help .key { border-left: 2px solid var(--fg); padding: 0.1rem 0 0.1rem 0.7rem; }
+.help .key { margin: 0.4rem 0; }
 /* maths set like LaTeX: math italic variables, Computer Modern numbers */
 .help var { font-family: 'LM Math', serif; font-style: normal; font-size: 1.12em; }
 .help .tex { font-family: 'LM Roman', 'LM Math', serif; font-size: 1.08em; }
@@ -237,8 +234,12 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help section[data-lang] { display: none; }
 :root[lang='ja'] .help section[data-lang='ja'],
 :root[lang='en'] .help section[data-lang='en'] { display: block; }
-.help { position: relative; }
-.help-close { position: absolute; top: 8px; right: 8px; }
+/* only the text scrolls; the close button stays in the top right corner */
+.help { position: relative; overflow: hidden; }
+.help[open] { display: flex; flex-direction: column; }
+.help-body { overflow-y: auto; max-height: calc(100dvh - 34px); overscroll-behavior: contain; }
+.help-body > section > h2 { padding-right: 48px; }
+.help-close { position: absolute; top: 8px; right: 8px; z-index: 2; background: var(--paper); }
 
 /* hover explanations for the icon buttons */
 .tip {
@@ -287,4 +288,30 @@ body:not([data-view='slices']) .only-slices { display: none; }
 @media (max-width: 1040px) {
   .cellinfo { bottom: calc(58px + env(safe-area-inset-bottom)); }
   .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}
+
+/* ---- app-like on phones ----
+   No page zoom, no double-tap zoom, no pull-to-refresh or rubber-band
+   bounce: every touch goes to the puzzle (it has its own pinch zoom).
+   Only the help text keeps vertical scrolling. */
+html, body { overscroll-behavior: none; touch-action: none; }
+.help-body, .opts, .lang-menu { touch-action: pan-y; }
+button, a, input, label { touch-action: manipulation; }
+
+/* ---- 3D | スライス switch, top centre ---- */
+.view-switch {
+  position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3;
+  display: inline-flex; padding: 3px; border: 1px solid var(--fg); border-radius: 999px; background: var(--space);
+}
+.view-switch button {
+  font: inherit; font-size: 0.92rem; color: var(--fg); background: transparent; border: 0; cursor: pointer;
+  min-width: 4.6em; height: 30px; padding: 0 0.9em; border-radius: 999px; transition: background-color 0.15s, color 0.15s;
+}
+.view-switch button[aria-pressed='true'] { background: var(--fg); color: var(--space); }
+.view-switch button[aria-pressed='false']:hover { background: var(--hover); }
+/* narrow phones: its own row under the top icons, and the puzzle starts below it */
+@media (max-width: 520px) {
+  .view-switch { top: calc(56px + env(safe-area-inset-top)); }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(100px + env(safe-area-inset-top)); }
+  .message { top: calc(104px + env(safe-area-inset-top)); }
 }
