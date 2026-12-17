@@ -45,7 +45,10 @@ export class View3D {
     this.colors = { fg: '#222', faint: '#999', box: '#c7c7c7', undecided: UNDECIDED, blackEdge: '#000000', dark: false };
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    this.texRes = 128; // texture size for cell / label images; grows with on-screen size (sharpTextures)
+    // Cell and label images are drawn once, large (512 px), and the GPU scales
+    // them down with mipmaps: sharp at every zoom level, and zooming never has
+    // to redraw anything (no stutter).
+    this.texRes = 512;
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setClearColor(0x000000, 0);
     const el = this.renderer.domElement;
@@ -529,10 +532,8 @@ export class View3D {
       g.setLineDash([]);
     }
     g.fillStyle = o.textColor;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
     g.font = o.serif ? `400 70px ${SERIF}` : `700 42px ${SANS}`;
-    g.fillText(o.text, c, c + (o.serif ? 4 : 2));
+    fillCentered(g, o.text, c, c);
     return this.cacheTex(key, cv);
   }
 
@@ -546,11 +547,18 @@ export class View3D {
     const g = cv.getContext('2d');
     g.scale(k, k);
     g.fillStyle = color;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
     g.font = `400 42px ${MATH}`;
-    g.fillText(text, 128, 34);
+    fillCentered(g, text, 128, 32);
     return this.cacheTex(key, cv);
+  }
+
+  // Redraw every cell / label image, e.g. once the LaTeX fonts have arrived
+  // (images drawn before that used a fallback font).
+  refreshTextures() {
+    for (const tex of this.texCache.values()) tex.dispose();
+    this.texCache.clear();
+    this.layout();
+    this.updateCells();
   }
 
   cacheTex(key, cv) {
@@ -570,33 +578,50 @@ export class View3D {
     if (!el) return;
     const { r, u } = this.cameraAxes();
     const AX = this.colors.dark ? AXIS_COLORS_DARK : AXIS_COLORS; // lighter on a dark background
-    const L = 34, ox = 58, oy = 56; // origin kept ~50px from every edge so labels never clip
+    // smaller and tighter to the corner on phones; the origin is always just
+    // far enough from the edges that a label never clips (L + gap + half a letter)
+    const small = (this.container.clientWidth || innerWidth) < 640;
+    const L = small ? 26 : 34, GAP = 8, ox = L + GAP + 9, oy = L + GAP + 6;
+    this.legendL = L;
     const toScreen = (v) => [v.dot(r) * L, -v.dot(u) * L];
+    const { dir } = this.cameraAxes();
     const axes = [
       [MATH_LETTER.x, new THREE.Vector3(1, 0, 0), AX[0]],
       [MATH_LETTER.y, new THREE.Vector3(0, -1, 0), AX[1]],
       [MATH_LETTER.z, new THREE.Vector3(0, 0, -1), AX[2]],
     ];
-    let svg = `<defs>${AX.map((c, k) =>
-      `<marker id="ah${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
-    axes.forEach(([name, v, color], k) => {
+    // axes pointing away from the viewer first (and lighter), so nearer ones sit on top
+    axes.sort((p, q) => p[1].dot(dir) - q[1].dot(dir));
+    let svg = '';
+    for (const [name, v, color] of axes) {
       const [dx, dy] = toScreen(v);
       const len = Math.hypot(dx, dy);
-      if (len < 3) {
-        svg += `<circle cx="${ox}" cy="${oy}" r="3" fill="${color}"/>`;
-      } else {
-        svg += `<line x1="${ox}" y1="${oy}" x2="${ox + dx}" y2="${oy + dy}" stroke="${color}" stroke-width="1.6" marker-end="url(#ah${k})"/>`;
+      const away = v.dot(dir) < 0;
+      const op = away ? 0.7 : 1;
+      if (len < 4) {
+        // pointing straight at / away from the viewer: just a dot
+        svg += `<circle cx="${ox}" cy="${oy}" r="2.6" fill="${color}" opacity="${op}"/>`;
+        svg += `<text x="${ox + 9}" y="${oy + 4}" fill="${color}" opacity="${op}" class="axis-name">${name}</text>`;
+        continue;
       }
-      const lx = ox + dx * (len < 3 ? 0 : 1 + 9 / Math.max(len, 1)) + (len < 3 ? 7 : 0);
-      const ly = oy + dy * (len < 3 ? 0 : 1 + 9 / Math.max(len, 1)) + 4;
-      svg += `<text x="${lx}" y="${ly}" fill="${color}" text-anchor="middle" class="axis-name">${name}</text>`;
-    });
+      const ux = dx / len, uy = dy / len;
+      // the head shrinks with the axis, so a foreshortened axis never looks odd
+      const h = Math.min(7, len * 0.45), hw = h * 0.42;
+      const tx = ox + dx, ty = oy + dy, bx = tx - ux * h, by = ty - uy * h;
+      svg += `<g opacity="${op}">` +
+        `<line x1="${ox}" y1="${oy}" x2="${bx}" y2="${by}" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>` +
+        `<path d="M${tx} ${ty} L${bx - uy * hw} ${by + ux * hw} L${bx + uy * hw} ${by - ux * hw} Z" fill="${color}"/>` +
+        `<text x="${tx + ux * GAP}" y="${ty + uy * GAP + 4}" fill="${color}" text-anchor="middle" class="axis-name">${name}</text></g>`;
+    }
     // w: the cubes go along world x, so the arrow simply points the way +x
     // currently points on screen (right, or left when the view is turned round)
-    const wy = oy + 34, wSign = r.x >= 0 ? 1 : -1;
-    const [w0, w1] = wSign > 0 ? [ox + 46, ox + 92] : [ox + 92, ox + 46];
-    svg += `<line x1="${w0}" y1="${wy}" x2="${w1}" y2="${wy}" stroke="${AX[3]}" stroke-width="2" marker-end="url(#ah3)"/>`;
-    svg += `<text x="${ox + 100}" y="${wy + 4}" fill="${AX[3]}" class="axis-name">${MATH_LETTER.w}</text>`;
+    const wy = oy + L + GAP, wSign = r.x >= 0 ? 1 : -1, WL = small ? 36 : 46;
+    const wa = ox + L * 0.4, wb = wa + WL;
+    const [w0, w1] = wSign > 0 ? [wa, wb] : [wb, wa];
+    const wu = wSign, wh = 7, whw = 3;
+    svg += `<line x1="${w0}" y1="${wy}" x2="${w1 - wu * wh}" y2="${wy}" stroke="${AX[3]}" stroke-width="2"/>` +
+      `<path d="M${w1} ${wy} L${w1 - wu * wh} ${wy - whw} L${w1 - wu * wh} ${wy + whw} Z" fill="${AX[3]}"/>`;
+    svg += `<text x="${wb + 8}" y="${wy + 4}" fill="${AX[3]}" class="axis-name">${MATH_LETTER.w}</text>`;
     el.innerHTML = svg;
   }
 
@@ -643,35 +668,26 @@ export class View3D {
     this.camera.updateProjectionMatrix();
     this.resolution.set(w, h);
     for (const m of this.lineMats) m.resolution.set(w, h);
+    this.drawLegend(); // phone / desktop size
     this.requestRender();
   }
 
   // Device pixels per CSS pixel, including browser zoom and pinch zoom on
   // phones (visualViewport.scale), so the canvas stays sharp when zoomed.
   pixelRatio() {
+    // at most 2x normally (3x phone screens would cost over twice the pixels
+    // for little visible gain); more only while the page itself is pinch-zoomed
     const vv = window.visualViewport ? window.visualViewport.scale : 1;
-    return Math.min((window.devicePixelRatio || 1) * Math.max(1, vv), 4);
+    return Math.min(Math.min(window.devicePixelRatio || 1, 2) * Math.max(1, vv), 3);
   }
 
-  // WebGL cannot draw vectors, so the disc and label images are redrawn at the
-  // size they appear on screen (128 to 1024 px, in powers of two) whenever the
-  // zoom crosses a step: zooming in never shows blurry, stretched pixels.
+  // keep the canvas at the screen's real pixel density (browser / pinch zoom)
   sharpTextures() {
     const pr = this.pixelRatio();
     if (Math.abs(pr - this.renderer.getPixelRatio()) > 1e-3) {
       this.renderer.setPixelRatio(pr);
       this.resize();
     }
-    const h = this.container.clientHeight || 1;
-    const pxPerUnit = (h * this.camera.zoom) / (this.camera.top - this.camera.bottom);
-    const spritePx = ((2 * R * 1.25) / DISC) * pxPerUnit * pr; // largest disc (hovered) in device pixels
-    const res = Math.min(1024, Math.max(128, 2 ** Math.ceil(Math.log2(spritePx))));
-    if (res === this.texRes) return;
-    this.texRes = res;
-    for (const tex of this.texCache.values()) tex.dispose();
-    this.texCache.clear();
-    this.layout(); // rebuilds the w labels
-    this.updateCells();
   }
 
   requestRender() {
@@ -818,4 +834,15 @@ export class View3D {
       });
     }
   }
+}
+
+// Draw text with its ink (not its font box) centred on (cx, cy), so numbers and
+// letters sit exactly in the middle of the disc whatever font metrics are used.
+function fillCentered(g, text, cx, cy) {
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+  const m = g.measureText(text);
+  const x = cx + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2;
+  const y = cy + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+  g.fillText(text, x, y);
 }

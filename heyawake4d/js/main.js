@@ -495,6 +495,11 @@ function start(puzzle) {
   if (game.solved) setMessages([['solved', { t: fmtTime(game.elapsed) }]], 'ok solved');
   else setMessages([], '');
 
+  // if the LaTeX fonts arrive after the images were drawn (slow first visit),
+  // draw them again with the right fonts
+  document.fonts.addEventListener('loadingdone', () => view.refreshTextures());
+  document.fonts.ready.then(() => view.refreshTextures());
+
   // for debugging in the console
   window.heyawake = { board, game, view };
 }
