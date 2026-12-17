@@ -1,0 +1,262 @@
+/* Minimal, black and white: colour is used only inside the puzzle itself.
+   Undecided cells are light blue. */
+:root {
+  color-scheme: light dark;
+  --space: var(--bg); /* page background: the site's own (assets/site.css), light and dark */
+  --paper: #ffffff;   /* popover / dialog surface */
+  --fg: #111111;
+  --faint: #9a9a9a;
+  --box: #bfc6cc;
+  --hover: rgba(0, 0, 0, 0.07);
+  --undecided: #cfe5f7;   /* light blue: cells not yet marked */
+  --black-edge: #000000;  /* outline of black cells */
+  --dark: 0;
+  /* fonts come from ../assets/site.css, shared by the whole site */
+  --sans: var(--font-text);
+  --serif: var(--font-text);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #262626;
+    --fg: #f2f2f2;
+    --faint: #7c8288;
+    --box: #46505a;
+    --hover: rgba(255, 255, 255, 0.1);
+    --undecided: #b7d2ea;
+    --black-edge: #a0a0a0; /* black cells stay visible on the dark background */
+    --dark: 1;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  /* a game, not a document: no text selection or long-press callouts */
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  background: var(--space);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 15px;
+  height: 100dvh;
+  overflow: hidden;
+}
+[hidden] { display: none !important; }
+
+/* ---- icon buttons ---- */
+.iconbtn {
+  width: 40px; height: 40px;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: none; border-radius: 50%;
+  background: transparent; color: var(--fg);
+  cursor: pointer; touch-action: manipulation; text-decoration: none;
+}
+.iconbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.iconbtn:hover:not(:disabled) { background: var(--hover); }
+.iconbtn:disabled { opacity: 0.25; cursor: default; }
+.iconbtn[aria-expanded='true'], .iconbtn[aria-pressed='true'] { background: var(--fg); color: var(--space); }
+:focus-visible { outline: 1.5px solid var(--fg); outline-offset: 2px; }
+.textbtn {
+  font: inherit; font-size: 0.88rem; color: var(--fg); background: transparent;
+  border: 1px solid var(--fg); border-radius: 4px; padding: 0.3em 0.8em; cursor: pointer;
+}
+
+/* ---- corners ---- */
+.corner-tl { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 8px; z-index: 3; display: flex; align-items: center; gap: 2px; }
+.corner-tr { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 3; display: flex; align-items: center; gap: 2px; }
+.timer { font-family: 'LM Roman', var(--serif); font-variant-numeric: tabular-nums; font-size: 0.95rem; margin-right: 6px; }
+
+/* ---- board ---- */
+.stage-wrap { position: fixed; top: 56px; bottom: 64px; left: 0; right: 0; }
+.stage {
+  position: absolute; inset: 0;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.view3d-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.axes { position: absolute; left: 6px; bottom: 0; pointer-events: none; overflow: visible; }
+.axes .axis-name { font-family: 'LM Math', 'LM Roman', serif; font-size: 16px; }
+.axes .axis-w { font-family: var(--serif); font-size: 12.5px; }
+
+/* ---- text: plain black, no backgrounds ---- */
+.message {
+  position: fixed; top: calc(18px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  margin: 0; max-width: min(560px, calc(100vw - 200px)); text-align: center;
+  font-size: 0.9rem; line-height: 1.45; z-index: 2; pointer-events: none;
+}
+.message.solved { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; }
+.cellinfo {
+  position: fixed; right: 16px; bottom: calc(22px + env(safe-area-inset-bottom));
+  margin: 0; font-size: 1rem; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+/* room letter badge, as on the slices view */
+.room-tag {
+  display: inline-block; font-family: 'LM Sans', sans-serif; font-weight: 700; font-size: 0.78em;
+  line-height: 1; padding: 0.18em 0.32em 0.14em; border: 1px solid; border-radius: 3px;
+  background: #fff;
+  /* centred on the kanji: 'middle' puts the box centre at half the Latin
+     x-height (0.215em); the Japanese em box is centred at 0.351em
+     ((0.88 - 0.12) / 2 x 0.924715), so lift it; the exact value was
+     measured against the kanji's em box in Chrome */
+  vertical-align: middle; position: relative; top: -0.22em; /* measured in Chrome */
+}
+
+/* ---- bottom toolbar: icons only ---- */
+.toolbar {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 2px; z-index: 3;
+}
+.toolbar .sep { width: 1px; height: 22px; background: var(--fg); opacity: 0.25; margin: 0 6px; }
+.view-toggle .when-slices, body[data-view='slices'] .view-toggle .when-3d { display: none; }
+body[data-view='slices'] .view-toggle .when-slices { display: inline-flex; }
+.view-toggle span { display: inline-flex; }
+body[data-view='slices'] .only-3d, body[data-view='slices'] .axes { display: none; }
+body:not([data-view='slices']) .only-slices { display: none; }
+
+/* ---- view options popover ---- */
+.opts {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 4;
+  display: flex; flex-direction: column; gap: 0.55rem; align-items: flex-start;
+  background: var(--paper); border: 1px solid var(--fg); border-radius: 6px;
+  padding: 0.8rem 1rem; font-size: 0.88rem;
+}
+.opts label { display: inline-flex; align-items: center; gap: 0.4em; cursor: pointer; }
+.opts input[type='checkbox'], .opts input[type='range'] { accent-color: var(--fg); }
+.opts .slider input { width: 8rem; }
+.focus-row { display: flex; align-items: center; gap: 0.5rem; }
+.segmented { display: inline-flex; }
+.segmented button {
+  font: inherit; font-size: 0.82rem; color: var(--fg); background: transparent;
+  border: 1px solid var(--fg); margin-left: -1px; padding: 0.2em 0.6em; cursor: pointer;
+}
+.segmented button:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.segmented button:last-child { border-radius: 0 4px 4px 0; }
+.segmented button[aria-pressed='true'] { background: var(--fg); color: var(--paper); }
+
+/* phones: keep the corners clear of the toolbar */
+@media (max-width: 640px) {
+  .message { top: calc(56px + env(safe-area-inset-top)); max-width: calc(100vw - 32px); }
+  .iconbtn { width: 38px; height: 38px; }
+}
+
+/* ---- slices view (SVG, styled like the TikZ diagram) ---- */
+.slices-wrap { position: fixed; top: 56px; bottom: 64px; left: 0; right: 0; overflow: hidden; padding: 4px 12px 8px; }
+.slices { width: 100%; height: 100%; }
+/* pinch / wheel zoom and drag pan happen inside the SVG, never on the page */
+.slices-svg { touch-action: none; user-select: none; -webkit-user-select: none; }
+.slices-wrap.zoomed .slices-svg { cursor: grab; }
+.slices-wrap.zoomed .slices-svg:active { cursor: grabbing; }
+/* when zoomed, the diagram fades out at the top and bottom edges instead of
+   being cut off hard under the icons */
+.slices-wrap::before, .slices-wrap::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 28px; z-index: 1;
+  pointer-events: none; opacity: 0; transition: opacity 0.2s;
+}
+.slices-wrap::before { top: 0; background: linear-gradient(var(--space), transparent); }
+.slices-wrap::after { bottom: 0; background: linear-gradient(transparent, var(--space)); }
+.slices-wrap.zoomed::before, .slices-wrap.zoomed::after { opacity: 1; }
+.slices-svg { display: block; width: 100%; height: 100%; } /* scales to fit, never scrolls */
+.slices-svg .math { font-family: 'LM Math', 'LM Roman', serif; font-size: 10px; fill: var(--fg); }
+.slices-svg .panel { fill: none; stroke: var(--box); stroke-width: 0.5; }
+.slices-svg .room { stroke-width: 0.7; }
+.slices-svg .edge { stroke-width: 1.5; }
+.slices-svg .edge-x { stroke: #8c8c8c; stroke-width: 0.5; stroke-dasharray: 1.5 1.5; }
+.slices-svg .cell { cursor: pointer; }
+.slices-svg .hit { fill: transparent; }
+.slices-svg .disc { fill: var(--undecided); stroke: #595959; stroke-width: 0.5; }
+.slices-svg .cell.white .disc { fill: #fff; }
+.slices-svg .cell.black .disc { fill: #1b1b1b; stroke: var(--black-edge); }
+.slices-svg .cell.err .disc { stroke: #e01b1b; stroke-width: 2; }
+.slices-svg .cell.black.err .disc { fill: #9b1010; }
+.slices-svg .sel { fill: none; stroke-width: 1.2; stroke-dasharray: 2.2 1.6; }
+.slices-svg .clue { font-family: 'LM Roman', serif; font-size: 9.5px; fill: #000; pointer-events: none; }
+.slices-svg .cell.black .clue { fill: #fff; }
+.slices-svg .cell.over .clue { fill: #e01b1b; }
+.slices-svg .tag rect { fill: #fff; stroke-width: 0.5; }
+.slices-svg .tag text { font-family: 'LM Sans', sans-serif; font-weight: 700; font-size: 6.2px; }
+.slices-svg .tag { pointer-events: none; }
+.slices-svg .leg { fill: none; stroke: var(--fg); stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: butt; }
+.slices-svg .leg-head { fill: var(--fg); stroke: none; }
+@media (prefers-color-scheme: dark) {
+  .slices-svg .disc { stroke: #888; }
+}
+
+/* ---- help dialog ---- */
+.help {
+  border: 1px solid var(--fg);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--fg);
+  padding: 0;
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+.help::backdrop { background: rgba(0, 0, 0, 0.45); }
+.help-body { padding: 1rem 1.25rem 1.25rem; line-height: 1.7; font-family: var(--font-text); font-size: 16px; }
+.help-body h2, .help-body h3 { font-family: 'LaTeX JP', 'LM Roman', serif; }
+.help h2 { margin: 0 0 0.5rem; }
+.help h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
+.help p, .help ul, .help ol { margin: 0.25rem 0; }
+.help .key { border-left: 2px solid var(--fg); padding: 0.1rem 0 0.1rem 0.7rem; }
+/* maths set like LaTeX: math italic variables, Computer Modern numbers */
+.help var { font-family: 'LM Math', serif; font-style: normal; font-size: 1.12em; }
+.help .tex { font-family: 'LM Roman', 'LM Math', serif; font-size: 1.08em; }
+.help sub { font-size: 0.7em; }
+.help .eq { text-align: center; margin: 0.5rem 0; }
+.help .rules { list-style: none; padding: 0; }
+.help .rules li { margin-bottom: 0.5rem; }
+.help .tag-r { font-family: 'LM Roman', serif; margin-right: 0.5em; }
+.help .fig { display: block; margin: 0.3rem 0 0.1rem; }
+.help .fig-pair { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; align-items: center; }
+.help .cap { display: block; color: var(--faint); }
+.help .slices-svg { width: auto; height: auto; display: inline-block; vertical-align: middle; }
+.help .slices-svg .cell { cursor: default; }
+.help .fig-mark { fill: none; stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.help .fig-arrow { fill: none; stroke: var(--fg); stroke-width: 1; }
+.help .ctl { list-style: none; padding: 0; }
+.help .ctl li { display: flex; align-items: center; gap: 0.6rem; margin: 0.35rem 0; }
+.help .ctl .fig { margin: 0; flex: none; }
+.help .ico { display: inline-flex; flex: none; width: 22px; height: 22px; }
+.help .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.help .ico + span { margin-left: 0.15rem; }
+.help .noicon { padding-left: 0; }
+.help section[data-lang] { display: none; }
+:root[lang='ja'] .help section[data-lang='ja'],
+:root[lang='en'] .help section[data-lang='en'] { display: block; }
+.help { position: relative; }
+.help-close { position: absolute; top: 8px; right: 8px; }
+
+/* hover explanations for the icon buttons */
+.tip {
+  position: fixed; z-index: 20; max-width: 18rem; pointer-events: none;
+  background: var(--fg); color: var(--paper); font-size: 12.5px; line-height: 1.4;
+  padding: 0.3rem 0.55rem; border-radius: 4px;
+}
+.opts .opt-btns { display: flex; gap: 0.4rem; }
+
+/* language drop-down under the globe icon */
+.corner-tr { position: fixed; }
+.lang-menu {
+  position: absolute; top: 44px; right: 44px; z-index: 5; min-width: 8.5rem;
+  display: flex; flex-direction: column; padding: 4px;
+  background: var(--paper); border: 1px solid var(--fg); border-radius: 6px;
+}
+.lang-menu[hidden] { display: none; }
+.lang-menu button {
+  font: inherit; font-size: 0.9rem; color: var(--fg); background: transparent; border: 0;
+  text-align: left; padding: 0.4rem 0.6rem 0.4rem 1.7rem; border-radius: 4px; cursor: pointer; position: relative;
+}
+.lang-menu button:hover { background: var(--hover); }
+.lang-menu button[aria-checked='true']::before {
+  content: ''; position: absolute; left: 0.6rem; top: 50%; width: 0.38rem; height: 0.7rem;
+  border: solid var(--fg); border-width: 0 1.5px 1.5px 0; transform: translate(0, -62%) rotate(45deg);
+}
+
+/* Up to ~1040px the centred icons (~360px) and the right-aligned coordinates
+   (up to ~300px) can meet, so the coordinates get their own row in the bottom
+   band, above the icons, and the puzzle area ends above that row. */
+@media (max-width: 1040px) {
+  .cellinfo { bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { bottom: calc(92px + env(safe-area-inset-bottom)); }
+}

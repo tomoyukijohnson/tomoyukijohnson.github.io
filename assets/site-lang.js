@@ -1,0 +1,75 @@
+// Site language (日本語 / English), shared by every page and the puzzle.
+//
+// Load it as a normal (not deferred) script in <head>: it sets <html lang>
+// before the page is drawn, so the other language never flashes.
+//   - Content: give each block data-l="ja" or data-l="en"; site.css hides
+//     the one that is not current.
+//   - Title: <meta name="title-en" content="..."> (and title-ja) replace <title>.
+//   - Attributes: data-en-alt, data-en-aria-label (and data-ja-...) are swapped in.
+//   - Menu: an element with id="site-lang" becomes the globe drop-down.
+// The choice is kept in localStorage under "site:lang" (?lang=ja|en overrides).
+(function () {
+  const KEY = 'site:lang';
+  const store = {
+    get() { try { return localStorage.getItem(KEY); } catch { return null; } },
+    set(v) { try { localStorage.setItem(KEY, v); } catch { /* storage blocked */ } },
+  };
+  const valid = (v) => v === 'ja' || v === 'en';
+  const q = new URLSearchParams(location.search).get('lang');
+  let lang = valid(q) ? q : valid(store.get()) ? store.get() : ((navigator.language || '').startsWith('ja') ? 'ja' : 'en');
+  document.documentElement.lang = lang;
+
+  const original = new Map(); // element -> { attr: value in the page's own language }
+  function apply() {
+    document.documentElement.lang = lang;
+    const t = document.querySelector(`meta[name="title-${lang}"]`);
+    if (t) document.title = t.content;
+    for (const el of document.querySelectorAll('[data-en-alt], [data-en-aria-label], [data-ja-alt], [data-ja-aria-label]')) {
+      for (const attr of ['alt', 'aria-label']) {
+        const v = el.getAttribute(`data-${lang}-${attr}`);
+        if (!original.has(el)) original.set(el, {});
+        const o = original.get(el);
+        if (!(attr in o)) o[attr] = el.getAttribute(attr);
+        if (v !== null) el.setAttribute(attr, v);
+        else if (o[attr] !== null) el.setAttribute(attr, o[attr]);
+      }
+    }
+    for (const b of document.querySelectorAll('.site-lang [data-pick]')) b.setAttribute('aria-checked', String(b.dataset.pick === lang));
+    document.dispatchEvent(new CustomEvent('site:lang', { detail: lang }));
+  }
+
+  function setLang(v) {
+    if (!valid(v) || v === lang) return;
+    lang = v;
+    store.set(v);
+    apply();
+  }
+
+  function buildMenu(host) {
+    host.classList.add('site-lang');
+    host.innerHTML =
+      '<button type="button" class="site-lang-btn" aria-haspopup="menu" aria-expanded="false" aria-label="言語 / Language">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg></button>' +
+      '<div class="site-lang-menu" role="menu" hidden>' +
+      '<button type="button" role="menuitemradio" data-pick="ja" lang="ja">日本語</button>' +
+      '<button type="button" role="menuitemradio" data-pick="en" lang="en">English</button></div>';
+    const btn = host.querySelector('.site-lang-btn'), menu = host.querySelector('.site-lang-menu');
+    const open = (o) => { menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); open(menu.hidden); });
+    menu.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pick]');
+      if (b) { setLang(b.dataset.pick); open(false); }
+    });
+    document.addEventListener('pointerdown', (e) => { if (!host.contains(e.target)) open(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+  }
+
+  window.siteLang = { get: () => lang, set: setLang };
+  const ready = () => {
+    const host = document.getElementById('site-lang');
+    if (host) buildMenu(host);
+    apply();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
+  else ready();
+})();

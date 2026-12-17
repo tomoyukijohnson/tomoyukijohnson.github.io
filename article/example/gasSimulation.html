@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gas Particles</title>
+    <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
+    <link rel="preload" href="../../fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../fonts/harano-aji/mincho-000.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../fonts/harano-aji/gothic-000.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script defer src="../../assets/latex-spacing.js"></script>
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        font-family: var(--font-text);
+    }
+    canvas {
+        display: block;
+    }
+    .controls {
+        width: 480px;
+        max-width: 90vw;
+        margin-top: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 0.85rem;
+        color: #111111;
+        font-variant-numeric: tabular-nums;
+    }
+    .controls label {
+        white-space: nowrap;
+    }
+    .controls input[type="range"] {
+        flex: 1;
+    }
+</style>
+</head>
+<body>
+<canvas id="box"></canvas>
+<div class="controls">
+    <label for="tempSlider">T = <span id="tempValue">1200</span> K</label>
+    <input type="range" id="tempSlider" min="0" max="100000" step="100" value="1200">
+</div>
+<script>
+(function () {
+    "use strict";
+
+    const SIZE = 480;          // box side length, in CSS px
+    const PARTICLE_COUNT = 44;
+    const PARTICLE_DIAMETER = 20;
+    const PARTICLE_RADIUS = PARTICLE_DIAMETER / 2;
+    const SPEED_MIN = 1.0;
+    const SPEED_MAX = 2.2;
+
+    // 3/2 kT = 1/2 m v^2  ->  T = m*v^2 / (3k). Reduced units (m = 1, k = 1);
+    // K_SCALE maps a px/frame speed onto a Kelvin reading (tuned so the slider's max,
+    // 100000 K, keeps per-frame motion comfortably under one particle diameter).
+    const K_SCALE = 1333;
+
+    const tempSlider = document.getElementById("tempSlider");
+    const tempValue = document.getElementById("tempValue");
+
+    const canvas = document.getElementById("box");
+    const ctx = canvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.style.width = SIZE + "px";
+    canvas.style.height = SIZE + "px";
+    canvas.width = SIZE * dpr;
+    canvas.height = SIZE * dpr;
+    ctx.scale(dpr, dpr);
+
+    // Keep the box outline crisp by inset half a stroke width.
+    const STROKE = 1;
+    const inset = STROKE / 2;
+
+    const particleImage = new Image();
+    let imageReady = false;
+    particleImage.onload = function () {
+        imageReady = true;
+    };
+    particleImage.src = "gasParticle.svg";
+
+    function randRange(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    const particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+        let x, y, valid;
+        // Place particles without initial overlap.
+        do {
+            valid = true;
+            x = randRange(PARTICLE_RADIUS, SIZE - PARTICLE_RADIUS);
+            y = randRange(PARTICLE_RADIUS, SIZE - PARTICLE_RADIUS);
+            for (const p of particles) {
+                const dx = x - p.x;
+                const dy = y - p.y;
+                if (Math.hypot(dx, dy) < PARTICLE_DIAMETER) {
+                    valid = false;
+                    break;
+                }
+            }
+        } while (!valid);
+
+        const angle = randRange(0, Math.PI * 2);
+        const speed = randRange(SPEED_MIN, SPEED_MAX);
+        particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            r: PARTICLE_RADIUS
+        });
+    }
+
+    // Rescale every particle's speed (direction preserved) so the mean kinetic energy
+    // matches the requested temperature. Wall/particle collisions are elastic, so once
+    // set, the temperature stays exactly put until the slider moves again.
+    function applyTemperature(targetT) {
+        const targetRms = Math.sqrt(Math.max(0, 3 * targetT / K_SCALE));
+
+        let sumV2 = 0;
+        for (const p of particles) {
+            sumV2 += p.vx * p.vx + p.vy * p.vy;
+        }
+        const currentRms = Math.sqrt(sumV2 / particles.length);
+
+        if (currentRms > 0) {
+            const k = targetRms / currentRms;
+            for (const p of particles) {
+                p.vx *= k;
+                p.vy *= k;
+            }
+        } else {
+            for (const p of particles) {
+                const angle = randRange(0, Math.PI * 2);
+                p.vx = Math.cos(angle) * targetRms;
+                p.vy = Math.sin(angle) * targetRms;
+            }
+        }
+    }
+
+    tempSlider.addEventListener("input", function () {
+        const targetT = Number(tempSlider.value);
+        tempValue.textContent = targetT.toFixed(0);
+        applyTemperature(targetT);
+    });
+
+    applyTemperature(Number(tempSlider.value));
+
+    function resolveWallCollisions(p) {
+        if (p.x - p.r < 0) {
+            p.x = p.r;
+            p.vx = Math.abs(p.vx);
+        } else if (p.x + p.r > SIZE) {
+            p.x = SIZE - p.r;
+            p.vx = -Math.abs(p.vx);
+        }
+        if (p.y - p.r < 0) {
+            p.y = p.r;
+            p.vy = Math.abs(p.vy);
+        } else if (p.y + p.r > SIZE) {
+            p.y = SIZE - p.r;
+            p.vy = -Math.abs(p.vy);
+        }
+    }
+
+    function resolveParticleCollision(a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = a.r + b.r;
+        if (dist === 0 || dist >= minDist) return;
+
+        const nx = dx / dist;
+        const ny = dy / dist;
+
+        // Separate overlapping particles.
+        const overlap = minDist - dist;
+        a.x -= nx * overlap * 0.5;
+        a.y -= ny * overlap * 0.5;
+        b.x += nx * overlap * 0.5;
+        b.y += ny * overlap * 0.5;
+
+        // Elastic collision, equal masses: swap velocity along the normal.
+        const dvx = b.vx - a.vx;
+        const dvy = b.vy - a.vy;
+        const velAlongNormal = dvx * nx + dvy * ny;
+        if (velAlongNormal > 0) return; // already separating
+
+        a.vx += velAlongNormal * nx;
+        a.vy += velAlongNormal * ny;
+        b.vx -= velAlongNormal * nx;
+        b.vy -= velAlongNormal * ny;
+    }
+
+    function step() {
+        for (const p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            resolveWallCollisions(p);
+        }
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                resolveParticleCollision(particles[i], particles[j]);
+            }
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, SIZE, SIZE);
+
+        // Background.
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, SIZE, SIZE);
+
+        // Box outline.
+        ctx.strokeStyle = "#000000";
+        ctx.lineWidth = STROKE;
+        ctx.strokeRect(inset, inset, SIZE - STROKE, SIZE - STROKE);
+
+        if (imageReady) {
+            for (const p of particles) {
+                ctx.drawImage(
+                    particleImage,
+                    p.x - PARTICLE_RADIUS,
+                    p.y - PARTICLE_RADIUS,
+                    PARTICLE_DIAMETER,
+                    PARTICLE_DIAMETER
+                );
+            }
+        }
+    }
+
+    function loop() {
+        step();
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+import {
+  createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
+} from './engine.js';
+import { View3D } from './view3d.js';
+import { SlicesView } from './slices.js';
+import { t } from './i18n.js';
+import { FIGURES } from './figures.js';
+
+// ---- storage (can throw in private browsing or sandboxed iframes) ----------
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+};
+
+const $ = (sel) => document.querySelector(sel);
+const params = new URLSearchParams(location.search);
+// the language is shared with the rest of the site (assets/site-lang.js uses the same key)
+let lang = params.get('lang') || store.get('site:lang') || store.get('heyawake4d:lang') ||
+  ((navigator.language || '').startsWith('ja') ? 'ja' : 'en');
+if (!['ja', 'en'].includes(lang)) lang = 'en';
+
+const GROUP_COLORS = ['#ff7f0e', '#9467bd', '#17becf', '#e377c2', '#8c564b', '#bcbd22'];
+const coarse = window.matchMedia('(pointer: coarse)').matches;
+
+async function fetchJSON(url) {
+  const r = await fetch(url, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  return r.json();
+}
+
+// The 3D labels are drawn into canvases, so the LaTeX fonts must be loaded first.
+function loadFonts() {
+  const wanted = ['16px "LM Roman"', '700 16px "LM Sans"', '16px "LM Math"'].map((f) => document.fonts.load(f, '0w=\u{1D464}'));
+  return Promise.race([Promise.allSettled(wanted), new Promise((r) => setTimeout(r, 2500))]);
+}
+
+async function main() {
+  setupTooltips();
+  fillHelp();
+  applyLang();
+  try {
+    const list = await fetchJSON('puzzles/index.json');
+    const entry = list.find((e) => e.id === params.get('p')) || list[0];
+    const puzzle = await fetchJSON('puzzles/' + entry.file);
+    await loadFonts();
+    start(puzzle);
+  } catch (e) {
+    console.error(e);
+    setMessage('loadError', { e: e.message }, 'err');
+  }
+}
+
+// ---------------------------------------------------------------------------
+let message = null; // { key | parts, vars, kind } so it can be re-rendered on language change
+
+function setMessage(key, vars = {}, kind = '') {
+  message = { parts: [[key, vars]], kind };
+  renderMessage();
+}
+let messageTimer = 0;
+function setMessages(parts, kind) {
+  message = { parts, kind };
+  renderMessage();
+  // check results fade out after 10 seconds
+  clearTimeout(messageTimer);
+  if (parts.length) messageTimer = setTimeout(() => { message = null; renderMessage(); }, 10000);
+}
+function renderMessage() {
+  const el = $('#message');
+  el.className = 'message ' + (message?.kind || '');
+  el.textContent = message ? message.parts.map(([k, v]) => t(lang, k, v)).join(' ') : '';
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t(lang, 'title');
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(lang, el.dataset.i18n);
+  // buttons get a label for screen readers and a short explanation shown on hover (see tooltips below)
+  for (const el of document.querySelectorAll('[data-i18n-title]')) {
+    el.removeAttribute('title');
+    el.setAttribute('aria-label', t(lang, el.dataset.i18nTitle));
+    el.dataset.tip = t(lang, 'tip_' + el.dataset.i18nTitle);
+  }
+  renderMessage();
+}
+
+// ---- tooltips: hovering a button explains it, in the current language ----
+function setupTooltips() {
+  const tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let timer = 0;
+  const hide = () => { clearTimeout(timer); tip.hidden = true; };
+  document.addEventListener('pointerover', (e) => {
+    const el = e.target.closest?.('[data-tip]');
+    if (!el || e.pointerType !== 'mouse') return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      tip.textContent = el.dataset.tip;
+      tip.hidden = false;
+      const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+      const below = r.top < window.innerHeight / 2; // top icons: below; bottom toolbar: above
+      const x = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width / 2 - tw / 2));
+      tip.style.left = x + 'px';
+      tip.style.top = (below ? r.bottom + 6 : r.top - th - 6) + 'px';
+    }, 250);
+  });
+  document.addEventListener('pointerout', (e) => {
+    const el = e.target.closest?.('[data-tip]');
+    if (el && !el.contains(e.relatedTarget)) hide();
+  });
+  document.addEventListener('pointerdown', hide);
+}
+
+// help dialog: game figures and the toolbar's own icons
+function fillHelp() {
+  for (const el of document.querySelectorAll('.help [data-fig]')) el.innerHTML = FIGURES[el.dataset.fig]();
+  for (const el of document.querySelectorAll('.help [data-ico]')) {
+    const src = document.querySelector(el.dataset.ico);
+    if (src) el.appendChild(src.cloneNode(true));
+  }
+}
+
+function start(puzzle) {
+  const board = createBoard(puzzle);
+  const key = `heyawake4d:${board.id}`;
+
+  const game = {
+    states: new Uint8Array(board.n),
+    undo: [],
+    redo: [],
+    elapsed: 0, // ms, accumulated
+    runStart: null, // ms timestamp while the clock runs
+    active: false, // a move has been made and the puzzle is not solved
+    solved: false,
+    revealed: false,
+    checkMarks: null, // highlights from the last full check
+  };
+  let hover = null, pinned = null, selected = null;
+
+  // restore
+  try {
+    const saved = JSON.parse(store.get(key) || 'null');
+    if (saved && saved.v === 1 && saved.s.length === board.n) {
+      game.states = Uint8Array.from(saved.s, (ch) => Number(ch) % 3);
+      game.elapsed = saved.e || 0;
+      game.solved = !!saved.solved;
+      game.revealed = !!saved.revealed;
+      game.active = !!saved.active && !game.solved;
+    }
+  } catch { /* corrupted save: start fresh */ }
+
+  const save = () => {
+    store.set(key, JSON.stringify({
+      v: 1, s: game.states.join(''), e: elapsedNow(), solved: game.solved,
+      revealed: game.revealed, active: game.active,
+    }));
+  };
+
+  // ---- clock ----
+  const elapsedNow = () => game.elapsed + (game.runStart ? performance.now() - game.runStart : 0);
+  const fmtTime = (ms) => {
+    const s = Math.floor(ms / 1000);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+  };
+  const clockRun = () => {
+    if (game.active && !game.runStart && !document.hidden) game.runStart = performance.now();
+  };
+  const clockStop = () => {
+    if (game.runStart) {
+      game.elapsed += performance.now() - game.runStart;
+      game.runStart = null;
+    }
+  };
+  setInterval(() => { $('#timer').textContent = fmtTime(elapsedNow()); }, 500);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clockStop(); save(); } else clockRun();
+  });
+  window.addEventListener('pagehide', save);
+  clockRun();
+
+  // ---- views ----
+  const view = new View3D($('#stage'), board, {
+    onTap(i) {
+      if (i === null) {
+        if (pinned !== null) { pinned = null; view.setPinned(null); renderSlices(); }
+        return;
+      }
+      cycle(i);
+    },
+    onHover(i) { setHover(i); },
+    onLongPress(i) {
+      pinned = i === pinned ? null : i;
+      if (i !== null) select(i);
+      view.setPinned(pinned);
+      showCellInfo(pinned);
+      renderSlices();
+      if (i !== null && navigator.vibrate) navigator.vibrate(12);
+    },
+  });
+  let slices = null;
+  const renderSlices = () => slices && slices.render(game.states, currentFeedback, hint ? hover ?? pinned : null, selected);
+
+  function setHover(i) {
+    hover = i;
+    view.setHover(i);
+    showCellInfo(i ?? pinned);
+    renderSlices();
+  }
+  function select(i) {
+    selected = i;
+    view.setSelected(i);
+  }
+
+  // ---- moves ----
+  function cycle(i) {
+    const next = [BLACK, WHITE, UNKNOWN][game.states[i]];
+    apply([[i, game.states[i], next]], true);
+    select(i);
+    showCellInfo(i);
+  }
+
+  function apply(changes, record) {
+    if (!changes.length) return;
+    for (const [i, , to] of changes) game.states[i] = to;
+    if (record) {
+      game.undo.push(changes);
+      game.redo.length = 0;
+    }
+    if (game.solved) game.solved = false;
+    game.active = true;
+    game.checkMarks = null;
+    clockRun();
+    refresh(true);
+    save();
+  }
+
+  function undo() {
+    const ch = game.undo.pop();
+    if (!ch) return;
+    game.redo.push(ch);
+    apply(ch.map(([i, from, to]) => [i, to, from]).reverse(), false);
+  }
+  function redo() {
+    const ch = game.redo.pop();
+    if (!ch) return;
+    game.undo.push(ch);
+    apply(ch, false);
+  }
+  function setAll(target) {
+    const changes = [];
+    for (let i = 0; i < board.n; i++) if (game.states[i] !== target[i]) changes.push([i, game.states[i], target[i]]);
+    apply(changes, true);
+  }
+
+  // ---- feedback ----
+  let currentFeedback = { error: new Set(), overRooms: new Set(), groupColor: new Map() };
+
+  function refresh(fromMove) {
+    const unknown = game.states.reduce((s, v) => s + (v === UNKNOWN ? 1 : 0), 0);
+    if (fromMove) {
+      if (unknown === 0 && !game.solved) fullCheck(true);
+      else setMessages([], ''); // a move clears the last check message
+    }
+    // It is a puzzle: rule violations are shown only after the player presses
+    // the check button (game.checkMarks), never live while playing. Any move
+    // clears them again.
+    const cm = game.checkMarks;
+    const fb = cm
+      ? { error: new Set(cm.error), overRooms: new Set(cm.overRooms), groupColor: cm.groupColor }
+      : { error: new Set(), overRooms: new Set(), groupColor: new Map() };
+    currentFeedback = fb;
+    view.setStates(game.states, fb);
+    renderSlices();
+
+    $('#undo').disabled = !game.undo.length;
+    $('#redo').disabled = !game.redo.length;
+  }
+
+  // auto: the board was just filled in. A correct board is announced as solved;
+  // a wrong one is not revealed (the player can press check).
+  function fullCheck(auto) {
+    const res = checkSolution(board, (i) => game.states[i] === BLACK);
+    const unknown = game.states.some((v) => v === UNKNOWN);
+    if (!res.ok && auto) { setMessages([], ''); return; }
+    if (res.ok) {
+      game.checkMarks = null;
+      if (game.revealed) {
+        setMessages([['revealed', {}]], 'ok');
+      } else {
+        clockStop();
+        game.solved = true;
+        game.active = false;
+        setMessages([['solved', { t: fmtTime(game.elapsed) }]], 'ok solved');
+      }
+      save();
+      return;
+    }
+    const marks = { error: new Set(), overRooms: new Set(), groupColor: new Map() };
+    const parts = [];
+    if (res.r1.length) {
+      res.r1.forEach(([i, j]) => { marks.error.add(i); marks.error.add(j); });
+      parts.push(['r1', {}]);
+    }
+    if (res.r2.length) {
+      res.r2.slice(1).forEach((g, k) => g.forEach((i) => marks.groupColor.set(i, GROUP_COLORS[k % GROUP_COLORS.length])));
+      parts.push(['r2', { k: res.r2.length }]);
+    }
+    if (res.r3.length) {
+      res.r3.forEach((x) => marks.overRooms.add(x.room));
+      parts.push(['r3', { list: res.r3.map((x) => board.rooms[x.room].id).join(', ') }]);
+    }
+    if (res.r4.length) {
+      res.r4.forEach((r) => r.cells.forEach((c) => marks.error.add(c)));
+      parts.push(['r4', {}]);
+    }
+    if (unknown) parts.push(['unknownNote', {}]);
+    game.checkMarks = marks;
+    setMessages(parts, 'err');
+    if (!auto) refresh(false);
+  }
+
+  // bottom-right: coordinates in Computer Modern and the room as the same
+  // letter badge the slices view uses, e.g. (1, 1, 2, 3) 部屋 [O]（数字 2）
+  function showCellInfo(i) {
+    const el = $('#cellinfo');
+    el.textContent = '';
+    if (i === null || i === undefined) return;
+    const room = board.rooms[board.roomOf[i]];
+    const tag = document.createElement('span');
+    tag.className = 'room-tag';
+    tag.textContent = room.id;
+    tag.style.color = tag.style.borderColor = room.edge;
+    const [before, after] = t(lang, 'cellInfo', { c: fmt(board.coords[i]), r: '\u0000' }).split('\u0000');
+    el.append(before, tag, after);
+    if (room.clue !== null) el.append(t(lang, 'cellClue', { k: room.clue }));
+    window.latexSpacing?.(el);
+  }
+
+  // ---- toolbar ----
+  $('#undo').onclick = undo;
+  $('#redo').onclick = redo;
+  $('#reset').onclick = () => {
+    setAll(new Uint8Array(board.n));
+    game.elapsed = 0;
+    game.runStart = null;
+    game.active = false;
+    game.revealed = false;
+    save();
+  };
+  $('#check').onclick = () => fullCheck(false);
+  $('#reset-view').onclick = () => view.resetView();
+  // view options popover
+  const opts = $('#opts'), optsBtn = $('#opts-btn');
+  const setOpts = (open) => { opts.hidden = !open; optsBtn.setAttribute('aria-expanded', String(open)); };
+  optsBtn.onclick = (e) => { e.stopPropagation(); setOpts(opts.hidden); };
+  document.addEventListener('pointerdown', (e) => {
+    if (!opts.hidden && !opts.contains(e.target) && !optsBtn.contains(e.target)) setOpts(false);
+  });
+  $('#front-view').onclick = () => view.frontView();
+  if (puzzle.solution) {
+    $('#show-solution').onclick = () => {
+      if (!window.confirm(t(lang, 'confirmSolution'))) return;
+      game.revealed = true;
+      setAll(statesFromSolution(board, puzzle.solution));
+    };
+  } else {
+    $('#show-solution').hidden = true;
+  }
+
+  // hint: light up the neighbours of the hovered / long-pressed cell
+  let hint = store.get('heyawake4d:hint') === '1';
+  const setHint = (on) => {
+    hint = on;
+    $('#hint').setAttribute('aria-pressed', String(on));
+    store.set('heyawake4d:hint', on ? '1' : '0');
+    view.setOption('hint', on);
+    renderSlices();
+  };
+  $('#hint').onclick = () => setHint(!hint);
+  setHint(hint);
+
+  $('#opt-lines').onchange = (e) => view.setOption('showLines', e.target.checked);
+  $('#opt-xray').onchange = (e) => view.setOption('xray', e.target.checked);
+  // dashed lines between rooms in the 3D view: on by default, remembered
+  const dashesOn = store.get('heyawake4d:dashes') !== '0';
+  $('#opt-dashes').checked = dashesOn;
+  view.setOption('dashes', dashesOn);
+  $('#opt-dashes').onchange = (e) => {
+    view.setOption('dashes', e.target.checked);
+    store.set('heyawake4d:dashes', e.target.checked ? '1' : '0');
+  };
+  $('#opt-spread').oninput = (e) => view.setOption('spread', Number(e.target.value));
+
+  const focusBox = $('#focus');
+  const focusOpts = [[null, null], ...Array.from({ length: board.size[3] }, (_, w) => [w, `w = ${w + 1}`])];
+  for (const [w, label] of focusOpts) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (label) b.textContent = label;
+    else b.dataset.i18n = 'focusAll';
+    b.setAttribute('aria-pressed', String(w === null));
+    b.onclick = () => {
+      focusBox.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      view.setOption('focusW', w);
+    };
+    focusBox.appendChild(b);
+  }
+
+  // axis legend (also the colour key for "show lines")
+  view.setLegend($('#axes'));
+
+  // 3D / slices tabs
+  const setViewMode = (mode) => {
+    $('#stage-wrap').hidden = mode !== '3d';
+    $('#slices-wrap').hidden = mode !== 'slices';
+    document.body.dataset.view = mode;
+    viewMode = mode;
+    const vt = $('#view-toggle');
+    vt.dataset.i18nTitle = mode === '3d' ? 'toSlices' : 'to3d';
+    vt.setAttribute('aria-label', t(lang, vt.dataset.i18nTitle));
+    vt.dataset.tip = t(lang, 'tip_' + vt.dataset.i18nTitle);
+    setOpts(false);
+    if (mode === 'slices' && !slices) {
+      slices = new SlicesView($('#slices-wrap'), board, {
+        onTap: (i) => cycle(i), onHover: setHover,
+        onZoom: (z) => { $('#slices-fit').hidden = !z; },
+      });
+    }
+    renderSlices();
+    store.set('heyawake4d:view', mode);
+  };
+  let viewMode = '3d';
+  $('#slices-fit').onclick = () => slices && slices.resetZoom();
+  $('#view-toggle').onclick = () => setViewMode(viewMode === '3d' ? 'slices' : '3d');
+  setViewMode(store.get('heyawake4d:view') === 'slices' ? 'slices' : '3d');
+
+  // language, help
+  // language: a small drop-down under the globe icon
+  const langMenu = $('#lang-menu'), langBtn = $('#lang');
+  const setLangMenu = (open) => {
+    langMenu.hidden = !open;
+    langBtn.setAttribute('aria-expanded', String(open));
+    langMenu.querySelectorAll('[data-lang-pick]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.langPick === lang)));
+  };
+  langBtn.onclick = (e) => { e.stopPropagation(); setLangMenu(langMenu.hidden); };
+  document.addEventListener('pointerdown', (e) => {
+    if (!langMenu.hidden && !langMenu.contains(e.target) && !langBtn.contains(e.target)) setLangMenu(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setLangMenu(false); });
+  langMenu.onclick = (e) => {
+    const b = e.target.closest('[data-lang-pick]');
+    if (!b) return;
+    setLangMenu(false);
+    if (b.dataset.langPick === lang) return;
+    lang = b.dataset.langPick;
+    store.set('site:lang', lang);
+    applyLang();
+    view.setLegend($('#axes'));
+    refresh(false);
+    showCellInfo(hover ?? pinned ?? selected);
+  };
+  $('#help-btn').onclick = () => $('#help').showModal();
+  $('#help-close').onclick = () => $('#help').close();
+  $('#help').addEventListener('click', (e) => { if (e.target === $('#help')) $('#help').close(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); }
+  });
+
+  // theme colours for the 3D scene
+  const readTheme = () => {
+    const cs = getComputedStyle(document.documentElement);
+    view.setThemeColors({
+      fg: cs.getPropertyValue('--fg').trim(),
+      faint: cs.getPropertyValue('--faint').trim(),
+      box: cs.getPropertyValue('--box').trim(),
+      undecided: cs.getPropertyValue('--undecided').trim(),
+      blackEdge: cs.getPropertyValue('--black-edge').trim(),
+      dark: cs.getPropertyValue('--dark').trim() === '1',
+    });
+  };
+  readTheme();
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
+
+  applyLang();
+  refresh(false);
+  if (game.solved) setMessages([['solved', { t: fmtTime(game.elapsed) }]], 'ok solved');
+  else setMessages([], '');
+
+  // for debugging in the console
+  window.heyawake = { board, game, view };
+}
+
+main();

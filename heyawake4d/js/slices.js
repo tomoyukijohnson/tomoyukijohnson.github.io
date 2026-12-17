@@ -1,0 +1,254 @@
+// 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
+// z across and w down. Rooms are rounded rectangles, cells are small circles,
+// thick room-coloured edges inside a room and thin dashed grey edges between rooms.
+import { BLACK, WHITE } from './engine.js';
+
+const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
+const PAD = 14.17; // panel padding around the outer cells
+const GAP = 6; // gap between panels
+const CR = 6.5; // cell radius
+const RPAD = 8.5; // room rectangle padding around its cells
+const ML = 30, MT = 24; // margins for the w / z headers
+const HILITE = '#f2b705';
+const ERROR = '#e01b1b';
+const SELECT = '#1f6feb';
+const W_ = '\u{1D464}', X_ = '\u{1D465}', Y_ = '\u{1D466}', Z_ = '\u{1D467}'; // math italic
+
+const NS = 'http://www.w3.org/2000/svg';
+
+export class SlicesView {
+  constructor(container, board, handlers) {
+    this.board = board;
+    this.h = handlers; // { onTap(i), onHover(i|null) }
+    const { size, coords, roomOf, rooms, index, pairs, n } = board;
+    const [sx, sy, sz, sw] = size;
+    const PW = (sx - 1) * D + 2 * PAD, PH = (sy - 1) * D + 2 * PAD;
+    const px = (z) => ML + z * (PW + GAP) + PAD; // x of the first cell in column z
+    const py = (w) => MT + w * (PH + GAP) + PAD;
+    this.cx = (i) => px(coords[i][2]) + coords[i][0] * D;
+    this.cy = (i) => py(coords[i][3]) + coords[i][1] * D;
+    // axis key on the right-hand side; everything fits one screen (no scrolling)
+    const AL = 22; // all four key arrows have the same length
+    const keyX = ML + sz * (PW + GAP) + 10;
+    const width = keyX + AL + 22;
+    const height = MT + sw * (PH + GAP);
+
+    let svg = `<svg xmlns="${NS}" viewBox="0 0 ${width} ${height}" class="slices-svg" role="img">`;
+    // headers
+    for (let z = 0; z < sz; z++) {
+      svg += `<text class="math" x="${px(z) + ((sx - 1) * D) / 2}" y="${MT - 9}" text-anchor="middle">${Z_} = ${z + 1}</text>`;
+    }
+    for (let w = 0; w < sw; w++) {
+      const yy = py(w) + ((sy - 1) * D) / 2;
+      svg += `<text class="math" x="${ML - 12}" y="${yy}" text-anchor="middle" transform="rotate(-90 ${ML - 12} ${yy})">${W_} = ${w + 1}</text>`;
+    }
+    // panels
+    for (let w = 0; w < sw; w++) for (let z = 0; z < sz; z++) {
+      svg += `<rect class="panel" x="${px(z) - PAD}" y="${py(w) - PAD}" width="${PW}" height="${PH}" rx="4"/>`;
+    }
+    // rooms: the room box intersected with each slice is a rectangle
+    const tags = [];
+    rooms.forEach((r) => {
+      for (let w = r.min[3]; w <= r.max[3]; w++) for (let z = r.min[2]; z <= r.max[2]; z++) {
+        const a = index([r.min[0], r.min[1], z, w]), b = index([r.max[0], r.max[1], z, w]);
+        const x0 = this.cx(a) - RPAD, y0 = this.cy(a) - RPAD;
+        const x1 = this.cx(b) + RPAD, y1 = this.cy(b) + RPAD;
+        svg += `<rect class="room" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="5" fill="${r.fill}" stroke="${r.edge}"/>`;
+        tags.push({ x: x0 + 2.2, y: y0 + 2.2, r });
+      }
+    });
+    // edges inside each slice (x and y only): thick in the room's colour within
+    // a room, thin dashed grey between rooms (as in the 3D view)
+    for (const [i, j, axis] of pairs) {
+      if (axis > 1) continue;
+      const same = roomOf[i] === roomOf[j];
+      const cls = same ? 'edge' : 'edge-x';
+      const stroke = same ? ` stroke="${rooms[roomOf[i]].edge}"` : '';
+      svg += `<line class="${cls}"${stroke} x1="${this.cx(i)}" y1="${this.cy(i)}" x2="${this.cx(j)}" y2="${this.cy(j)}"/>`;
+    }
+    // cells
+    for (let i = 0; i < n; i++) {
+      const room = rooms[roomOf[i]];
+      const isClue = room.clue !== null && room.anchor === i;
+      svg += `<g class="cell" data-i="${i}">`;
+      svg += `<circle class="halo" cx="${this.cx(i)}" cy="${this.cy(i)}" r="${CR + 3.4}"/>`;
+      svg += `<circle class="disc" cx="${this.cx(i)}" cy="${this.cy(i)}" r="${CR}"/>`;
+      if (isClue) svg += `<text class="clue" x="${this.cx(i)}" y="${this.cy(i) + 3.2}" text-anchor="middle">${room.clue}</text>`;
+      svg += `<circle class="sel" cx="${this.cx(i)}" cy="${this.cy(i)}" r="${CR + 2.2}"/>`;
+      // generous invisible hit area (the whole grid square) for fingers
+      svg += `<rect class="hit" x="${this.cx(i) - D / 2}" y="${this.cy(i) - D / 2}" width="${D}" height="${D}"/>`;
+      svg += `<title>(${coords[i].map((v) => v + 1).join(', ')}) ${room.id}</title></g>`;
+    }
+    // room letter tags on top
+    for (const t of tags) {
+      const wdt = 4.2 + 4.6 * t.r.id.length;
+      svg += `<g class="tag"><rect x="${t.x - wdt / 2}" y="${t.y - 3.8}" width="${wdt}" height="7.6" rx="1.5" stroke="${t.r.edge}"/>` +
+        `<text x="${t.x}" y="${t.y + 2.3}" text-anchor="middle" fill="${t.r.edge}">${t.r.id}</text></g>`;
+    }
+    // axis keys: x, y (within a slice) and z, w (between slices), drawn the same way.
+    // Each L is one path with a mitred corner, so the joint is a clean square corner,
+    // and the arrowheads are solid triangles at the ends.
+    const k1 = MT + 2, k2 = MT + 2 + AL + 34;
+    const HL = 5, HW = 2.4; // arrowhead length and half width
+    const key = (y0, a, b) => {
+      const x0 = keyX;
+      return `<path class="leg" d="M${x0 + AL - HL} ${y0} H${x0} V${y0 + AL - HL}"/>` +
+        `<path class="leg-head" d="M${x0 + AL} ${y0} L${x0 + AL - HL} ${y0 - HW} L${x0 + AL - HL} ${y0 + HW} Z"/>` +
+        `<path class="leg-head" d="M${x0} ${y0 + AL} L${x0 - HW} ${y0 + AL - HL} L${x0 + HW} ${y0 + AL - HL} Z"/>` +
+        `<text class="math" x="${x0 + AL + 4}" y="${y0 + 3.5}">${a}</text>` +
+        `<text class="math" x="${x0}" y="${y0 + AL + 11}" text-anchor="middle">${b}</text>`;
+    };
+    svg += key(k1, X_, Y_) + key(k2, Z_, W_);
+    svg += '</svg>';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'slices';
+    wrap.innerHTML = svg;
+    container.appendChild(wrap);
+    this.svg = wrap.firstChild;
+    this.cells = [...this.svg.querySelectorAll('.cell')];
+
+    this.wrapEl = container;
+    this.base = { x: 0, y: 0, w: width, h: height };
+    this.panel = { w: PW + 2 * GAP, h: PH + 2 * GAP }; // one slice and a little room around it
+    this.vb = { ...this.base };
+    this.initZoom();
+
+    this.svg.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse' || this.gesture) return;
+      const c = e.target.closest('.cell');
+      this.h.onHover(c ? Number(c.dataset.i) : null);
+    });
+    this.svg.addEventListener('pointerleave', () => this.h.onHover(null));
+  }
+
+  // ---- zoom and pan (only the diagram moves; the page itself never zooms) ----
+  // Wheel or pinch zooms around the pointer, dragging pans. A press that does
+  // not move is a tap and marks the cell under it, as in the 3D view.
+
+  get zoom() { return this.base.w / this.vb.w; }
+
+  // where the viewBox sits on screen (the SVG keeps its aspect ratio, centred)
+  frame(vb = this.vb) {
+    const r = this.svg.getBoundingClientRect();
+    const k = Math.min(r.width / vb.w, r.height / vb.h);
+    return { k, ox: r.left + (r.width - vb.w * k) / 2, oy: r.top + (r.height - vb.h * k) / 2 };
+  }
+
+  toSvg(cx, cy, vb = this.vb) {
+    const { k, ox, oy } = this.frame(vb);
+    return { x: vb.x + (cx - ox) / k, y: vb.y + (cy - oy) / k };
+  }
+
+  // viewBox of zoom z that puts svg point P under screen point (cx, cy)
+  // the closest zoom: one slice fills the screen
+  maxZoom() {
+    const r = this.svg.getBoundingClientRect();
+    const k0 = Math.min(r.width / this.base.w, r.height / this.base.h);
+    return Math.max(1, Math.min(r.width / (k0 * this.panel.w), r.height / (k0 * this.panel.h)));
+  }
+
+  place(P, cx, cy, z) {
+    z = Math.min(this.maxZoom(), Math.max(1, z));
+    const w = this.base.w / z, h = this.base.h / z;
+    const { k, ox, oy } = this.frame({ x: 0, y: 0, w, h });
+    let x = P.x - (cx - ox) / k, y = P.y - (cy - oy) / k;
+    // keep the diagram on screen
+    const b = this.base;
+    x = Math.min(b.x + b.w - w, Math.max(b.x, x));
+    y = Math.min(b.y + b.h - h, Math.max(b.y, y));
+    this.setVB({ x, y, w, h });
+  }
+
+  setVB(vb) {
+    this.vb = vb;
+    this.svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    const zoomed = this.zoom > 1.001;
+    this.wrapEl.classList.toggle('zoomed', zoomed);
+    this.h.onZoom?.(zoomed);
+  }
+
+  resetZoom() { this.setVB({ ...this.base }); }
+
+  initZoom() {
+    const svg = this.svg;
+    const pts = new Map(); // pointerId -> { x, y }
+    let start = null; // gesture start: { vb, pts, moved, multi, type }
+
+    const begin = () => {
+      const p = [...pts.values()];
+      const mid = p.length > 1 ? { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 } : p[0];
+      const dist = p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0;
+      start = { ...start, vb: { ...this.vb }, mid, dist, P: this.toSvg(mid.x, mid.y) };
+    };
+
+    svg.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      svg.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) start = { moved: false, multi: false, type: e.pointerType, down: { x: e.clientX, y: e.clientY } };
+      else start.multi = true;
+      begin();
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const tol = start.type === 'mouse' ? 4 : 10;
+      if (!start.moved && Math.hypot(e.clientX - start.down.x, e.clientY - start.down.y) > tol) start.moved = true;
+      if (!start.moved && !start.multi) return;
+      this.gesture = true;
+      const p = [...pts.values()];
+      if (p.length > 1) {
+        const mid = { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 };
+        const dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+        const z0 = this.base.w / start.vb.w;
+        this.place(start.P, mid.x, mid.y, z0 * (dist / Math.max(start.dist, 1)));
+      } else if (this.zoom > 1.001) {
+        this.place(start.P, p[0].x, p[0].y, this.zoom);
+      }
+    });
+    const end = (e) => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (e.type === 'pointerup' && pts.size === 0 && !start.moved && !start.multi) {
+        // a tap: the cell under the finger (generous hit areas in the SVG)
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const c = el && el.closest && el.closest('.cell');
+        if (c) this.h.onTap(Number(c.dataset.i));
+      }
+      if (pts.size) begin(); // one finger left after a pinch: keep panning from here
+      else this.gesture = false;
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      // trackpad pinch arrives as ctrl + wheel with small deltas
+      const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
+      this.place(this.toSvg(e.clientX, e.clientY), e.clientX, e.clientY, this.zoom * f);
+    }, { passive: false });
+  }
+
+  render(states, feedback, target, selected) {
+    const nb = new Set(target === null ? [] : this.board.neighbours[target]);
+    const { roomOf } = this.board;
+    this.cells.forEach((g, i) => {
+      const st = states[i];
+      const err = feedback.error.has(i);
+      g.classList.toggle('black', st === BLACK);
+      g.classList.toggle('white', st === WHITE);
+      g.classList.toggle('err', err);
+      g.classList.toggle('over', feedback.overRooms.has(roomOf[i]));
+      g.classList.toggle('is-sel', i === selected);
+      let halo = null;
+      if (feedback.groupColor.has(i)) halo = feedback.groupColor.get(i);
+      else if (i === target || nb.has(i)) halo = HILITE;
+      if (err && st === BLACK) halo = ERROR;
+      const h = g.querySelector('.halo');
+      h.style.fill = halo || 'none';
+      h.style.opacity = halo ? 0.65 : 0;
+      g.querySelector('.sel').style.stroke = i === selected ? SELECT : 'none';
+    });
+  }
+}

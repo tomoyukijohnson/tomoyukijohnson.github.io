@@ -1,0 +1,7 @@
+/* Latin Modern (the OpenType version of LaTeX's Computer Modern), subset to
+   Latin + digits; from TeX Live. GUST Font License, see GUST-FONT-LICENSE.txt. */
+@font-face { font-family: 'LM Roman'; src: url('lm-roman.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'LM Roman'; src: url('lm-roman-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'LM Sans'; src: url('lm-sans-bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+/* math italic x, y, z, w live at U+1D465 ... in this font, as in LaTeX math mode */
+@font-face { font-family: 'LM Math'; src: url('lm-math.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }

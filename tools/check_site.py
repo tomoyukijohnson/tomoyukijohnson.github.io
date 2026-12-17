@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Check that every page of the site uses the shared LaTeX typography.
+
+Each HTML page must
+  - link assets/site.css (Latin Modern + Harano Aji, Japanese scaled like LaTeX),
+  - load assets/latex-spacing.js (the quarter-width Japanese-Latin space),
+and no stylesheet may set a font-family outside the LaTeX fonts.
+
+Usage: python3 tools/check_site.py      (exits with 1 if anything is wrong)
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKIP_DIRS = {'node_modules', '.git', 'fonts'}
+# font-family values that are fine: the shared stack, inheritance, and the
+# Latin Modern families used for maths, numbers and room letters
+OK_FONT = re.compile(r"""^\s*(inherit|var\(--[\w-]+\)|'LaTeX Latin'|"LaTeX Latin"|'LM (Roman|Sans|Math)'|"LM (Roman|Sans|Math)"|'LaTeX JP')""")
+CODE_OK = re.compile(r'monospace')  # code blocks may use a monospace font
+
+
+def pages():
+    for p in sorted(ROOT.rglob('*.html')):
+        if not SKIP_DIRS.intersection(p.relative_to(ROOT).parts):
+            yield p
+
+
+def css_sources(page, html):
+    yield page, '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', html, flags=re.S))
+    for href in re.findall(r'<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"', html):
+        f = (page.parent / href).resolve()
+        if f.exists() and f.suffix == '.css' and 'fonts' not in f.parts:
+            yield f, f.read_text(encoding='utf-8')
+
+
+def main():
+    problems, checked = [], 0
+    for page in pages():
+        html = page.read_text(encoding='utf-8')
+        if '<html' not in html.lower():
+            continue  # fragments and test stubs
+        checked += 1
+        rel = page.relative_to(ROOT)
+        if not re.search(r'href="[./]*assets/site\.css"', html):
+            problems.append(f'{rel}: does not link assets/site.css')
+        if not re.search(r'src="[./]*assets/latex-spacing\.js"', html):
+            problems.append(f'{rel}: does not load assets/latex-spacing.js')
+        for src, css in css_sources(page, html):
+            for m in re.finditer(r'font-family\s*:\s*([^;}]+)', css):
+                v = m.group(1).strip()
+                if not OK_FONT.match(v) and not CODE_OK.search(v):
+                    problems.append(f'{src.relative_to(ROOT)}: font-family: {v}')
+    for p in problems:
+        print('  ' + p)
+    print(f'{checked} pages checked, {len(problems)} problem(s)')
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == '__main__':
+    main()

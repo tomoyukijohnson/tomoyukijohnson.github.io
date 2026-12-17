@@ -1,0 +1,10 @@
+/* Latin Modern Roman: the OpenType version of Computer Modern, LaTeX's default
+   font for Latin letters and numbers. Subset to Latin from TeX Live (GUST Font
+   License, see latin-modern/GUST-FONT-LICENSE.txt). Use it before 'LaTeX JP':
+   it has no Japanese, so Japanese characters fall through to Harano Aji.
+   font-display: block (here and in japanese.css): text waits briefly for these
+   fonts instead of flashing in a fallback font and then jumping in size. */
+@font-face { font-family: 'LaTeX Latin'; src: url('latin-modern/lmroman10-regular.woff2') format('woff2'); font-weight: 100 500; font-style: normal; font-display: block; }
+@font-face { font-family: 'LaTeX Latin'; src: url('latin-modern/lmroman10-bold.woff2') format('woff2'); font-weight: 600 900; font-style: normal; font-display: block; }
+@font-face { font-family: 'LaTeX Latin'; src: url('latin-modern/lmroman10-italic.woff2') format('woff2'); font-weight: 100 500; font-style: italic; font-display: block; }
+@font-face { font-family: 'LaTeX Latin'; src: url('latin-modern/lmroman10-bolditalic.woff2') format('woff2'); font-weight: 600 900; font-style: italic; font-display: block; }

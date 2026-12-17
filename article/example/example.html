@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f9f9f9">
+    <title>To Look from Afar</title>
+    <link rel="icon" href="data:,">
+    <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
+    <link rel="preload" href="../../fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../fonts/harano-aji/mincho-000.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../../fonts/harano-aji/gothic-000.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
+    <link rel="stylesheet" href="../../assets/site.css">
+    <script defer src="../../assets/latex-spacing.js"></script>
+    <style>
+        :root {
+            color-scheme: light dark;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f9f9f9;
+            color: #111111;
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #1e1e1e;
+                color: #f2f2f2;
+            }
+            .container {
+                background: #1e1e1e;
+            }
+            header .title-text {
+                color: #b3b3b3;
+                font-weight:600;
+            }
+            .meta {
+                color: #999;
+            }
+            footer {
+                border-top-color: #444;
+            }
+            footer a {
+                color: #66b3ff;
+            }
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            box-shadow: none;
+        }
+        header h1 {
+            margin-top: 0;
+        }
+        .title-text {
+            color: #666;
+            font-weight:600;
+        }
+        .meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        .content p {
+            margin-bottom: 1rem;
+        }
+        footer {
+            margin-top: 2rem;
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+            text-align: center;
+        }
+        footer a {
+            color: #007acc;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+        header img {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            margin-bottom: 1rem;
+            margin-top: 4rem;
+        }
+        header {
+            margin-bottom: 6rem;
+        }
+        .gas-sim-container {
+            position: relative;
+            width: min(320px, 80vw);
+            margin: 0 auto; /* top/bottom spacing comes from the surrounding paragraphs; bottom edge is set in JS to hug the histogram exactly */
+        }
+        .gas-sim-wrapper {
+            aspect-ratio: 1 / 1;
+        }
+        .gas-sim-wrapper canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .gas-sim-temp {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            text-align: center;
+            font-size: 0.85rem;
+            font-variant-numeric: tabular-nums;
+            color: #666;
+        }
+        @media (prefers-color-scheme: dark) {
+            .gas-sim-temp {
+                color: #999;
+            }
+        }
+        .gas-sim-hist-wrapper {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 140px;
+        }
+        .gas-sim-hist-wrapper canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <picture>
+                <source srcset="titleD.svg" media="(prefers-color-scheme: dark)">
+                <img src="title.svg" alt="To look from afar" style="max-width: 80%; height: auto; display: block; margin-bottom: 1rem; margin-left: 0;">
+            </picture>
+            <p class="title-text">To Look from Afar</p>
+        </header>
+        <section class="content">
+            <h2>Still under construction...</h2>
+            <p>But, take a look at this 😊</p>
+
+            <div class="gas-sim-container">
+                <div class="gas-sim-wrapper">
+                    <canvas id="gasSimCanvas" role="img" aria-label="Animation of particles bouncing inside a square box"></canvas>
+                </div>
+                <div class="gas-sim-temp" id="gasSimTemp">T = &mdash; K</div>
+                <div class="gas-sim-hist-wrapper" id="gasSimHistWrapper">
+                    <canvas id="gasSimHistogram" role="img" aria-label="Live histogram of particle speeds, approximating a Maxwell-Boltzmann distribution"></canvas>
+                </div>
+            </div>
+            <script>
+            (function () {
+                "use strict";
+
+                const PARTICLE_COUNT = 88;
+                const PARTICLE_RADIUS = 0.010;   // normalized to box side (~20px at 480px box)
+                const SPEED_MIN = 0.0020833;         // normalized units per frame
+                const SPEED_MAX = 0.0045833;
+                const MAX_SPEED = 0.06;              // safety clamp so a compression kick can't tunnel a particle through a wall
+
+                // 3/2 kT = 1/2 m v^2  ->  T = m*v^2 / (3k). Reduced units (m = 1, k = 1);
+                // VELOCITY_SCALE just maps the simulation's normalized speed onto a readable Kelvin range.
+                const VELOCITY_SCALE = 9000;
+                const MIN_TEMP = 400; // K, floor the gas relaxes down to but never below
+
+                const MIN_BOX_SCALE = 0.5;   // how small the box can compress to (fraction of its full size)
+                const EASE = 0.08;           // how quickly the box chases the scroll-driven target size
+
+                const AMBIENT_SPEED = (SPEED_MIN + SPEED_MAX) / 2; // baseline speed the gas relaxes toward
+                const COOLING_RATE = 0.0015; // fraction of the gap to ambient closed per frame (slow drift, not a snap)
+
+                const TEMP_LABEL_GAP = 12; // px, fixed gap kept below the box outline's bottom edge
+                const HIST_WRAPPER_GAP = 16; // px, gap kept below the temperature text
+                const CONTAINER_BOTTOM_GAP = 20; // px, breathing room below the histogram before the next paragraph
+
+                const HIST_BIN_COUNT = 24;
+                const HIST_MAX_SPEED = 0.045;  // right edge of the histogram's speed axis
+                const HIST_SMOOTHING = 0.06;   // per-frame smoothing so the curve doesn't flicker
+                // Fixed (not per-frame-adaptive) normalization reference, so the total area under
+                // the curve always represents the same total particle count, regardless of shape.
+                const HIST_PEAK_REFERENCE = PARTICLE_COUNT * 0.35;
+
+                const canvas = document.getElementById("gasSimCanvas");
+                const ctx = canvas.getContext("2d");
+                const wrapper = canvas.parentElement;
+                const container = wrapper.parentElement;
+                const tempLabel = document.getElementById("gasSimTemp");
+                const histWrapper = document.getElementById("gasSimHistWrapper");
+                const histCanvas = document.getElementById("gasSimHistogram");
+                const histCtx = histCanvas.getContext("2d");
+                const dpr = window.devicePixelRatio || 1;
+
+                const STROKE = 1; // px, constant regardless of box size
+
+                // Same colors as the page's CSS (body background/color, light and dark).
+                const darkModeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+                function themeColors() {
+                    return darkModeQuery.matches
+                        ? { background: "#1e1e1e", outline: "#f2f2f2" }
+                        : { background: "#f9f9f9", outline: "#111111" };
+                }
+
+                let SIZE = 0;
+                let HIST_W = 0;
+                let HIST_H = 0;
+
+                function resize() {
+                    SIZE = canvas.getBoundingClientRect().width;
+                    canvas.width = SIZE * dpr;
+                    canvas.height = SIZE * dpr;
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    const histRect = histCanvas.getBoundingClientRect();
+                    HIST_W = histRect.width;
+                    HIST_H = histRect.height;
+                    histCanvas.width = HIST_W * dpr;
+                    histCanvas.height = HIST_H * dpr;
+                    histCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                const particleImage = new Image();
+                let imageReady = false;
+                particleImage.onload = function () {
+                    imageReady = true;
+                };
+                particleImage.src = "gasParticle.svg";
+
+                function randRange(min, max) {
+                    return min + Math.random() * (max - min);
+                }
+
+                const particles = [];
+                for (let i = 0; i < PARTICLE_COUNT; i++) {
+                    let x, y, valid;
+                    // Place particles without initial overlap (normalized space, at full box size).
+                    do {
+                        valid = true;
+                        x = randRange(PARTICLE_RADIUS, 1 - PARTICLE_RADIUS);
+                        y = randRange(PARTICLE_RADIUS, 1 - PARTICLE_RADIUS);
+                        for (const p of particles) {
+                            const dx = x - p.x;
+                            const dy = y - p.y;
+                            if (Math.hypot(dx, dy) < PARTICLE_RADIUS * 2) {
+                                valid = false;
+                                break;
+                            }
+                        }
+                    } while (!valid);
+
+                    const angle = randRange(0, Math.PI * 2);
+                    const speed = randRange(SPEED_MIN, SPEED_MAX);
+                    particles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        r: PARTICLE_RADIUS
+                    });
+                }
+
+                let boxScale = 1;
+
+                // Cursor drag control: grab the box and pull outward/inward to resize it, and
+                // the size you set sticks. Until the first drag the box still auto-sizes from
+                // scroll position (see targetBoxScale below); after that, drag takes the wheel.
+                let manualScale = null;
+                let dragging = false;
+                let grabDist = 0;
+                let grabScale = 1;
+
+                function pointerDistFromCenter(e) {
+                    const rect = canvas.getBoundingClientRect();
+                    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+                    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+                    // Chebyshev distance: whichever wall the cursor is nearest is the one it drives.
+                    return Math.max(Math.abs(nx), Math.abs(ny));
+                }
+
+                canvas.style.cursor = "grab";
+                canvas.style.touchAction = "none"; // a touch-drag resizes the box instead of scrolling the page
+
+                canvas.addEventListener("pointerdown", function (e) {
+                    dragging = true;
+                    grabDist = pointerDistFromCenter(e);
+                    grabScale = manualScale === null ? boxScale : manualScale;
+                    canvas.setPointerCapture(e.pointerId);
+                    canvas.style.cursor = "grabbing";
+                    e.preventDefault();
+                });
+
+                canvas.addEventListener("pointermove", function (e) {
+                    if (!dragging) return;
+                    // Relative drag: pulling the cursor outward from the grab point grows the box
+                    // by twice that displacement (both opposite walls move, so the span doubles).
+                    const s = grabScale + 2 * (pointerDistFromCenter(e) - grabDist);
+                    manualScale = Math.min(1, Math.max(MIN_BOX_SCALE, s));
+                });
+
+                function endDrag(e) {
+                    if (!dragging) return;
+                    dragging = false;
+                    canvas.style.cursor = "grab";
+                    if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+                }
+                canvas.addEventListener("pointerup", endDrag);
+                canvas.addEventListener("pointercancel", endDrag);
+
+                // How compressed the box should be. Once the user has dragged, their size wins;
+                // before that it tracks scroll position: 1 (full size) while the box sits in the
+                // lower half of the viewport, shrinking to MIN_BOX_SCALE as it scrolls up toward the top.
+                function targetBoxScale() {
+                    if (manualScale !== null) return manualScale;
+                    const rect = wrapper.getBoundingClientRect();
+                    const viewportH = window.innerHeight;
+                    const center = rect.top + rect.height / 2;
+                    const start = viewportH * 0.5;
+                    const end = viewportH * 0.1;
+                    let progress = (start - center) / (start - end);
+                    progress = Math.min(1, Math.max(0, progress));
+                    return 1 - progress * (1 - MIN_BOX_SCALE);
+                }
+
+                function clampSpeed(p) {
+                    const speed = Math.hypot(p.vx, p.vy);
+                    if (speed > MAX_SPEED) {
+                        const k = MAX_SPEED / speed;
+                        p.vx *= k;
+                        p.vy *= k;
+                    }
+                }
+
+                // Walls move symmetrically inward/outward as the box compresses/expands. A particle
+                // bouncing off a moving wall picks up (or loses) speed, like a piston: v' = 2U - v,
+                // where U is the wall's own velocity along that axis.
+                function resolveWallCollisions(p, bounds, deltaScale) {
+                    const half = deltaScale / 2;
+                    if (p.x - p.r < bounds.left) {
+                        p.vx = 2 * (-half) - p.vx;
+                        p.x = bounds.left + p.r;
+                    } else if (p.x + p.r > bounds.right) {
+                        p.vx = 2 * half - p.vx;
+                        p.x = bounds.right - p.r;
+                    }
+                    if (p.y - p.r < bounds.top) {
+                        p.vy = 2 * (-half) - p.vy;
+                        p.y = bounds.top + p.r;
+                    } else if (p.y + p.r > bounds.bottom) {
+                        p.vy = 2 * half - p.vy;
+                        p.y = bounds.bottom - p.r;
+                    }
+                    clampSpeed(p);
+                }
+
+                function resolveParticleCollision(a, b) {
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const dist = Math.hypot(dx, dy);
+                    const minDist = a.r + b.r;
+                    if (dist === 0 || dist >= minDist) return;
+
+                    const nx = dx / dist;
+                    const ny = dy / dist;
+
+                    // Separate overlapping particles.
+                    const overlap = minDist - dist;
+                    a.x -= nx * overlap * 0.5;
+                    a.y -= ny * overlap * 0.5;
+                    b.x += nx * overlap * 0.5;
+                    b.y += ny * overlap * 0.5;
+
+                    // Elastic collision, equal masses: swap velocity along the normal.
+                    const dvx = b.vx - a.vx;
+                    const dvy = b.vy - a.vy;
+                    const velAlongNormal = dvx * nx + dvy * ny;
+                    if (velAlongNormal > 0) return; // already separating
+
+                    a.vx += velAlongNormal * nx;
+                    a.vy += velAlongNormal * ny;
+                    b.vx -= velAlongNormal * nx;
+                    b.vy -= velAlongNormal * ny;
+                }
+
+                function step() {
+                    const prevBoxScale = boxScale;
+                    boxScale += (targetBoxScale() - boxScale) * EASE;
+                    const deltaScale = boxScale - prevBoxScale;
+
+                    const margin = (1 - boxScale) / 2;
+                    const bounds = {
+                        left: margin,
+                        right: 1 - margin,
+                        top: margin,
+                        bottom: 1 - margin
+                    };
+
+                    for (const p of particles) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        resolveWallCollisions(p, bounds, deltaScale);
+                    }
+                    for (let i = 0; i < particles.length; i++) {
+                        for (let j = i + 1; j < particles.length; j++) {
+                            resolveParticleCollision(particles[i], particles[j]);
+                        }
+                    }
+
+                    // Slowly relax back toward ambient temperature. Compression heating happens
+                    // in bursts while actively scrolling and outpaces this; once scrolling stops
+                    // the gas drifts back down (or up) toward baseline over several seconds.
+                    for (const p of particles) {
+                        const speed = Math.hypot(p.vx, p.vy);
+                        if (speed > 0) {
+                            const targetSpeed = speed + (AMBIENT_SPEED - speed) * COOLING_RATE;
+                            const k = targetSpeed / speed;
+                            p.vx *= k;
+                            p.vy *= k;
+                        }
+                    }
+
+                    // Hard floor: the gas never cools below MIN_TEMP, even after the relaxation above.
+                    let sumV2 = 0;
+                    for (const p of particles) {
+                        sumV2 += p.vx * p.vx + p.vy * p.vy;
+                    }
+                    const meanV2 = sumV2 / particles.length;
+                    const currentTemp = (meanV2 * VELOCITY_SCALE * VELOCITY_SCALE) / 3;
+                    if (currentTemp > 0 && currentTemp < MIN_TEMP) {
+                        const floorK = Math.sqrt(MIN_TEMP / currentTemp);
+                        for (const p of particles) {
+                            p.vx *= floorK;
+                            p.vy *= floorK;
+                        }
+                    }
+
+                    return bounds;
+                }
+
+                function draw(bounds) {
+                    ctx.clearRect(0, 0, SIZE, SIZE);
+
+                    const colors = themeColors();
+
+                    // Background.
+                    ctx.fillStyle = colors.background;
+                    ctx.fillRect(0, 0, SIZE, SIZE);
+
+                    // Box outline.
+                    ctx.strokeStyle = colors.outline;
+                    ctx.lineWidth = STROKE;
+                    ctx.strokeRect(
+                        bounds.left * SIZE + STROKE / 2,
+                        bounds.top * SIZE + STROKE / 2,
+                        (bounds.right - bounds.left) * SIZE - STROKE,
+                        (bounds.bottom - bounds.top) * SIZE - STROKE
+                    );
+
+                    if (imageReady) {
+                        const diameter = PARTICLE_RADIUS * 2 * SIZE;
+                        for (const p of particles) {
+                            ctx.drawImage(
+                                particleImage,
+                                p.x * SIZE - diameter / 2,
+                                p.y * SIZE - diameter / 2,
+                                diameter,
+                                diameter
+                            );
+                        }
+                    }
+                }
+
+                let displayedTemp = null;
+
+                function updateTemperature(bounds) {
+                    let sumV2 = 0;
+                    for (const p of particles) {
+                        sumV2 += p.vx * p.vx + p.vy * p.vy;
+                    }
+                    const meanV2 = sumV2 / particles.length;
+                    const instantTemp = (meanV2 * VELOCITY_SCALE * VELOCITY_SCALE) / 3;
+
+                    // Smooth the readout so it doesn't flicker frame to frame.
+                    displayedTemp = displayedTemp === null ? instantTemp : displayedTemp * 0.9 + instantTemp * 0.1;
+                    tempLabel.textContent = "T = " + displayedTemp.toFixed(1) + " K";
+
+                    // Track the box outline's bottom edge, so the label rides up with it as the box compresses.
+                    const tempTop = bounds.bottom * SIZE + TEMP_LABEL_GAP;
+                    tempLabel.style.top = tempTop + "px";
+
+                    // The histogram sits directly below the temperature text, following it the same way.
+                    const histTop = tempTop + tempLabel.offsetHeight + HIST_WRAPPER_GAP;
+                    histWrapper.style.top = histTop + "px";
+
+                    // Size the container to hug the histogram's actual bottom edge, so the
+                    // following paragraph sits right underneath it instead of a fixed guessed gap.
+                    container.style.height = (histTop + histWrapper.offsetHeight + CONTAINER_BOTTOM_GAP) + "px";
+                }
+
+                const binCounts = new Array(HIST_BIN_COUNT).fill(0);
+
+                function updateHistogram() {
+                    const raw = new Array(HIST_BIN_COUNT).fill(0);
+                    for (const p of particles) {
+                        const speed = Math.hypot(p.vx, p.vy);
+                        let bin = Math.floor((speed / HIST_MAX_SPEED) * HIST_BIN_COUNT);
+                        if (bin < 0) bin = 0;
+                        if (bin >= HIST_BIN_COUNT) bin = HIST_BIN_COUNT - 1;
+                        raw[bin]++;
+                    }
+                    for (let i = 0; i < HIST_BIN_COUNT; i++) {
+                        binCounts[i] += (raw[i] - binCounts[i]) * HIST_SMOOTHING;
+                    }
+                }
+
+                function drawHistogram() {
+                    histCtx.clearRect(0, 0, HIST_W, HIST_H);
+
+                    const colors = themeColors();
+                    histCtx.fillStyle = colors.background;
+                    histCtx.fillRect(0, 0, HIST_W, HIST_H);
+
+                    const chartLeft = 16; // extra room for the rotated "Frequency" label in the gutter
+                    const chartRight = HIST_W - 6;
+                    const chartTop = 10;
+                    const chartBottom = HIST_H - 22;
+                    const chartW = chartRight - chartLeft;
+                    const chartH = chartBottom - chartTop;
+
+                    // Axes, same weight and color as the box outline.
+                    histCtx.strokeStyle = colors.outline;
+                    histCtx.lineWidth = STROKE;
+                    histCtx.beginPath();
+                    histCtx.moveTo(chartLeft + 0.5, chartTop);
+                    histCtx.lineTo(chartLeft + 0.5, chartBottom + 0.5);
+                    histCtx.lineTo(chartRight, chartBottom + 0.5);
+                    histCtx.stroke();
+
+                    // Distribution curve through the (smoothed) bin heights. Normalized against a
+                    // fixed reference (not the current frame's peak bin) so the total area under
+                    // the curve always represents the same total particle count.
+                    const points = [];
+                    for (let i = 0; i < HIST_BIN_COUNT; i++) {
+                        const t = (i + 0.5) / HIST_BIN_COUNT;
+                        const x = chartLeft + t * chartW;
+                        const h = Math.min(1, binCounts[i] / HIST_PEAK_REFERENCE) * (chartH - 4);
+                        const y = chartBottom - h;
+                        points.push([x, y]);
+                    }
+
+                    // Extend the first/last bin heights flush to the axes (flat, not a diagonal
+                    // down to zero) so the fill doesn't leave a false empty wedge in the corners.
+                    const firstY = points[0][1];
+                    const lastY = points[points.length - 1][1];
+
+                    histCtx.beginPath();
+                    histCtx.moveTo(chartLeft, firstY);
+                    for (const point of points) {
+                        histCtx.lineTo(point[0], point[1]);
+                    }
+                    histCtx.lineTo(chartRight, lastY);
+                    histCtx.lineTo(chartRight, chartBottom);
+                    histCtx.lineTo(chartLeft, chartBottom);
+                    histCtx.closePath();
+                    histCtx.globalAlpha = 0.12;
+                    histCtx.fillStyle = colors.outline;
+                    histCtx.fill();
+                    histCtx.globalAlpha = 1;
+
+                    histCtx.beginPath();
+                    histCtx.moveTo(chartLeft, firstY);
+                    for (const point of points) {
+                        histCtx.lineTo(point[0], point[1]);
+                    }
+                    histCtx.lineTo(chartRight, lastY);
+                    histCtx.strokeStyle = colors.outline;
+                    histCtx.lineWidth = STROKE;
+                    histCtx.stroke();
+
+                    // Theoretical Maxwell-Boltzmann curve for the current temperature.
+                    // The gas is 2D, so the speed distribution is the Rayleigh form
+                    // f(v) = (v/σ²)·exp(−v²/2σ²) with σ² = kT/m. Inverting the readout's
+                    // T = ⟨v²⟩·VELOCITY_SCALE²/3 gives σ² = 3T/(2·VELOCITY_SCALE²) in sim
+                    // speed units, so the peak slides right and flattens as the gas heats.
+                    if (displayedTemp !== null) {
+                        const sigma2 = (3 * displayedTemp) / (2 * VELOCITY_SCALE * VELOCITY_SCALE);
+                        const binWidth = HIST_MAX_SPEED / HIST_BIN_COUNT;
+                        const accent = darkModeQuery.matches ? "#E8896B" : "#C0503A";
+                        const SAMPLES = 72;
+                        histCtx.beginPath();
+                        for (let i = 0; i <= SAMPLES; i++) {
+                            const v = (i / SAMPLES) * HIST_MAX_SPEED;
+                            const f = (v / sigma2) * Math.exp(-(v * v) / (2 * sigma2));
+                            // Expected count in a histogram bin centered here — the same
+                            // units binCounts uses, so both share one y scale.
+                            const expected = PARTICLE_COUNT * f * binWidth;
+                            const h = Math.min(1, expected / HIST_PEAK_REFERENCE) * (chartH - 4);
+                            const x = chartLeft + (i / SAMPLES) * chartW;
+                            const y = chartBottom - h;
+                            if (i === 0) histCtx.moveTo(x, y);
+                            else histCtx.lineTo(x, y);
+                        }
+                        histCtx.strokeStyle = accent;
+                        histCtx.lineWidth = 1.4;
+                        histCtx.setLineDash([5, 3]);
+                        histCtx.stroke();
+                        histCtx.setLineDash([]);
+
+                        // Direct label so the dashed series is identified without a legend box.
+                        histCtx.fillStyle = accent;
+                        histCtx.font = "10px system-ui, -apple-system, sans-serif";
+                        histCtx.textAlign = "right";
+                        histCtx.textBaseline = "top";
+                        histCtx.fillText("Maxwell–Boltzmann", chartRight - 2, chartTop);
+                        histCtx.textAlign = "left";
+                    }
+
+                    // Axis labels.
+                    histCtx.globalAlpha = 0.7;
+                    histCtx.fillStyle = colors.outline;
+                    histCtx.font = "11px system-ui, -apple-system, sans-serif";
+                    histCtx.textBaseline = "top";
+                    histCtx.fillText("Speed →", chartLeft, chartBottom + 6);
+
+                    // "Frequency" sideways in the corner, reading bottom-to-top along the y-axis.
+                    histCtx.save();
+                    histCtx.translate(chartLeft - 6, chartBottom);
+                    histCtx.rotate(-Math.PI / 2);
+                    histCtx.textAlign = "left";
+                    histCtx.textBaseline = "bottom";
+                    histCtx.fillText("Frequency →", 0, 0);
+                    histCtx.restore();
+
+                    histCtx.globalAlpha = 1;
+                }
+
+                function loop() {
+                    const bounds = step();
+                    draw(bounds);
+                    updateTemperature(bounds);
+                    updateHistogram();
+                    drawHistogram();
+                    requestAnimationFrame(loop);
+                }
+
+                resize();
+                window.addEventListener("resize", resize);
+                requestAnimationFrame(loop);
+            })();
+            </script>
+        </section>
+        <footer>
+            <p><a href="../../index.html">&lt;&lt;&lt;</a></p>
+        </footer>
+    </div>
+</body>
+</html>
