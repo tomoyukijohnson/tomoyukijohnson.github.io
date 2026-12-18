@@ -93,7 +93,7 @@ def clean_svg(svg, prefix, h, d, w):
     # unique ids per piece, so several SVGs can live in one page
     svg = re.sub(r"id='([^']+)'", lambda m: f"id='{prefix}{m.group(1)}'", svg)
     svg = re.sub(r"href='#([^']+)'", lambda m: f"href='#{prefix}{m.group(1)}'", svg)
-    # draw in the text colour (dark mode)
+    # draw in the text color (dark mode)
     svg = re.sub(r"fill='#000'|fill='#000000'|fill='black'", "fill='currentColor'", svg)
     svg = re.sub(r"stroke='#000'|stroke='#000000'|stroke='black'", "stroke='currentColor'", svg)
     em = lambda pt: f'{pt / PT_PER_EM:.4f}em'

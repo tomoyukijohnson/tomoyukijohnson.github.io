@@ -49,8 +49,8 @@ On wide screens, `assets/toc.js` shows a table of contents built from the
 - The TeX source stays in `data-tex`, so the script can be re-run after editing.
 - Don't load MathJax or KaTeX.
 
-**Dark mode.** Use the colour variables `var(--fg)`, `var(--bg)` and
-`var(--muted)` instead of fixed colours. Images need a dark version, using
+**Dark mode.** Use the color variables `var(--fg)`, `var(--bg)` and
+`var(--muted)` instead of fixed colors. Images need a dark version, using
 `<picture><source media="(prefers-color-scheme: dark)">`.
 
 **Content.** Only change the text, titles or wording that you were asked to
@@ -60,7 +60,7 @@ change, in the language you were asked about.
 
 | file | what it does |
 |---|---|
-| `assets/site.css` | fonts, sizes, colours, dark mode, language switching |
+| `assets/site.css` | fonts, sizes, colors, dark mode, language switching |
 | `assets/latex-spacing.js` | the Japanese-Latin space, including text added later by scripts |
 | `assets/site-lang.js` | the 日本語 / English choice and the globe menu |
 | `assets/article.css` | the shared article layout and the table of contents' look |
