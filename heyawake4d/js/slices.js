@@ -16,6 +16,9 @@ const W_ = '\u{1D464}', X_ = '\u{1D465}', Y_ = '\u{1D466}', Z_ = '\u{1D467}'; //
 
 const NS = 'http://www.w3.org/2000/svg';
 
+// Room colors as CSS variables, so style.css can switch them for dark mode.
+const roomStyle = (r) => `--fill:${r.fill};--edge:${r.edge};--fill-d:${r.dark.fill};--edge-d:${r.dark.edge}`;
+
 export class SlicesView {
   constructor(container, board, handlers) {
     this.board = board;
@@ -53,7 +56,7 @@ export class SlicesView {
         const a = index([r.min[0], r.min[1], z, w]), b = index([r.max[0], r.max[1], z, w]);
         const x0 = this.cx(a) - RPAD, y0 = this.cy(a) - RPAD;
         const x1 = this.cx(b) + RPAD, y1 = this.cy(b) + RPAD;
-        svg += `<rect class="room" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="5" fill="${r.fill}" stroke="${r.edge}"/>`;
+        svg += `<rect class="room" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="5" style="${roomStyle(r)}"/>`;
         tags.push({ x: x0 + 2.2, y: y0 + 2.2, r });
       }
     });
@@ -63,7 +66,7 @@ export class SlicesView {
       if (axis > 1) continue;
       const same = roomOf[i] === roomOf[j];
       const cls = same ? 'edge' : 'edge-x';
-      const stroke = same ? ` stroke="${rooms[roomOf[i]].edge}"` : '';
+      const stroke = same ? ` style="${roomStyle(rooms[roomOf[i]])}"` : '';
       svg += `<line class="${cls}"${stroke} x1="${this.cx(i)}" y1="${this.cy(i)}" x2="${this.cx(j)}" y2="${this.cy(j)}"/>`;
     }
     // cells

@@ -3,6 +3,8 @@
 // Internally coordinates are 0-indexed [x, y, z, w]; the puzzle JSON is 1-indexed.
 // Cell index: i = x + sx*(y + sy*(z + sz*w)).
 
+import { darkRoomColors } from './palette.js';
+
 export const UNKNOWN = 0;
 export const BLACK = 1;
 export const WHITE = 2;
@@ -52,6 +54,7 @@ export function createBoard(puzzle) {
       max,
       fill: r.fill || '#dddddd',
       edge: r.edge || '#555555',
+      dark: darkRoomColors(r.fill || '#dddddd'), // { fill, edge } in dark mode
       clue,
       cells,
       anchor: index(min), // the clue is displayed on this cell

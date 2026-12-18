@@ -37,7 +37,7 @@
     s += `<rect class="hp-panel" x="${M}" y="${M}" width="${PW}" height="${PH}" rx="4"/>`;
     for (const r of PUZZLE.rooms) {
       const x0 = cx(r[1]) - RPAD, y0 = cy(r[2]) - RPAD, x1 = cx(r[3]) + RPAD, y1 = cy(r[4]) + RPAD;
-      s += `<rect class="hp-room" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="5" fill="${r[5]}" stroke="${r[6]}"/>`;
+      s += `<rect class="hp-room" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="5"/>`;
     }
     // edges: thick in the room's color inside a room, thin dashed gray between rooms
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -45,7 +45,7 @@
         if (x + dx >= W || y + dy >= H) continue;
         const a = roomAt[y * W + x], b = roomAt[(y + dy) * W + x + dx];
         const same = a === b;
-        s += `<line class="${same ? 'hp-edge' : 'hp-edge-x'}"${same ? ` stroke="${PUZZLE.rooms[a][6]}"` : ''} x1="${cx(x)}" y1="${cy(y)}" x2="${cx(x + dx)}" y2="${cy(y + dy)}"/>`;
+        s += `<line class="${same ? 'hp-edge' : 'hp-edge-x'}" x1="${cx(x)}" y1="${cy(y)}" x2="${cx(x + dx)}" y2="${cy(y + dy)}"/>`;
       }
     }
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -55,11 +55,6 @@
         `<circle class="hp-why" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 2.2}"/>` +
         `<circle class="hp-disc" cx="${cx(x)}" cy="${cy(y)}" r="${CR}"/>` +
         (clue !== null ? `<text class="hp-clue" x="${cx(x)}" y="${cy(y) + 3.2}" text-anchor="middle">${clue}</text>` : '') + '</g>';
-    }
-    for (const r of PUZZLE.rooms) {
-      const tx = cx(r[1]) - RPAD + 2.2, ty = cy(r[2]) - RPAD + 2.2, w = 4.2 + 4.6 * r[0].length;
-      s += `<g class="hp-tag"><rect x="${tx - w / 2}" y="${ty - 3.8}" width="${w}" height="7.6" rx="1.5" stroke="${r[6]}"/>` +
-        `<text x="${tx}" y="${ty + 2.3}" text-anchor="middle" fill="${r[6]}">${r[0]}</text></g>`;
     }
     el.innerHTML = s + '</svg>';
     return [[...el.querySelectorAll('.hp-cell')], [...el.querySelectorAll('.hp-room')]];

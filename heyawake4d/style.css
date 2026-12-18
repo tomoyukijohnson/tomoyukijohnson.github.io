@@ -165,8 +165,12 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .slices-svg { display: block; width: 100%; height: 100%; } /* scales to fit, never scrolls */
 .slices-svg .math { font-family: 'LM Math', 'LM Roman', serif; font-size: 10px; fill: var(--fg); }
 .slices-svg .panel { fill: none; stroke: var(--box); stroke-width: 0.5; }
-.slices-svg .room { stroke-width: 0.7; }
-.slices-svg .edge { stroke-width: 1.5; }
+.slices-svg .room { fill: var(--fill); stroke: var(--edge); stroke-width: 0.7; }
+.slices-svg .edge { stroke: var(--edge); stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) { /* deep fill, bright border (js/palette.js) */
+  .slices-svg .room { fill: var(--fill-d); stroke: var(--edge-d); }
+  .slices-svg .edge { stroke: var(--edge-d); }
+}
 .slices-svg .edge-x { stroke: #8c8c8c; stroke-width: 0.5; stroke-dasharray: 1.5 1.5; }
 .slices-svg .cell { cursor: pointer; }
 .slices-svg .hit { fill: transparent; }

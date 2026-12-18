@@ -281,7 +281,7 @@ export class View3D {
     }
     for (const [key, pts] of same) {
       const [ri, w] = key.split(':').map(Number);
-      const m = this.lineMat({ color: rooms[ri].edge, width: 3 });
+      const m = this.lineMat({ color: this.colors.dark ? rooms[ri].dark.edge : rooms[ri].edge, width: 3 });
       this.frameGroup.add(this.segments(pts, m));
       this.cubeParts[w].push([m, 1]);
     }
@@ -348,7 +348,8 @@ export class View3D {
       const err = fb.error.has(i);
 
       const look = {
-        fill: this.colors.undecided || UNDECIDED, stroke: room.edge, strokeW: 4, text: room.id, textColor: room.edge,
+        // in dark mode the outline is the bright border color; the letter keeps the darker one, which reads better on the pale disc
+        fill: this.colors.undecided || UNDECIDED, stroke: this.colors.dark ? room.dark.edge : room.edge, strokeW: 4, text: room.id, textColor: room.edge,
         serif: false, halo: null, sel: i === this.selected,
       };
       if (isClue) {
