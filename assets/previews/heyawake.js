@@ -98,8 +98,7 @@
       for (const st of PUZZLES[0].steps) for (const [x, y, b] of st[3]) set(y * W + x, b ? 'black' : 'white');
       return;
     }
-    el.style.transition = `opacity ${FADE_MS}ms`;
-    let k = 0, timer = null, visible = false, last = [], why = [];
+    let why = [];
     // the cells a black cell at i would wall off: every group of non-black cells
     // around i that holds a white cell, except the biggest one
     const isBlack = (j) => cells[j].classList.contains('black');
@@ -124,57 +123,100 @@
       return groups.slice(1).flat();
     };
     const clearWhy = () => { for (const e of why) e.classList.remove('why'); why = []; };
-    const tick = () => {
+
+    // ---- a fixed timeline, read off the clock ----
+    // Every puzzle runs: fade in and pause, then per step its reason and then its
+    // cells, then a hold and a fade out. The whole loop has a fixed length, so
+    // the current time says where it is: a reload picks up the same spot.
+    const whyMs = (st) => st[0] === 4 ? TRAP_MS : st[1] >= 0 || st[2].length ? WHY_MS : 0;
+    const plan = PUZZLES.map((P) => {
+      const ev = [{ t: 0, kind: 'in' }];
+      let t = FADE_MS + STEP_MS;
+      P.steps.forEach((st, k) => {
+        ev.push({ t, kind: 'why', k });
+        t += whyMs(st);
+        ev.push({ t, kind: 'cells', k });
+        t += k === P.steps.length - 1 ? HOLD_MS : STEP_MS;
+      });
+      ev.push({ t, kind: 'out' });
+      return { ev, len: t + FADE_MS };
+    });
+    const LOOP = plan.reduce((a, q) => a + q.len, 0);
+
+    let start = 0, e = 0, timer = null, visible = false, last = []; // start: when puzzle p began (ms since 1970)
+    const showReason = (k) => {
+      const [rule, room, cause, decided] = PUZZLES[p].steps[k];
+      if (room >= 0) why.push(rooms[room]);
+      for (const [x, y] of cause) why.push(cells[y * W + x]);
+      if (rule === 4) {
+        // "the white cells must stay connected": ring the cell, and flash the area a
+        // black cell there would have cut off, together with its wall of black cells
+        const [x, y] = decided[0], i = y * W + x;
+        why.push(cells[i]);
+        const area = cutOff(i), wall = new Set([i]);
+        for (const j of area) {
+          const jx = j % W, jy = (j / W) | 0;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = jx + dx, ny = jy + dy;
+            if (nx >= 0 && ny >= 0 && nx < W && ny < H && isBlack(ny * W + nx)) wall.add(ny * W + nx);
+          }
+        }
+        drawTrap([...area, ...wall]);
+      }
+      for (const x of why) x.classList.add('why');
+    };
+    const decide = (k, fresh) => PUZZLES[p].steps[k][3].map(([x, y, b]) => {
+      const i = y * W + x; set(i, (b ? 'black' : 'white') + (fresh ? ' new' : '')); return i;
+    });
+    const fire = (ev) => {
+      for (const i of last) cells[i].classList.remove('new');
+      clearWhy(); drawTrap([]);
+      if (ev.kind === 'in') el.style.opacity = '1';
+      if (ev.kind === 'why') showReason(ev.k);
+      if (ev.kind === 'cells') last = decide(ev.k, true);
+      if (ev.kind === 'out') el.style.opacity = '0';
+    };
+    const next = () => {
       timer = null;
       if (!visible) return;
-      for (const i of last) cells[i].classList.remove('new');
-      clearWhy();
-      const steps = PUZZLES[p].steps;
-      if (k < steps.length) {
-        const [rule, room, cause, decided] = steps[k];
-        if (room >= 0) why.push(rooms[room]);
-        for (const [x, y] of cause) why.push(cells[y * W + x]);
-        let wait = why.length ? WHY_MS : 0;
-        if (rule === 4) {
-          // "the white cells must stay connected": ring the cell, and flash the
-          // white area a black cell there would have cut off
-          const [x, y] = decided[0], i = y * W + x;
-          why.push(cells[i]);
-          // the cut-off area together with its wall: the black cells around it and the cell itself
-          const area = cutOff(i), wall = new Set([i]);
-          for (const j of area) {
-            const jx = j % W, jy = (j / W) | 0;
-            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-              const nx = jx + dx, ny = jy + dy;
-              if (nx >= 0 && ny >= 0 && nx < W && ny < H && isBlack(ny * W + nx)) wall.add(ny * W + nx);
-            }
-          }
-          drawTrap([...area, ...wall]);
-          wait = TRAP_MS;
-        }
-        for (const e of why) e.classList.add('why');
-        timer = setTimeout(() => {
-          drawTrap([]);
-          timer = null;
-          last = decided.map(([x, y, b]) => { const i = y * W + x; set(i, (b ? 'black' : 'white') + ' new'); return i; });
-          k++;
-          timer = setTimeout(tick, k === steps.length ? HOLD_MS : STEP_MS);
-        }, wait);
+      const q = plan[p];
+      if (e < q.ev.length) {
+        timer = setTimeout(() => { fire(q.ev[e++]); next(); }, Math.max(0, start + q.ev[e].t - Date.now()));
       } else {
-        // solved: fade out, swap in the next puzzle, fade back in
-        el.style.opacity = '0';
+        // this puzzle is over: on to the next one
         timer = setTimeout(() => {
-          p = (p + 1) % PUZZLES.length;
-          show();
-          last = []; k = 0;
-          el.style.opacity = '1';
-          timer = setTimeout(tick, FADE_MS + STEP_MS);
-        }, FADE_MS);
+          start += q.len; p = (p + 1) % PUZZLES.length; e = 0;
+          show(); last = []; why = [];
+          next();
+        }, Math.max(0, start + q.len - Date.now()));
       }
     };
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !timer) timer = setTimeout(tick, STEP_MS);
+    // jump to where the clock says, with no animation on the way
+    const seek = () => {
+      const now = Date.now();
+      let u = now % LOOP;
+      p = 0;
+      while (u >= plan[p].len) { u -= plan[p].len; p++; }
+      start = now - u;
+      show(); last = []; why = [];
+      const q = plan[p];
+      e = 0;
+      while (e < q.ev.length && q.ev[e].t <= u) {
+        if (q.ev[e].kind === 'cells') decide(q.ev[e].k, false);
+        e++;
+      }
+      // the event we are in the middle of: a reason still showing, or the fade out
+      const cur = q.ev[e - 1];
+      el.style.transition = 'none';
+      el.style.opacity = cur && cur.kind === 'out' ? '0' : '1';
+      void el.offsetWidth; // apply that before the transition comes back
+      el.style.transition = `opacity ${FADE_MS}ms`;
+      if (cur && cur.kind === 'why') showReason(cur.k);
+      next();
+    };
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible) { clearTimeout(timer); seek(); } else { clearTimeout(timer); timer = null; }
     }).observe(el);
   }
 
