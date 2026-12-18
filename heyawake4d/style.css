@@ -328,7 +328,7 @@ button, a, input, label { touch-action: manipulation; }
 @keyframes touch-tip-in { from { opacity: 0; } }
 .touch-tip-card {
   background: rgba(0, 0, 0, 0.8); color: #fff; border-radius: 16px;
-  padding: 1rem 1.3rem 0.8rem; max-width: calc(100vw - 32px);
+  padding: 0.8rem 1.3rem; max-width: calc(100vw - 32px);
   font-family: var(--font-text); font-size: 1rem; line-height: 1.4;
   -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
 }
@@ -337,4 +337,3 @@ button, a, input, label { touch-action: manipulation; }
 .touch-tip svg { flex: none; width: 44px; height: 44px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .touch-tip svg .dot { fill: #fff; stroke: none; }
 .touch-tip svg .faint { opacity: 0.45; }
-.touch-tip-close { margin: 0.7rem 0 0; text-align: center; font-size: 0.85rem; opacity: 0.7; }

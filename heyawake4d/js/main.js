@@ -189,7 +189,7 @@ function showTouchTip() {
   el.setAttribute('aria-label', t(lang, 'tt_label'));
   const rows = ['rotate', 'move', 'zoom', 'tap'].map((k) =>
     `<li><svg viewBox="0 0 48 48" aria-hidden="true">${TOUCH_ICONS[k]}</svg><span>${t(lang, 'tt_' + k)}</span></li>`).join('');
-  el.innerHTML = `<div class="touch-tip-card"><ul>${rows}</ul><p class="touch-tip-close">${t(lang, 'tt_close')}</p></div>`;
+  el.innerHTML = `<div class="touch-tip-card"><ul>${rows}</ul></div>`;
   document.body.appendChild(el);
   let gone = false;
   const close = () => {
