@@ -19,6 +19,16 @@
   let lang = valid(q) ? q : valid(store.get()) ? store.get() : (((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en'); // the device language
   document.documentElement.lang = lang;
 
+  // Japanese readers get the Japanese fonts early; English readers skip them.
+  // (The ?v= part is kept in step with fonts/japanese.css by tools/subset_fonts.py.)
+  if (lang === 'ja' && document.currentScript) {
+    for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=7ec9bb5cc5', '../fonts/harano-aji-subset/gothic.woff2?v=7e4ef1cec9']) {
+      const l = document.createElement('link');
+      Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href: new URL(href, document.currentScript.src).href });
+      document.head.appendChild(l);
+    }
+  }
+
   const original = new Map(); // element -> { attr: value in the page's own language }
   function apply() {
     document.documentElement.lang = lang;

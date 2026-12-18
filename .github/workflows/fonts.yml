@@ -1,0 +1,72 @@
+# Keeps the trimmed Japanese fonts (fonts/harano-aji-subset/) in step with the
+# site's text. On every push to main it runs tools/subset_fonts.py and, if any
+# character was added or removed, commits the new fonts back to main.
+name: Trim Japanese fonts
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit the new fonts
+  pages: write      # ask GitHub Pages to rebuild after that commit
+
+concurrency:
+  group: fonts
+  cancel-in-progress: false
+
+env:
+  HARANO_AJI_VERSION: '20250811'
+  HARANO_AJI_DIR: ${{ github.workspace }}/../harano-aji-src
+
+jobs:
+  trim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - run: pip install fonttools==4.69.1 brotli==1.2.1
+
+      - name: Cache the full Harano Aji fonts
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.HARANO_AJI_DIR }}
+          key: harano-aji-${{ env.HARANO_AJI_VERSION }}
+
+      - name: Download the full fonts (first run only)
+        run: |
+          mkdir -p "$HARANO_AJI_DIR"
+          for f in HaranoAjiMincho-Regular.otf HaranoAjiGothic-Medium.otf; do
+            [ -f "$HARANO_AJI_DIR/$f" ] || curl -fsSL -o "$HARANO_AJI_DIR/$f" \
+              "https://raw.githubusercontent.com/trueroad/HaranoAjiFonts/$HARANO_AJI_VERSION/$f"
+          done
+
+      - name: Trim
+        run: python3 tools/subset_fonts.py --src "$HARANO_AJI_DIR"
+
+      - name: Commit if anything changed
+        id: commit
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Fonts already up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Update trimmed Japanese fonts'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+
+      # A push made by this workflow does not always start a Pages build.
+      - name: Rebuild GitHub Pages
+        if: steps.commit.outputs.pushed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will pick it up on the next push."

@@ -11,14 +11,13 @@
      space (\xkanjiskip = 0.25zw). assets/latex-spacing.js inserts it; the
      browser's own autospacing is switched off so it is never doubled.
 
-   Every page must link this file and load assets/latex-spacing.js (copy the
+   Every page must link fonts/latin-modern.css, fonts/japanese.css and this
+   file (in that order), and load assets/latex-spacing.js (copy the
    <head> of article/template/template.html). Pages keep their own layout
    rules but never set their own font-family; use var(--font-text).
    tools/check_site.py checks all pages for this.
    ========================================================================== */
 
-@import url('../fonts/latin-modern.css');
-@import url('../fonts/japanese.css');
 
 :root {
   color-scheme: light dark;

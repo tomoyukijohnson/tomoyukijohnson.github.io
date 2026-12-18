@@ -44,6 +44,9 @@ def main():
         rel = page.relative_to(ROOT)
         if not re.search(r'href="[./]*assets/site\.css"', html):
             problems.append(f'{rel}: does not link assets/site.css')
+        for css in ('latin-modern', 'japanese'):
+            if not re.search(rf'href="[./]*fonts/{css}\.css"', html):
+                problems.append(f'{rel}: does not link fonts/{css}.css')
         if not re.search(r'src="[./]*assets/latex-spacing\.js"', html):
             problems.append(f'{rel}: does not load assets/latex-spacing.js')
         for src, css in css_sources(page, html):

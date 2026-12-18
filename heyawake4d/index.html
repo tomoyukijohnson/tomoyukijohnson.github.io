@@ -49,8 +49,23 @@
   <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
   <link rel="preload" href="../fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../fonts/harano-aji/mincho-000.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="../fonts/harano-aji/gothic-000.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Japanese readers get the Japanese fonts early (same language order as js/main.js).
+    // The ?v= part is kept in step with fonts/japanese.css by tools/subset_fonts.py.
+    (function () {
+      let lang = null;
+      try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('site:lang') || localStorage.getItem('heyawake4d:lang'); } catch (e) {}
+      if (!lang) lang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en';
+      if (lang !== 'ja') return;
+      for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=7ec9bb5cc5', '../fonts/harano-aji-subset/gothic.woff2?v=7e4ef1cec9']) {
+        const l = document.createElement('link');
+        Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
+        document.head.appendChild(l);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="../fonts/latin-modern.css">
+  <link rel="stylesheet" href="../fonts/japanese.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script defer src="../assets/latex-spacing.js"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=202612180853">
