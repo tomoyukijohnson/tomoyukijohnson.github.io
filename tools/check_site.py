@@ -3,6 +3,7 @@
 
 Each HTML page must
   - link assets/site.css (Latin Modern + Harano Aji, Japanese scaled like LaTeX),
+  - link folders, not index.html (../../, not ../../index.html),
   - load assets/latex-spacing.js (the quarter-width Japanese-Latin space),
 and no stylesheet may set a font-family outside the LaTeX fonts.
 
@@ -44,6 +45,9 @@ def main():
         rel = page.relative_to(ROOT)
         if not re.search(r'href="[./]*assets/site\.css"', html):
             problems.append(f'{rel}: does not link assets/site.css')
+        # links point at a folder (../../), never at its index.html, so addresses stay clean
+        for m in re.finditer(r'href="([^"]*index\.html[^"]*)"', html):
+            problems.append(f'{rel}: link to {m.group(1)}: link the folder instead (drop index.html)')
         for css in ('latin-modern', 'japanese'):
             if not re.search(rf'href="[./]*fonts/{css}\.css"', html):
                 problems.append(f'{rel}: does not link fonts/{css}.css')

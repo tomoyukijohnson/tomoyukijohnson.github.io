@@ -85,7 +85,7 @@ overlaps and gaps.
 1. Save it as `puzzles/<id>.json`.
 2. Add `{ "id": "<id>", "file": "<id>.json" }` to `puzzles/index.json`. The first entry is the default puzzle.
 3. Run `node --test tests/` to check that it loads and that its solution passes.
-4. Link to it with `index.html?p=<id>`.
+4. Link to it with `heyawake4d/?p=<id>` (the folder, never `index.html` in a link).
 
 ## Deploying to GitHub Pages
 
