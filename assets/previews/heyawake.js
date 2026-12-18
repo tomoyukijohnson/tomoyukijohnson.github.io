@@ -1,26 +1,30 @@
 // Article-list preview: a small 2D Heyawake being solved, drawn like the
-// slices view of 4D Heyawake (heyawake4d/js/slices.js). The puzzle has one
-// solution; each step marks cells that follow logically from the ones before.
+// slices view of 4D Heyawake (heyawake4d/js/slices.js). An easy puzzle with
+// one solution, solved with simple rules only: each step has one visible
+// reason (highlighted briefly), and the next step is the one nearest the last.
 (() => {
   const PUZZLE = {
     size: [6, 6],
     // [id, x0, y0, x1, y1, fill, edge, clue]
     rooms: [
-      ['A', 0, 0, 1, 2, '#FFB2FF', '#9E189E', 1], ['B', 2, 0, 2, 2, '#B2FFCC', '#189E45', 1],
-      ['C', 3, 0, 3, 0, '#B2E5FF', '#18719E', null], ['D', 4, 0, 5, 2, '#FFE6B2', '#9E7118', 2],
-      ['E', 3, 1, 3, 1, '#CCB2FF', '#45189E', null], ['F', 3, 2, 3, 2, '#FFB2B2', '#9E1818', 0],
-      ['G', 0, 3, 1, 5, '#E6FFB2', '#719E18', 1], ['H', 2, 3, 4, 3, '#B2FFFF', '#189E9E', null],
-      ['I', 5, 3, 5, 5, '#FFCCB2', '#9E4518', null], ['J', 2, 4, 2, 5, '#B2B2FF', '#18189E', null],
-      ['K', 3, 4, 3, 5, '#FFFFB2', '#9E9E18', null], ['L', 4, 4, 4, 5, '#FFB2CC', '#9E1845', 1],
+      ['A', 0, 0, 0, 0, '#FFB2FF', '#9E189E', null], ['B', 1, 0, 3, 1, '#B2FFCC', '#189E45', null],
+      ['C', 4, 0, 5, 0, '#B2E5FF', '#18719E', 1], ['D', 0, 1, 0, 1, '#FFE6B2', '#9E7118', 1],
+      ['E', 4, 1, 5, 1, '#CCB2FF', '#45189E', null], ['F', 0, 2, 2, 2, '#FFB2B2', '#9E1818', 0],
+      ['G', 3, 2, 3, 2, '#E6FFB2', '#719E18', null], ['H', 4, 2, 5, 4, '#B2FFFF', '#189E9E', null],
+      ['I', 0, 3, 1, 5, '#FFCCB2', '#9E4518', 2], ['J', 2, 3, 2, 5, '#B2B2FF', '#18189E', 1],
+      ['K', 3, 3, 3, 5, '#FFFFB2', '#9E9E18', 2], ['L', 4, 5, 5, 5, '#FFB2CC', '#9E1845', 1],
     ],
-    // each step: cells decided together, [x, y, 1 black | 0 white]
-    steps: [[[3,2,0]],[[0,0,0]],[[0,1,0]],[[4,1,0]],[[1,1,0]],[[0,2,0]],[[4,3,0]],[[4,2,1]],[[5,2,0]],[[5,4,0]],[[3,0,0]],[[3,1,1]],[[2,1,0]],[[1,0,0]],[[1,2,1],[2,0,1]],[[2,2,0],[1,3,0],[4,0,0],[5,1,0],[5,3,0]],[[5,0,1]],[[2,3,1]],[[3,3,0],[2,4,0]],[[3,4,1]],[[4,4,0],[3,5,0]],[[4,5,1]],[[5,5,0],[0,3,0],[2,5,0]],[[1,5,1]],[[0,5,0],[1,4,0],[0,4,0]]],
+    // each step, one reason: [rule, room that is the reason (-1: none), cells that are the reason,
+    //   cells decided [x, y, 1 black | 0 white]]. Rules: 0 room with 0, 1 next to a black cell,
+    //   2 room count, 3 a white run may not span 3 rooms, 4 the white cells must stay connected,
+    //   5 the only ways the room's black cells fit
+    steps: [[0,5,[],[[0,2,0],[1,2,0],[2,2,0]]],[2,3,[],[[0,1,1]]],[1,-1,[[0,1]],[[1,1,0],[0,0,0]]],[4,-1,[],[[1,0,0]]],[3,-1,[[1,1],[1,2]],[[1,3,1]]],[1,-1,[[1,3]],[[2,3,0],[0,3,0],[1,4,0]]],[5,10,[],[[3,3,1],[3,5,1],[3,4,0]]],[1,-1,[[3,3]],[[4,3,0],[3,2,0]]],[1,-1,[[3,5]],[[4,5,0],[2,5,0]]],[2,9,[],[[2,4,1]]],[4,-1,[],[[0,4,0]]],[4,-1,[],[[1,5,0]]],[2,8,[],[[0,5,1]]],[2,11,[],[[5,5,1]]],[1,-1,[[5,5]],[[5,4,0]]],[4,-1,[],[[4,4,0]]],[3,-1,[[2,2],[3,2]],[[4,2,1]]],[1,-1,[[4,2]],[[5,2,0],[4,1,0]]],[4,-1,[],[[5,1,0]]],[3,-1,[[5,1],[5,2]],[[5,0,1]]],[1,-1,[[5,0]],[[4,0,0]]],[3,-1,[[2,2],[2,3]],[[2,1,1]]],[1,-1,[[2,1]],[[3,1,0],[2,0,0]]],[3,-1,[[0,0],[1,0],[2,0],[4,0]],[[3,0,1]]],[4,-1,[],[[5,3,0]]]],
   };
 
   const D = 28.35, PAD = 14.17, CR = 6.5, RPAD = 8.5; // as in slices.js
   const [W, H] = PUZZLE.size;
   const NS = 'http://www.w3.org/2000/svg';
-  const STEP_MS = 520, HOLD_MS = 2600, CLEAR_MS = 900;
+  const WHY_MS = 450, STEP_MS = 650, HOLD_MS = 2800, CLEAR_MS = 900; // reason shown, then the cells
 
   function build(el) {
     const PW = (W - 1) * D + 2 * PAD, PH = (H - 1) * D + 2 * PAD, M = 6;
@@ -48,6 +52,7 @@
       const r = PUZZLE.rooms[roomAt[y * W + x]];
       const clue = r[7] !== null && r[1] === x && r[2] === y ? r[7] : null;
       s += `<g class="hp-cell" data-i="${y * W + x}"><circle class="hp-halo" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 3.4}"/>` +
+        `<circle class="hp-why" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 2.2}"/>` +
         `<circle class="hp-disc" cx="${cx(x)}" cy="${cy(y)}" r="${CR}"/>` +
         (clue !== null ? `<text class="hp-clue" x="${cx(x)}" y="${cy(y) + 3.2}" text-anchor="middle">${clue}</text>` : '') + '</g>';
     }
@@ -57,25 +62,36 @@
         `<text x="${tx}" y="${ty + 2.3}" text-anchor="middle" fill="${r[6]}">${r[0]}</text></g>`;
     }
     el.innerHTML = s + '</svg>';
-    return [...el.querySelectorAll('.hp-cell')];
+    return [[...el.querySelectorAll('.hp-cell')], [...el.querySelectorAll('.hp-room')]];
   }
 
   function run(el) {
-    const cells = build(el);
+    const [cells, rooms] = build(el);
     const set = (i, cls) => { cells[i].classList.remove('black', 'white', 'new'); if (cls) cells[i].classList.add(...cls.split(' ')); };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const st of PUZZLE.steps) for (const [x, y, b] of st) set(y * W + x, b ? 'black' : 'white');
+      for (const st of PUZZLE.steps) for (const [x, y, b] of st[3]) set(y * W + x, b ? 'black' : 'white');
       return;
     }
-    let k = 0, timer = null, visible = false, last = [];
+    let k = 0, timer = null, visible = false, last = [], why = [];
+    const clearWhy = () => { for (const e of why) e.classList.remove('why'); why = []; };
     const tick = () => {
       timer = null;
       if (!visible) return;
       for (const i of last) cells[i].classList.remove('new');
+      clearWhy();
       if (k < PUZZLE.steps.length) {
-        last = PUZZLE.steps[k].map(([x, y, b]) => { const i = y * W + x; set(i, (b ? 'black' : 'white') + ' new'); return i; });
-        k++;
-        timer = setTimeout(tick, k === PUZZLE.steps.length ? HOLD_MS : STEP_MS);
+        // first the reason: its room, or the cells it comes from ...
+        const [, room, cause, decided] = PUZZLE.steps[k];
+        if (room >= 0) why.push(rooms[room]);
+        for (const [x, y] of cause) why.push(cells[y * W + x]);
+        for (const e of why) e.classList.add('why');
+        // ... then the cells it decides
+        timer = setTimeout(() => {
+          timer = null;
+          last = decided.map(([x, y, b]) => { const i = y * W + x; set(i, (b ? 'black' : 'white') + ' new'); return i; });
+          k++;
+          timer = setTimeout(tick, k === PUZZLE.steps.length ? HOLD_MS : STEP_MS);
+        }, why.length ? WHY_MS : 0);
       } else {
         last = [];
         for (let i = 0; i < cells.length; i++) set(i, '');

@@ -115,6 +115,11 @@
         .hp-cell.black .hp-disc { fill: #1b1b1b; stroke: #000; }
         .hp-halo { fill: none; stroke: #f2b705; stroke-width: 2; opacity: 0; transition: opacity 0.5s; }
         .hp-cell.new .hp-halo { opacity: 0.9; transition: opacity 0.1s; }
+        /* the reason for the current step: a dashed blue ring on its cells, a bolder outline on its room */
+        .hp-why { fill: none; stroke: #1f6feb; stroke-width: 1.2; stroke-dasharray: 2.2 1.6; opacity: 0; transition: opacity 0.2s; }
+        .hp-cell.why .hp-why { opacity: 1; }
+        .hp-room { transition: stroke-width 0.2s; }
+        .hp-room.why { stroke-width: 2.2; }
         .hp-clue { font-family: 'LaTeX Latin', serif; font-size: 9.5px; fill: #000; transition: fill 0.25s; }
         .hp-cell.black .hp-clue { fill: #fff; }
         .hp-tag rect { fill: #fff; stroke-width: 0.5; }
