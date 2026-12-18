@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612180513';
-import { View3D } from './view3d.js?v=202612180513';
-import { SlicesView } from './slices.js?v=202612180513';
-import { t } from './i18n.js?v=202612180513';
-import { FIGURES } from './figures.js?v=202612180513';
+} from './engine.js?v=202612180515';
+import { View3D } from './view3d.js?v=202612180515';
+import { SlicesView } from './slices.js?v=202612180515';
+import { t } from './i18n.js?v=202612180515';
+import { FIGURES } from './figures.js?v=202612180515';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -220,7 +220,7 @@ function fillHelp() {
       dl.innerHTML = ['rotate', 'move', 'zoom'].map((k) => {
         const [name, what] = t(l, 'tt_' + k).split(/[：:]\s*/);
         return `<dt><i class="ico touch-ico"><svg viewBox="0 0 48 48" aria-hidden="true">${TOUCH_ICONS[k]}</svg></i></dt>` +
-          `<dd><strong>${name}</strong>${what[0].toUpperCase() + what.slice(1)}${l === 'ja' ? '。' : '.'}</dd>`;
+          `<dd><strong>${name}</strong>${what[0].toUpperCase() + what.slice(1)}</dd>`; // a phrase, not a sentence: no period
       }).join('');
       li.closest('.ctl-more').before(dl);
       li.remove();
