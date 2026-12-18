@@ -489,11 +489,12 @@ function start(puzzle) {
   $('#opt-spread').oninput = (e) => view.setOption('spread', Number(e.target.value));
 
   const focusBox = $('#focus');
-  const focusOpts = [[null, null], ...Array.from({ length: board.size[3] }, (_, w) => [w, `w = ${w + 1}`])];
+  // w = 1, 2, ... typeset like LaTeX's $w = 1$: math-italic w, roman digits, spaced =
+  const focusOpts = [[null, null], ...Array.from({ length: board.size[3] }, (_, w) => [w, `<var>\u{1D464}</var><span class="tex">\u2005=\u2005${w + 1}</span>`])];
   for (const [w, label] of focusOpts) {
     const b = document.createElement('button');
     b.type = 'button';
-    if (label) b.textContent = label;
+    if (label) { b.innerHTML = label; b.setAttribute('aria-label', `w = ${w + 1}`); }
     else b.dataset.i18n = 'focusAll';
     b.setAttribute('aria-pressed', String(w === null));
     b.onclick = () => {
