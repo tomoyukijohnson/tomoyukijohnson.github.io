@@ -57,7 +57,7 @@
       try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('site:lang') || localStorage.getItem('heyawake4d:lang'); } catch (e) {}
       if (!lang) lang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en';
       if (lang !== 'ja') return;
-      for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=7ec9bb5cc5', '../fonts/harano-aji-subset/gothic.woff2?v=7e4ef1cec9']) {
+      for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=0b69fd70e2', '../fonts/harano-aji-subset/gothic.woff2?v=b4b66cad46']) {
         const l = document.createElement('link');
         Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
         document.head.appendChild(l);
