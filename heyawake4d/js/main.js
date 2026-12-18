@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612180509';
-import { View3D } from './view3d.js?v=202612180509';
-import { SlicesView } from './slices.js?v=202612180509';
-import { t } from './i18n.js?v=202612180509';
-import { FIGURES } from './figures.js?v=202612180509';
+} from './engine.js?v=202612180513';
+import { View3D } from './view3d.js?v=202612180513';
+import { SlicesView } from './slices.js?v=202612180513';
+import { t } from './i18n.js?v=202612180513';
+import { FIGURES } from './figures.js?v=202612180513';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -210,6 +210,21 @@ function fillHelp() {
   for (const el of document.querySelectorAll('.help [data-ico]')) {
     const src = document.querySelector(el.dataset.ico);
     if (src) el.appendChild(src.cloneNode(true));
+  }
+  // on a touch screen, the gestures get the same icons as the 3D view's first-time tip
+  if (coarse) {
+    for (const li of document.querySelectorAll('.help .ctl-more .gestures')) {
+      const l = li.closest('[data-lang]').dataset.lang;
+      const dl = document.createElement('dl');
+      dl.className = 'ctl-btns ctl-touch';
+      dl.innerHTML = ['rotate', 'move', 'zoom'].map((k) => {
+        const [name, what] = t(l, 'tt_' + k).split(/[：:]\s*/);
+        return `<dt><i class="ico touch-ico"><svg viewBox="0 0 48 48" aria-hidden="true">${TOUCH_ICONS[k]}</svg></i></dt>` +
+          `<dd><strong>${name}</strong>${what[0].toUpperCase() + what.slice(1)}${l === 'ja' ? '。' : '.'}</dd>`;
+      }).join('');
+      li.closest('.ctl-more').before(dl);
+      li.remove();
+    }
   }
 }
 

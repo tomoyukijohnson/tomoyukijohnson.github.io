@@ -236,6 +236,9 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .ctl-btns dd { margin: 0; }
 .help .ctl-btns strong { display: block; font-weight: 700; } /* the button's name, then what it does */
 .help .ctl-more { margin: 0; padding-left: 1.2rem; line-height: 1.55; }
+.help .touch-ico svg { transform: scale(1.35); stroke-width: 2.4; } /* the gesture icons: a little larger, centered in the same 22px slot */
+.help .touch-ico svg .dot { fill: currentColor; stroke: none; }
+.help .touch-ico svg .faint { opacity: 0.45; }
 .help .ctl-more li { margin: 0.25rem 0; }
 .help .fig-states { max-width: 100%; height: auto; }
 .help .fig-board { display: block; max-width: 100%; height: auto; margin: 0.4rem auto 0.2rem; }
