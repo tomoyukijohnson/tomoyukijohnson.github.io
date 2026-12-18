@@ -179,6 +179,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .slices-svg .cell.black .disc { fill: #1b1b1b; stroke: var(--black-edge); }
 .slices-svg .cell.err .disc { stroke: #e01b1b; stroke-width: 2; }
 .slices-svg .cell.black.err .disc { fill: #9b1010; }
+.slices-svg.fig .cell.black.err .disc { fill: #1b1b1b; } /* help figures: a black cell stays black, only the ring is red */
 .slices-svg .sel { fill: none; stroke-width: 1.2; stroke-dasharray: 2.2 1.6; }
 .slices-svg .clue { font-family: 'LM Roman', serif; font-size: 9.5px; fill: #000; pointer-events: none; }
 .slices-svg .cell.black .clue { fill: #fff; }

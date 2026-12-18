@@ -115,9 +115,10 @@
         @media (prefers-color-scheme: dark) { .hp-cell.black .hp-disc { stroke: #888; } } /* black cells stay visible on the dark rooms, as in the game */
         .hp-halo { fill: none; stroke: #f2b705; stroke-width: 2; opacity: 0; transition: opacity 0.5s; }
         .hp-cell.new .hp-halo { opacity: 0.9; transition: opacity 0.1s; }
-        /* the area a black cell would have cut off flashes twice in the same yellow */
-        .hp-cell.trap .hp-halo { animation: hp-flash 0.55s ease-in-out 0.45s 2; } /* after the last step's highlight has faded */
-        @keyframes hp-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.95; } }
+        /* the area a black cell would have cut off: one rounded shape, flashing twice in the highlight yellow */
+        .hp-trap { fill: #f2b705; opacity: 0; }
+        .hp-trap.on { animation: hp-flash 0.55s ease-in-out 0.45s 2; } /* after the last step's highlight has faded */
+        @keyframes hp-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
         /* the reason for the current step: a dashed blue ring on its cells, a bolder outline on its room */
         .hp-why { fill: none; stroke: #1f6feb; stroke-width: 1.2; stroke-dasharray: 2.2 1.6; opacity: 0; transition: opacity 0.2s; }
         .hp-cell.why .hp-why { opacity: 1; }

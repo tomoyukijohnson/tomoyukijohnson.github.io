@@ -59,6 +59,7 @@
         s += `<line class="${same ? 'hp-edge' : 'hp-edge-x'}" x1="${cx(x)}" y1="${cy(y)}" x2="${cx(x + dx)}" y2="${cy(y + dy)}"/>`;
       }
     }
+    s += '<g class="hp-trap"></g>'; // the area a black cell would cut off (drawn when needed)
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const r = PUZZLE.rooms[roomAt[y * W + x]];
       const clue = r[4] !== null && r[0] === x && r[1] === y ? r[4] : null;
@@ -68,12 +69,29 @@
         (clue !== null ? `<text class="hp-clue" x="${cx(x)}" y="${cy(y) + 3.2}" text-anchor="middle">${clue}</text>` : '') + '</g>';
     }
     el.innerHTML = s + '</svg>';
-    return [[...el.querySelectorAll('.hp-cell')], [...el.querySelectorAll('.hp-room')]];
+    // one shape for a group of cells, with rounded outer corners: a rounded square
+    // per cell, joined to its neighbors by plain rectangles
+    const trapLayer = el.querySelector('.hp-trap');
+    const drawTrap = (ids) => {
+      const set = new Set(ids), h = D / 2 - 2.5, R = 6;
+      const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && set.has(y * W + x);
+      let t = '';
+      for (const i of ids) {
+        const x = i % W, y = (i / W) | 0, X = cx(x), Y = cy(y);
+        t += `<rect x="${X - h}" y="${Y - h}" width="${2 * h}" height="${2 * h}" rx="${R}"/>`;
+        if (at(x + 1, y)) t += `<rect x="${X}" y="${Y - h}" width="${D}" height="${2 * h}"/>`;
+        if (at(x, y + 1)) t += `<rect x="${X - h}" y="${Y}" width="${2 * h}" height="${D}"/>`;
+        if (at(x + 1, y) && at(x, y + 1) && at(x + 1, y + 1)) t += `<rect x="${X}" y="${Y}" width="${D}" height="${D}"/>`;
+      }
+      trapLayer.innerHTML = t;
+      trapLayer.classList.toggle('on', ids.length > 0);
+    };
+    return [[...el.querySelectorAll('.hp-cell')], [...el.querySelectorAll('.hp-room')], drawTrap];
   }
 
   function run(el) {
-    let p = 0, cells, rooms;
-    const show = () => { [cells, rooms] = build(el, PUZZLES[p]); };
+    let p = 0, cells, rooms, drawTrap;
+    const show = () => { [cells, rooms, drawTrap] = build(el, PUZZLES[p]); };
     show();
     const set = (i, cls) => { cells[i].classList.remove('black', 'white', 'new'); if (cls) cells[i].classList.add(...cls.split(' ')); };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -81,7 +99,7 @@
       return;
     }
     el.style.transition = `opacity ${FADE_MS}ms`;
-    let k = 0, timer = null, visible = false, last = [], why = [], trap = [];
+    let k = 0, timer = null, visible = false, last = [], why = [];
     // the cells a black cell at i would wall off: every group of non-black cells
     // around i that holds a white cell, except the biggest one
     const isBlack = (j) => cells[j].classList.contains('black');
@@ -122,13 +140,12 @@
           // white area a black cell there would have cut off
           const [x, y] = decided[0], i = y * W + x;
           why.push(cells[i]);
-          for (const j of cutOff(i)) { cells[j].classList.add('trap'); trap.push(cells[j]); }
+          drawTrap(cutOff(i));
           wait = TRAP_MS;
         }
         for (const e of why) e.classList.add('why');
         timer = setTimeout(() => {
-          for (const e of trap) e.classList.remove('trap');
-          trap = [];
+          drawTrap([]);
           timer = null;
           last = decided.map(([x, y, b]) => { const i = y * W + x; set(i, (b ? 'black' : 'white') + ' new'); return i; });
           k++;
