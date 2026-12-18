@@ -18,7 +18,6 @@
   const KOI = [ // [body, patch, spots]
     ['#fbf7f0', '#e2492b', null],      // kohaku: white with red
     ['#f08a24', null, null],           // orange
-    ['#f2c14e', null, null],           // gold
     ['#fbf7f0', '#e2492b', '#2a2a2a'], // sanke: white, red and black
     ['#e2492b', null, null],           // red
   ];
