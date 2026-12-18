@@ -140,7 +140,16 @@
           // white area a black cell there would have cut off
           const [x, y] = decided[0], i = y * W + x;
           why.push(cells[i]);
-          drawTrap(cutOff(i));
+          // the cut-off area together with its wall: the black cells around it and the cell itself
+          const area = cutOff(i), wall = new Set([i]);
+          for (const j of area) {
+            const jx = j % W, jy = (j / W) | 0;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const nx = jx + dx, ny = jy + dy;
+              if (nx >= 0 && ny >= 0 && nx < W && ny < H && isBlack(ny * W + nx)) wall.add(ny * W + nx);
+            }
+          }
+          drawTrap([...area, ...wall]);
           wait = TRAP_MS;
         }
         for (const e of why) e.classList.add('why');
