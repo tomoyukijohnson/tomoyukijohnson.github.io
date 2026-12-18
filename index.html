@@ -83,6 +83,42 @@
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
+        /* thin gray line between articles, in line with the text */
+        .backlog > li + li::before {
+            content: ''; display: block; height: 1px; margin: 0 1rem 0.25rem;
+            background: var(--rule);
+        }
+        :root { --rule: #e2e2e2; }
+        @media (prefers-color-scheme: dark) {
+            :root { --rule: #383838; }
+        }
+        /* live preview at the top of each card: 3 times the height of the text part */
+        .preview {
+            height: 282px; margin: 0 0 0.9rem; border-radius: 8px; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; pointer-events: none;
+        }
+        .preview svg { height: 100%; width: auto; display: block; }
+        .preview canvas { width: 100%; height: 100%; display: block; }
+        .preview-fish { background: rgba(37, 99, 235, 0.06); }
+        /* heyawake preview: the look of the slices view in 4D Heyawake */
+        @font-face { font-family: 'LM Sans'; src: url('heyawake4d/fonts/lm-sans-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+        .preview-heyawake { --undecided: #cfe5f7; --box: #bfc6cc; }
+        @media (prefers-color-scheme: dark) {
+            .preview-heyawake { --undecided: #b7d2ea; --box: #46505a; }
+        }
+        .hp-panel { fill: none; stroke: var(--box); stroke-width: 0.5; }
+        .hp-room { stroke-width: 0.7; }
+        .hp-edge { stroke-width: 1.5; }
+        .hp-edge-x { stroke: #8c8c8c; stroke-width: 0.5; stroke-dasharray: 1.5 1.5; }
+        .hp-disc { fill: var(--undecided); stroke: #595959; stroke-width: 0.5; transition: fill 0.25s; }
+        .hp-cell.white .hp-disc { fill: #fff; }
+        .hp-cell.black .hp-disc { fill: #1b1b1b; stroke: #000; }
+        .hp-halo { fill: none; stroke: #f2b705; stroke-width: 2; opacity: 0; transition: opacity 0.5s; }
+        .hp-cell.new .hp-halo { opacity: 0.9; transition: opacity 0.1s; }
+        .hp-clue { font-family: 'LaTeX Latin', serif; font-size: 9.5px; fill: #000; transition: fill 0.25s; }
+        .hp-cell.black .hp-clue { fill: #fff; }
+        .hp-tag rect { fill: #fff; stroke-width: 0.5; }
+        .hp-tag text { font-family: 'LM Sans', sans-serif; font-weight: 700; font-size: 6.2px; }
     </style>
 </head>
 <body>
@@ -96,17 +132,22 @@
         <ol class="backlog">
             <li>
                 <a class="entry" href="article/heyawake/heyawake.html">
+                    <div class="preview preview-heyawake" data-preview="heyawake" aria-hidden="true"></div>
                     <h2 class="entry-title"><img class="entry-icon" src="heyawake4d/icon.svg" alt="" width="22" height="22"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></h2>
                     <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
                 </a>
             </li>
             <li>
                 <a class="entry" href="article/fish/fish.html">
+                    <div class="preview preview-fish" data-preview="fish" aria-hidden="true"></div>
                     <h2 class="entry-title"><img class="entry-icon" src="article/fish/icon.svg" alt="" width="22" height="22"><span data-l="ja">魚の群れを考える</span><span data-l="en" lang="en">Thinking About Schools of Fish</span></h2>
                     <p class="meta"><span data-l="ja">2026年6月5日</span><span data-l="en" lang="en">June 5, 2026</span></p>
                 </a>
             </li>
         </ol>
     </main>
+    <!-- live previews in the article cards -->
+    <script defer src="assets/previews/heyawake.js"></script>
+    <script defer src="assets/previews/fish.js"></script>
 </body>
 </html>
