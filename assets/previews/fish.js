@@ -1,7 +1,7 @@
 // Home page preview for the fish article: a small koi pond.
 // 40 koi school with the article's rules (match the heading of the 5 nearest fish),
 // plus cohesion (drift toward nearby fish) and separation (don't overlap),
-// steer smoothly around the walls and two rocks, and leave a short fading trail.
+// steer smoothly away from the walls, look ahead and turn before two rocks, and leave a short fading trail.
 // Lotus pads float on top, so the koi swim under them.
 (() => {
   const COUNT = 40, NEAR = 5;
@@ -12,6 +12,7 @@
   const SEP = 36, SEP_K = 3.6;    // separation distance and strength
   const RANGE = 50, WALL = 4, MAX_TURN = 3.2, SMOOTH = 0.2;
   const WANDER = 0.7;
+  const LOOK = 70, ROCK_TURN = 5; // how far ahead a koi watches for rocks (px), and its fastest turn away (rad/s)
   const TRAIL_N = 36, TRAIL_N_SMALL = 16, TRAIL_DT = 0.07; // trail samples (fewer in a narrow pond, like on a phone) and seconds between samples
 
   const KOI = [ // [body, patch, spots]
@@ -38,7 +39,8 @@
       const R = Math.min(h, 282) / 282;
       rocks = [[0.3, 0.6, 24], [0.7, 0.36, 19]].map(([fx, fy, r], k) => {
         const rnd = rand(17 + k * 31);
-        return { x: fx * w, y: fy * h, r: r * R, shape: Array.from({ length: 9 }, () => 0.82 + rnd() * 0.3) };
+        const shape = Array.from({ length: 9 }, () => 0.82 + rnd() * 0.3);
+        return { x: fx * w, y: fy * h, r: r * R, shape, out: r * R * Math.max(...shape) }; // out: the rock's widest reach
       });
       pads = [[0.1, 0.22, 26, 0.6, true], [0.47, 0.13, 19, 2.4, false], [0.56, 0.84, 30, 4.1, false], [0.9, 0.72, 24, 1.2, true], [0.83, 0.12, 17, 5.3, false]]
         .map(([fx, fy, r, a, flower]) => ({ x: fx * w, y: fy * h, r: r * R, a, flower }));
@@ -53,7 +55,7 @@
     fit();
     new ResizeObserver(fit).observe(canvas);
 
-    const inRock = (x, y) => rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.r + 20);
+    const inRock = (x, y) => rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.out + LEN);
     const fish = Array.from({ length: COUNT }, (_, i) => {
       let x, y, tries = 0;
       do { x = RANGE + Math.random() * Math.max(1, w - 2 * RANGE); y = RANGE * 0.6 + Math.random() * Math.max(1, h - 1.2 * RANGE); } while (inRock(x, y) && ++tries < 50);
@@ -89,19 +91,23 @@
         f.turn += (Math.random() - 0.5) * 6 * dt; f.turn = Math.max(-1, Math.min(1, f.turn));
         const ta = f.turn * WANDER * dt, c = Math.cos(ta), sn = Math.sin(ta);
         [f.vx, f.vy] = [f.vx * c - f.vy * sn, f.vx * sn + f.vy * c];
-        // walls and rocks: a smooth push that is 0 at the edge of the range
-        const push = (d) => (d < RANGE ? WALL * (1 - Math.max(d, 0) / RANGE) : 0);
-        let gx = push(f.x) - push(w - f.x), gy = push(f.y) - push(h - f.y);
+        // rocks: look ahead along the heading; if the path would hit a rock, turn away from it,
+        // harder the closer it is (applied straight to the heading, so it wins over the school)
         for (const r of rocks) {
-          const dx = f.x - r.x, dy = f.y - r.y, d = Math.hypot(dx, dy) || 1;
-          const p = push(d - r.r - 6) * 1.3;
-          if (p) {
-            // outward, plus a little sideways so the school flows around the rock
-            const side = Math.sign(f.vx * dy - f.vy * dx) || 1;
-            gx += (dx / d) * p - (dy / d) * p * 0.5 * side;
-            gy += (dy / d) * p + (dx / d) * p * 0.5 * side;
+          const dx = r.x - f.x, dy = r.y - f.y;
+          const ahead = dx * f.vx + dy * f.vy;              // how far ahead the rock's center is
+          const across = f.vx * dy - f.vy * dx;             // how far to the side (+ = left)
+          const clear = r.out + LEN * 0.45;                 // the path must pass this far from the center
+          if (ahead > -LEN * 0.3 && ahead < LOOK + clear && Math.abs(across) < clear) {
+            const urgency = 1 - Math.max(ahead - clear * 0.5, 0) / LOOK;
+            const ra = -(Math.sign(across) || 1) * ROCK_TURN * urgency * dt;
+            const rc = Math.cos(ra), rs = Math.sin(ra);
+            [f.vx, f.vy] = [f.vx * rc - f.vy * rs, f.vx * rs + f.vy * rc];
           }
         }
+        // walls: a smooth push that is 0 at the edge of the range
+        const push = (d) => (d < RANGE ? WALL * (1 - Math.max(d, 0) / RANGE) : 0);
+        let gx = push(f.x) - push(w - f.x), gy = push(f.y) - push(h - f.y);
         const gl = Math.hypot(gx, gy);
         if (gl > MAX_TURN) { gx *= MAX_TURN / gl; gy *= MAX_TURN / gl; }
         f.fx += (gx - f.fx) * SMOOTH; f.fy += (gy - f.fy) * SMOOTH;
@@ -110,9 +116,9 @@
         f.vx /= l; f.vy /= l;
         f.x += f.vx * SPEED * dt; f.y += f.vy * SPEED * dt;
         f.x = Math.min(Math.max(f.x, 2), w - 2); f.y = Math.min(Math.max(f.y, 2), h - 2);
-        for (const r of rocks) { // never inside a rock
-          const dx = f.x - r.x, dy = f.y - r.y, d = Math.hypot(dx, dy) || 1;
-          if (d < r.r) { f.x = r.x + (dx / d) * r.r; f.y = r.y + (dy / d) * r.r; }
+        for (const r of rocks) { // never overlapping a rock
+          const dx = f.x - r.x, dy = f.y - r.y, d = Math.hypot(dx, dy) || 1, min = r.out + LEN * 0.2;
+          if (d < min) { f.x = r.x + (dx / d) * min; f.y = r.y + (dy / d) * min; }
         }
         f.phase += dt * 7;
         f.tt += dt;
