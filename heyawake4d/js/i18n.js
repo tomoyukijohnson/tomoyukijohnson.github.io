@@ -2,6 +2,12 @@
 export const STRINGS = {
   ja: {
     title: '4次元へやわけ (4D Heyawake)',
+    tt_rotate: '1 本指でドラッグ：回転',
+    tt_move: '2 本指でスライド：盤面を移動',
+    tt_zoom: 'ピンチ：拡大・縮小',
+    tt_tap: 'マスをタップ：色を変える',
+    tt_close: 'タップで閉じる',
+    tt_label: '3D 表示の操作',
     help: '遊び方',
     back: 'ブログに戻る',
     langSwitch: '言語',
@@ -58,6 +64,12 @@ export const STRINGS = {
   },
   en: {
     title: '4D Heyawake (4次元へやわけ)',
+    tt_rotate: 'One finger: drag to rotate',
+    tt_move: 'Two fingers: slide to move the board',
+    tt_zoom: 'Pinch: zoom in and out',
+    tt_tap: 'Tap a cell: change its color',
+    tt_close: 'Tap anywhere to close',
+    tt_label: '3D view controls',
     help: 'How to play',
     back: 'Back to the blog',
     langSwitch: 'Language',

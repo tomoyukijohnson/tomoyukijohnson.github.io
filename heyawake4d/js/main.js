@@ -168,6 +168,41 @@ function setupTooltips() {
 }
 
 // help dialog: game figures and the toolbar's own icons
+// The 3D gestures, as white icons on a dark card. Fades out after 10 s; a tap
+// anywhere closes it sooner (and is not passed on to the puzzle).
+const TOUCH_ICONS = {
+  // one finger, circling arrow
+  rotate: '<circle cx="24" cy="24" r="4.5" class="dot"/><path d="M37 24a13 13 0 1 1-3.8-9.2"/><path d="M34.8 8.6l-1.6 6.2-6.2-1.6"/>',
+  // two fingers, arrows in four directions
+  move: '<circle cx="19" cy="24" r="4" class="dot"/><circle cx="29" cy="24" r="4" class="dot"/>' +
+    '<path d="M24 14V5M20.5 8.5L24 5l3.5 3.5M24 34v9M20.5 39.5L24 43l3.5-3.5M10 24H3M6.5 20.5L3 24l3.5 3.5M38 24h7M41.5 20.5L45 24l-3.5 3.5"/>',
+  // two fingers spreading apart
+  zoom: '<circle cx="19" cy="29" r="4" class="dot"/><circle cx="29" cy="19" r="4" class="dot"/>' +
+    '<path d="M14 34l-8 8M6 36v6h6M34 14l8-8M36 6h6v6"/>',
+  // a tap with a ripple
+  tap: '<circle cx="24" cy="24" r="4.5" class="dot"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="16" class="faint"/>',
+};
+function showTouchTip() {
+  const el = document.createElement('div');
+  el.className = 'touch-tip';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', t(lang, 'tt_label'));
+  const rows = ['rotate', 'move', 'zoom', 'tap'].map((k) =>
+    `<li><svg viewBox="0 0 48 48" aria-hidden="true">${TOUCH_ICONS[k]}</svg><span>${t(lang, 'tt_' + k)}</span></li>`).join('');
+  el.innerHTML = `<div class="touch-tip-card"><ul>${rows}</ul><p class="touch-tip-close">${t(lang, 'tt_close')}</p></div>`;
+  document.body.appendChild(el);
+  let gone = false;
+  const close = () => {
+    if (gone) return;
+    gone = true;
+    clearTimeout(timer);
+    el.classList.add('out'); // still catches the rest of this tap while it fades
+    setTimeout(() => el.remove(), 500);
+  };
+  const timer = setTimeout(close, 10000);
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); close(); });
+}
+
 function fillHelp() {
   for (const el of document.querySelectorAll('.help [data-fig]')) {
     el.innerHTML = FIGURES[el.dataset.fig](el.closest('[data-lang]')?.dataset.lang || 'ja');
@@ -488,8 +523,15 @@ function start(puzzle) {
     }
     renderSlices();
     store.set('heyawake4d:view', mode);
+    maybeTouchTip();
   };
-  let viewMode = '3d';
+  let viewMode = '3d', started = false;
+  // first time in the 3D view on a touch screen: show the gestures once
+  const maybeTouchTip = () => {
+    if (!started || !coarse || viewMode !== '3d' || $('#help').open || store.get('heyawake4d:touchTipSeen')) return;
+    store.set('heyawake4d:touchTipSeen', '1');
+    showTouchTip();
+  };
   $('#slices-fit').onclick = () => slices && slices.resetZoom();
   for (const b of document.querySelectorAll('[data-view-pick]')) b.onclick = () => setViewMode(b.dataset.viewPick);
   setViewMode(store.get('heyawake4d:view') === 'slices' ? 'slices' : '3d');
@@ -560,6 +602,10 @@ function start(puzzle) {
     store.set('heyawake4d:helpSeen', '1');
     $('#help').showModal();
   }
+  // the touch tip waits until the explanation is closed
+  started = true;
+  if ($('#help').open) $('#help').addEventListener('close', maybeTouchTip, { once: true });
+  else maybeTouchTip();
 
   // for debugging in the console
   window.heyawake = { board, game, view };
