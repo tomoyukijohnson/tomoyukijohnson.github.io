@@ -53,6 +53,8 @@ function makeRooms(maxVol) {
 
 function attempt(maxVol) {
   const boxes = makeRooms(maxVol);
+  // label rooms from the corner (1, 1, 1, 1): sort by the min corner, w first, then z, y, x
+  boxes.sort((a, b) => a.min[3] - b.min[3] || a.min[2] - b.min[2] || a.min[1] - b.min[1] || a.min[0] - b.min[0]);
   const rooms = boxes.map((b, k) => ({
     id: String.fromCharCode(65 + k), min: b.min.map((v) => v + 1), max: b.max.map((v) => v + 1),
     fill: PALETTE[k % PALETTE.length][0], edge: PALETTE[k % PALETTE.length][1],
