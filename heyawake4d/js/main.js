@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612180853';
-import { View3D } from './view3d.js?v=202612180853';
-import { SlicesView } from './slices.js?v=202612180853';
-import { t } from './i18n.js?v=202612180853';
-import { FIGURES } from './figures.js?v=202612180853';
+} from './engine.js?v=202612180508';
+import { View3D } from './view3d.js?v=202612180508';
+import { SlicesView } from './slices.js?v=202612180508';
+import { t } from './i18n.js?v=202612180508';
+import { FIGURES } from './figures.js?v=202612180508';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -313,6 +313,9 @@ function start(puzzle) {
     const next = [BLACK, WHITE, UNKNOWN][game.states[i]];
     apply([[i, game.states[i], next]], true);
     select(i);
+    // touch screens have no hover: the last tapped cell is pinned, so the hint
+    // shows its neighbors right away (a long press pins a cell too)
+    if (coarse && pinned !== i) { pinned = i; view.setPinned(i); renderSlices(); }
     showCellInfo(i);
   }
 

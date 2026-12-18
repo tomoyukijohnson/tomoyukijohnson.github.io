@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612180853';
+import { BLACK, WHITE } from './engine.js?v=202612180508';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -634,7 +634,10 @@ export class View3D {
     // smaller and tighter to the corner on phones; the origin is always just
     // far enough from the edges that a label never clips (L + gap + half a letter)
     const small = (this.container.clientWidth || innerWidth) < 640;
-    const L = small ? 26 : 34, GAP = 8, ox = L + GAP + 9, oy = L + GAP + 6;
+    const L = small ? 26 : 34, GAP = 8, ox = L + GAP + 9;
+    // the w arrow sits on top, then the x, y, z axes below it
+    const wy = 12, oy = wy + L + 6;
+    el.setAttribute('height', String(Math.round(oy + L + GAP + 12)));
     this.legendL = L;
     const toScreen = (v) => [v.dot(r) * L, -v.dot(u) * L];
     const { dir } = this.cameraAxes();
@@ -666,10 +669,10 @@ export class View3D {
         `<path d="M${tx} ${ty} L${bx - uy * hw} ${by + ux * hw} L${bx + uy * hw} ${by - ux * hw} Z" fill="${color}"/>` +
         `<text x="${tx + ux * GAP}" y="${ty + uy * GAP + 4}" fill="${color}" text-anchor="middle" class="axis-name">${name}</text></g>`;
     }
-    // w: the cubes go along world x, so the arrow simply points the way +x
-    // currently points on screen (right, or left when the view is turned round)
-    const wy = oy + L + GAP, wSign = r.x >= 0 ? 1 : -1, WL = small ? 36 : 46;
-    const wa = ox + L * 0.4, wb = wa + WL;
+    // w (above the others): the cubes go along world x, so the arrow simply points
+    // the way +x currently points on screen (right, or left when the view is turned round)
+    const wSign = r.x >= 0 ? 1 : -1, WL = small ? 36 : 46;
+    const wa = ox - WL / 2, wb = wa + WL; // centered over the x, y, z origin
     const [w0, w1] = wSign > 0 ? [wa, wb] : [wb, wa];
     const wu = wSign, wh = 7, whw = 3;
     svg += `<line x1="${w0}" y1="${wy}" x2="${w1 - wu * wh}" y2="${wy}" stroke="${AX[3]}" stroke-width="2"/>` +

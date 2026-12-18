@@ -1,9 +1,15 @@
 // Small figures for the help dialog, drawn with the same shapes and classes as
 // the slices view (slices.js), so they look cut out of the game.
+import { darkRoomColors } from './palette.js?v=202612180508';
+
 const D = 28.35, CR = 6.5, RPAD = 8.5;
-// Every room in the figures has the same soft peach (deep clay in dark mode):
-// the figures are about cells, so the rooms are told apart by their outlines.
-const PEACH = '--fill:#FBE3D6;--edge:#B0603A;--fill-d:#5C3B2C;--edge-d:#E0956B';
+const ROOMS = {
+  A: { fill: '#FFB2FF', edge: '#9E189E' },
+  B: { fill: '#B2FFCC', edge: '#189E45' },
+  C: { fill: '#B2E5FF', edge: '#18719E' },
+};
+// same colors as the game, dark mode included (style.css reads these variables)
+const roomStyle = (r) => { const c = ROOMS[r], d = darkRoomColors(c.fill); return `--fill:${c.fill};--edge:${c.edge};--fill-d:${d.fill};--edge-d:${d.edge}`; };
 
 // One straight line of cells. rooms: room id per cell; states: 'w' white, 'b' black, 'u' undecided.
 // err: indices drawn with the red error ring. mark: 'ok' | 'ng' drawn at the right end.
@@ -16,16 +22,21 @@ function row(rooms, states, { err = [], mark = null } = {}) {
   const runs = [];
   rooms.forEach((r, k) => { if (k && rooms[k - 1] === r) runs[runs.length - 1].b = k; else runs.push({ r, a: k, b: k }); });
   for (const { r, a, b } of runs) {
-    s += `<rect class="room" x="${cx(a) - RPAD}" y="${y - RPAD}" width="${cx(b) - cx(a) + 2 * RPAD}" height="${2 * RPAD}" rx="5" style="${PEACH}"/>`;
+    s += `<rect class="room" x="${cx(a) - RPAD}" y="${y - RPAD}" width="${cx(b) - cx(a) + 2 * RPAD}" height="${2 * RPAD}" rx="5" style="${roomStyle(r)}"/>`;
   }
   for (let k = 0; k + 1 < n; k++) {
     const same = rooms[k] === rooms[k + 1];
-    s += `<line class="${same ? 'edge' : 'edge-x'}"${same ? ` style="${PEACH}"` : ''} x1="${cx(k)}" y1="${y}" x2="${cx(k + 1)}" y2="${y}"/>`;
+    s += `<line class="${same ? 'edge' : 'edge-x'}"${same ? ` style="${roomStyle(rooms[k])}"` : ''} x1="${cx(k)}" y1="${y}" x2="${cx(k + 1)}" y2="${y}"/>`;
   }
   states.forEach((st, k) => {
     const cls = ['cell', st === 'w' ? 'white' : st === 'b' ? 'black' : '', err.includes(k) ? 'err' : ''].join(' ');
     s += `<g class="${cls}"><circle class="disc" cx="${cx(k)}" cy="${y}" r="${CR}"/></g>`;
   });
+  for (const { r, a } of runs) {
+    const tx = cx(a) - RPAD + 2.2, ty = y - RPAD + 2.2, w = 8.8;
+    s += `<g class="tag"><rect x="${tx - w / 2}" y="${ty - 3.8}" width="${w}" height="7.6" rx="1.5" stroke="${ROOMS[r].edge}"/>` +
+      `<text x="${tx}" y="${ty + 2.3}" text-anchor="middle" fill="${ROOMS[r].edge}">${r}</text></g>`;
+  }
   if (mark) {
     const mx = cx(n - 1) + 30;
     s += mark === 'ok'

@@ -35,7 +35,7 @@
   const D = 28.35, PAD = 14.17, CR = 6.5, RPAD = 8.5; // as in slices.js
   const W = 6, H = 6;
   const NS = 'http://www.w3.org/2000/svg';
-  const WHY_MS = 450, STEP_MS = 650, HOLD_MS = 2800, FADE_MS = 400; // reason shown, then the cells
+  const WHY_MS = 450, TRAP_MS = 1600, STEP_MS = 650, HOLD_MS = 2800, FADE_MS = 400; // reason shown, then the cells
 
   function build(el, PUZZLE) {
     const PW = (W - 1) * D + 2 * PAD, PH = (H - 1) * D + 2 * PAD, M = 6;
@@ -81,7 +81,30 @@
       return;
     }
     el.style.transition = `opacity ${FADE_MS}ms`;
-    let k = 0, timer = null, visible = false, last = [], why = [];
+    let k = 0, timer = null, visible = false, last = [], why = [], trap = [];
+    // the cells a black cell at i would wall off: every group of non-black cells
+    // around i that holds a white cell, except the biggest one
+    const isBlack = (j) => cells[j].classList.contains('black');
+    const cutOff = (i) => {
+      const seen = new Set([i]), groups = [];
+      const x = i % W, y = (i / W) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, s = ny * W + nx;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen.has(s) || isBlack(s)) continue;
+        const g = [s]; seen.add(s);
+        for (let q = 0; q < g.length; q++) {
+          const c = g[q], cx = c % W, cy = (c / W) | 0;
+          for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const mx = cx + ex, my = cy + ey, d = my * W + mx;
+            if (mx < 0 || my < 0 || mx >= W || my >= H || seen.has(d) || isBlack(d)) continue;
+            seen.add(d); g.push(d);
+          }
+        }
+        if (g.some((c) => cells[c].classList.contains('white'))) groups.push(g);
+      }
+      groups.sort((a, b) => b.length - a.length);
+      return groups.slice(1).flat();
+    };
     const clearWhy = () => { for (const e of why) e.classList.remove('why'); why = []; };
     const tick = () => {
       timer = null;
@@ -90,16 +113,27 @@
       clearWhy();
       const steps = PUZZLES[p].steps;
       if (k < steps.length) {
-        const [, room, cause, decided] = steps[k];
+        const [rule, room, cause, decided] = steps[k];
         if (room >= 0) why.push(rooms[room]);
         for (const [x, y] of cause) why.push(cells[y * W + x]);
+        let wait = why.length ? WHY_MS : 0;
+        if (rule === 4) {
+          // "the white cells must stay connected": ring the cell, and flash the
+          // white area a black cell there would have cut off
+          const [x, y] = decided[0], i = y * W + x;
+          why.push(cells[i]);
+          for (const j of cutOff(i)) { cells[j].classList.add('trap'); trap.push(cells[j]); }
+          wait = TRAP_MS;
+        }
         for (const e of why) e.classList.add('why');
         timer = setTimeout(() => {
+          for (const e of trap) e.classList.remove('trap');
+          trap = [];
           timer = null;
           last = decided.map(([x, y, b]) => { const i = y * W + x; set(i, (b ? 'black' : 'white') + ' new'); return i; });
           k++;
           timer = setTimeout(tick, k === steps.length ? HOLD_MS : STEP_MS);
-        }, why.length ? WHY_MS : 0);
+        }, wait);
       } else {
         // solved: fade out, swap in the next puzzle, fade back in
         el.style.opacity = '0';

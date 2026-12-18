@@ -68,8 +68,8 @@
   <link rel="stylesheet" href="../fonts/japanese.css">
   <link rel="stylesheet" href="../assets/site.css">
   <script defer src="../assets/latex-spacing.js"></script>
-  <link rel="stylesheet" href="fonts/latex.css?v=202612180853">
-  <link rel="stylesheet" href="style.css?v=202612180853">
+  <link rel="stylesheet" href="fonts/latex.css?v=202612180508">
+  <link rel="stylesheet" href="style.css?v=202612180508">
   <script type="importmap">
     {
       "imports": {
@@ -78,7 +78,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612180853"></script>
+  <script type="module" src="js/main.js?v=202612180508"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -168,15 +168,18 @@
           <li><span class="tag-r">(R4)</span> 白マスの直線は 3 つ以上の部屋にまたがらない。<span class="fig" data-fig="r4"></span><span class="cap">部屋 A, B, B, C と並ぶ線では、A の最後のマスから C の最初のマスまでのどこかに黒マスが必要である。</span></li>
         </ol>
         <h3>操作</h3>
-        <ul class="ctl">
-          <li class="tap-item"><span>マスをタップ（クリック）するたびに色が変わる。</span><span class="fig" data-fig="states"></span></li>
-          <li><i class="ico" data-ico="#hint svg"></i><span>ヒント：カーソルを乗せた（スマホでは長押しした）マスの隣を光らせる。</span></li>
-          <li class="noicon"><span>上の「3D｜スライス」で、3D 表示とスライス表示を切り替える。</span></li>
-          <li><i class="ico" data-ico="#opts-btn svg"></i><span>表示の設定：ライン表示、点線、透視、間隔、注目、視点リセット。</span></li>
-          <li><i class="ico" data-ico="#check svg"></i><span>チェック：盤面がルールを満たしているかを調べる。</span></li>
-          <li><i class="ico" data-ico="#show-solution svg"></i><span>正解の盤面を表示する。</span></li>
-          <li class="noicon"><span>ドラッグで回転、ピンチ（ホイール）で拡大縮小。</span></li>
-          <li class="noicon"><span>左上のレベル（入門・初級・標準）でパズルを選ぶ。</span></li>
+        <p class="ctl-lead">マスをタップ（クリック）するたびに色が変わる。</p>
+        <span class="fig ctl-cycle" data-fig="states"></span>
+        <dl class="ctl-btns">
+          <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>ヒント</strong>マスの隣を光らせる（パソコンはカーソルを乗せたマス、スマホは最後にタップしたマス）。</dd>
+          <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>表示の設定</strong>ライン表示・点線・透視・間隔・注目・視点リセット。</dd>
+          <dt><i class="ico" data-ico="#check svg"></i></dt><dd><strong>チェック</strong>盤面がルールを満たしているか調べる。</dd>
+          <dt><i class="ico" data-ico="#show-solution svg"></i></dt><dd><strong>正解</strong>正解の盤面を表示する。</dd>
+        </dl>
+        <ul class="ctl-more">
+          <li>上の「3D｜スライス」で表示を切り替える。</li>
+          <li>ドラッグで回転、ピンチ（ホイール）で拡大縮小。</li>
+          <li>左上のレベル（入門・初級・標準）でパズルを選ぶ。</li>
         </ul>
       </section>
       <section data-lang="en">
@@ -204,15 +207,18 @@
           <li><span class="tag-r">(R4)</span> A straight run of white cells never crosses into 3 or more rooms.<span class="fig" data-fig="r4"></span><span class="cap">On a line through rooms A, B, B, C there must be a black cell somewhere from the last A to the first C.</span></li>
         </ol>
         <h3>Controls</h3>
-        <ul class="ctl">
-          <li class="tap-item"><span>Each tap (click) on a cell changes its color:</span><span class="fig" data-fig="states"></span></li>
-          <li><i class="ico" data-ico="#hint svg"></i><span>Hint: light up the neighbors of the hovered (long-pressed on a phone) cell.</span></li>
-          <li class="noicon"><span>Switch between the 3D view and the slices view with “3D | Slices” at the top.</span></li>
-          <li><i class="ico" data-ico="#opts-btn svg"></i><span>View options: lines, dashed lines, X-ray, spread, focus, reset view.</span></li>
-          <li><i class="ico" data-ico="#check svg"></i><span>Check the board against the rules.</span></li>
-          <li><i class="ico" data-ico="#show-solution svg"></i><span>Show the solution.</span></li>
-          <li class="noicon"><span>Drag to rotate, pinch (or scroll) to zoom.</span></li>
-          <li class="noicon"><span>Choose a puzzle with the level menu at the top left (Beginner, Easy, Standard).</span></li>
+        <p class="ctl-lead">Each tap (click) on a cell changes its color:</p>
+        <span class="fig ctl-cycle" data-fig="states"></span>
+        <dl class="ctl-btns">
+          <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>Hint</strong>Light up the neighbors of a cell (on a computer the one under the pointer, on a phone the last one tapped).</dd>
+          <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>View options</strong>Lines, dashed lines, X-ray, spread, focus, reset view.</dd>
+          <dt><i class="ico" data-ico="#check svg"></i></dt><dd><strong>Check</strong>Check the board against the rules.</dd>
+          <dt><i class="ico" data-ico="#show-solution svg"></i></dt><dd><strong>Solution</strong>Show the solution.</dd>
+        </dl>
+        <ul class="ctl-more">
+          <li>Switch views with “3D | Slices” at the top.</li>
+          <li>Drag to rotate, pinch (or scroll) to zoom.</li>
+          <li>Choose a puzzle with the level menu at the top left (Beginner, Easy, Standard).</li>
         </ul>
       </section>
       <button id="help-close" type="button" class="iconbtn help-close" data-i18n-title="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
