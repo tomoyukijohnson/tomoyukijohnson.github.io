@@ -1,10 +1,10 @@
 // Home page preview for the fish article: a small koi pond.
-// 60 koi school with the article's rules (match the heading of the 5 nearest fish),
+// 40 koi school with the article's rules (match the heading of the 5 nearest fish),
 // plus cohesion (drift toward nearby fish) and separation (don't overlap),
 // steer smoothly around the walls and two rocks, and leave a short fading trail.
 // Lotus pads float on top, so the koi swim under them.
 (() => {
-  const COUNT = 60, NEAR = 5;
+  const COUNT = 40, NEAR = 5;
   const LEN = 30;                 // koi length in px
   const SPEED = 46;               // px per second
   const ALIGN = 0.05;             // share of the way to the neighbors' heading, per frame
@@ -12,7 +12,7 @@
   const SEP = 36, SEP_K = 3.6;    // separation distance and strength
   const RANGE = 50, WALL = 4, MAX_TURN = 3.2, SMOOTH = 0.2;
   const WANDER = 0.7;
-  const TRAIL_N = 36, TRAIL_DT = 0.07; // trail samples and seconds between samples
+  const TRAIL_N = 36, TRAIL_N_SMALL = 16, TRAIL_DT = 0.07; // trail samples (fewer in a narrow pond, like on a phone) and seconds between samples
 
   const KOI = [ // [body, patch, spots]
     ['#fbf7f0', '#e2492b', null],      // kohaku: white with red
@@ -119,7 +119,8 @@
         if (f.tt >= TRAIL_DT) {
           f.tt = 0;
           f.trail.push(f.x - f.vx * LEN * 0.45, f.y - f.vy * LEN * 0.45); // from the tail
-          if (f.trail.length > TRAIL_N * 2) f.trail.splice(0, 2);
+          const keep = (w < 600 ? TRAIL_N_SMALL : TRAIL_N) * 2;
+          if (f.trail.length > keep) f.trail.splice(0, f.trail.length - keep);
         }
       });
     };
