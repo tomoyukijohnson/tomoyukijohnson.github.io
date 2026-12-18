@@ -238,7 +238,9 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help { position: relative; overflow: hidden; }
 .help[open] { display: flex; flex-direction: column; }
 .help-body { overflow-y: auto; max-height: calc(100dvh - 34px); overscroll-behavior: contain; }
-.help-body > section > h2 { padding-right: 48px; }
+.help-body > section > h1 { padding-right: 48px; } /* clear of the close button */
+.help .help-title { font-family: 'LaTeX JP', 'LM Roman', serif; font-size: 1.6rem; margin: 0 0 0.25rem; }
+.help .help-intro { margin: 0 0 1rem; }
 .help-close { position: absolute; top: 8px; right: 8px; z-index: 2; background: var(--paper); }
 
 /* hover explanations for the icon buttons */

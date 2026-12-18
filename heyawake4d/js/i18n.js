@@ -1,7 +1,7 @@
 // UI strings. No em dashes anywhere in UI text.
 export const STRINGS = {
   ja: {
-    title: '4次元へやわけ',
+    title: '4次元へやわけ (4D Heyawake)',
     help: '遊び方',
     back: 'ブログに戻る',
     langSwitch: '言語',
@@ -57,7 +57,7 @@ export const STRINGS = {
     tip_fitView: '拡大を戻して盤面全体を表示する',
   },
   en: {
-    title: '4D Heyawake',
+    title: '4D Heyawake (4次元へやわけ)',
     help: 'How to play',
     back: 'Back to the blog',
     langSwitch: 'Language',

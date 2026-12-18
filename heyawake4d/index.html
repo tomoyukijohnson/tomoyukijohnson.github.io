@@ -13,7 +13,37 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="4Dへやわけ">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <title>4D Heyawake</title>
+  <title>4D Heyawake (4次元へやわけ): a four-dimensional logic puzzle</title>
+  <!-- search engines and link previews -->
+  <meta name="description" content="4D Heyawake (4次元へやわけ) is a free browser puzzle game: the Heyawake logic puzzle played on a four-dimensional board, shown as rotatable 3D cubes or 2D slices. Works on phones and computers, in English and Japanese.">
+  <meta name="keywords" content="4D Heyawake, Heyawake, 4次元へやわけ, へやわけ, 4D puzzle, four-dimensional puzzle, logic puzzle, pencil puzzle, Nikoli, ペンシルパズル">
+  <link rel="canonical" href="https://tomoyukijohnson.github.io/heyawake4d/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tomoyukijohnson.github.io/heyawake4d/">
+  <meta property="og:title" content="4D Heyawake (4次元へやわけ)">
+  <meta property="og:description" content="The Heyawake logic puzzle on a four-dimensional board. Play free in your browser.">
+  <meta property="og:image" content="https://tomoyukijohnson.github.io/heyawake4d/icon-512.png">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["VideoGame", "WebApplication"],
+    "name": "4D Heyawake",
+    "alternateName": ["4次元へやわけ", "4D へやわけ", "Four-dimensional Heyawake"],
+    "url": "https://tomoyukijohnson.github.io/heyawake4d/",
+    "image": "https://tomoyukijohnson.github.io/heyawake4d/icon-512.png",
+    "description": "The Heyawake logic puzzle played on a four-dimensional board, shown as rotatable 3D cubes or 2D slices.",
+    "genre": ["Puzzle", "Logic puzzle"],
+    "gamePlatform": "Web browser",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "inLanguage": ["ja", "en"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
   <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
@@ -99,6 +129,8 @@
   <dialog id="help" class="help">
     <div class="help-body">
       <section data-lang="ja">
+        <h1 class="help-title">4次元へやわけ</h1>
+        <p class="help-intro">ペンシルパズル「へやわけ」を 4 次元の盤面で遊ぶパズルゲーム。盤面は回転できる 3D の立方体、または 2D のスライスで表示される。</p>
         <h2>遊び方</h2>
         <h3>盤面</h3>
         <p>各マスは 4 つの座標をもつ点 <span class="tex">(</span><var>𝑥</var><span class="tex">,</span> <var>𝑦</var><span class="tex">,</span> <var>𝑧</var><span class="tex">,</span> <var>𝑤</var><span class="tex">)</span> である。<var>𝑤</var> の値ごとに立方体を 1 つ描き、左から <var>𝑤</var> <span class="tex">= 1, 2, …</span> と並べる。立方体の中では <var>𝑥</var> が右、<var>𝑦</var> が下、<var>𝑧</var> が奥である。</p>
@@ -133,6 +165,8 @@
         </ul>
       </section>
       <section data-lang="en">
+        <h1 class="help-title">4D Heyawake</h1>
+        <p class="help-intro">The Heyawake logic puzzle played on a four-dimensional board, shown as rotatable 3D cubes or as 2D slices.</p>
         <h2>How to play</h2>
         <h3>The board</h3>
         <p>Each cell is a point <span class="tex">(</span><var>𝑥</var><span class="tex">,</span> <var>𝑦</var><span class="tex">,</span> <var>𝑧</var><span class="tex">,</span> <var>𝑤</var><span class="tex">)</span> with four coordinates. There is one cube for each value of <var>𝑤</var>, placed left to right: <var>𝑤</var> <span class="tex">= 1, 2, …</span>. Inside a cube, <var>𝑥</var> goes right, <var>𝑦</var> goes down and <var>𝑧</var> goes into the screen.</p>
