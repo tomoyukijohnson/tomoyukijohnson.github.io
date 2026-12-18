@@ -1,6 +1,6 @@
 // 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
 // z across and w down. Rooms are rounded rectangles, cells are small circles,
-// thick room-coloured edges inside a room and thin dashed grey edges between rooms.
+// thick room-colored edges inside a room and thin dashed gray edges between rooms.
 import { BLACK, WHITE } from './engine.js?v=202612180853';
 
 const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
@@ -57,8 +57,8 @@ export class SlicesView {
         tags.push({ x: x0 + 2.2, y: y0 + 2.2, r });
       }
     });
-    // edges inside each slice (x and y only): thick in the room's colour within
-    // a room, thin dashed grey between rooms (as in the 3D view)
+    // edges inside each slice (x and y only): thick in the room's color within
+    // a room, thin dashed gray between rooms (as in the 3D view)
     for (const [i, j, axis] of pairs) {
       if (axis > 1) continue;
       const same = roomOf[i] === roomOf[j];
@@ -128,7 +128,7 @@ export class SlicesView {
 
   get zoom() { return this.base.w / this.vb.w; }
 
-  // where the viewBox sits on screen (the SVG keeps its aspect ratio, centred)
+  // where the viewBox sits on screen (the SVG keeps its aspect ratio, centered)
   frame(vb = this.vb) {
     const r = this.svg.getBoundingClientRect();
     const k = Math.min(r.width / vb.w, r.height / vb.h);
@@ -244,7 +244,7 @@ export class SlicesView {
   }
 
   render(states, feedback, target, selected) {
-    const nb = new Set(target === null ? [] : this.board.neighbours[target]);
+    const nb = new Set(target === null ? [] : this.board.neighbors[target]);
     const { roomOf } = this.board;
     this.cells.forEach((g, i) => {
       const st = states[i];

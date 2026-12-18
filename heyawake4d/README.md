@@ -71,9 +71,9 @@ has a valid solution. The same file also runs under Deno: `deno test --allow-rea
 | `id` | unique id; also the localStorage key for saved progress |
 | `title` | optional, shown next to the page title |
 | `size` | `[x, y, z, w]` cells per axis, each 1 to 4 (up to 4×4×4×4 = 256 cells) |
-| `rooms[].id` | letter shown on every cell of the room (so rooms are not told apart by colour alone) |
+| `rooms[].id` | letter shown on every cell of the room (so rooms are not told apart by color alone) |
 | `rooms[].min`, `max` | opposite corners of the room's box, 1-indexed, inclusive |
-| `rooms[].fill`, `edge` | sphere colour and the colour of the thick edges inside the room |
+| `rooms[].fill`, `edge` | sphere color and the color of the thick edges inside the room |
 | `rooms[].clue` | optional black-cell count; shown on the room's `min` corner cell |
 | `solution` | optional list of black cells, 1-indexed; used by the tests and the "show solution" button |
 

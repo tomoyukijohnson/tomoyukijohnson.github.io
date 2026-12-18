@@ -63,15 +63,15 @@ export function createBoard(puzzle) {
   }
 
   // Adjacency: differ by exactly 1 in exactly one coordinate.
-  const neighbours = Array.from({ length: n }, () => []);
+  const neighbors = Array.from({ length: n }, () => []);
   const pairs = []; // [i, j, axis] with j = i + stride[axis]
   for (let i = 0; i < n; i++) {
     for (let a = 0; a < 4; a++) {
       if (coords[i][a] + 1 < size[a]) {
         const j = i + stride[a];
         pairs.push([i, j, a]);
-        neighbours[i].push(j);
-        neighbours[j].push(i);
+        neighbors[i].push(j);
+        neighbors[j].push(i);
       }
     }
   }
@@ -94,7 +94,7 @@ export function createBoard(puzzle) {
     }
   }
 
-  return { id: puzzle.id, size, stride, n, coords, index, roomOf, rooms, neighbours, pairs, lines };
+  return { id: puzzle.id, size, stride, n, coords, index, roomOf, rooms, neighbors, pairs, lines };
 }
 
 export function fmt(c) {
@@ -118,7 +118,7 @@ export function whiteComponents(board, isBlack) {
     const group = [s];
     seen[s] = 1;
     for (let q = 0; q < group.length; q++) {
-      for (const j of board.neighbours[group[q]]) {
+      for (const j of board.neighbors[group[q]]) {
         if (!seen[j] && !isBlack(j)) {
           seen[j] = 1;
           group.push(j);

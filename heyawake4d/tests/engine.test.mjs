@@ -24,21 +24,21 @@ test('3x3x3x3 board: 81 cells, 216 adjacent pairs, 108 lines', () => {
   assert.equal(b.n, 81);
   assert.equal(b.pairs.length, 216);
   assert.equal(b.lines.length, 108);
-  // every cell lies on exactly 4 lines and has between 4 and 8 neighbours
+  // every cell lies on exactly 4 lines and has between 4 and 8 neighbors
   const onLines = new Array(b.n).fill(0);
   b.lines.forEach((l) => l.cells.forEach((c) => onLines[c]++));
   assert.ok(onLines.every((k) => k === 4));
-  assert.ok(b.neighbours.every((nb) => nb.length >= 4 && nb.length <= 8));
+  assert.ok(b.neighbors.every((nb) => nb.length >= 4 && nb.length <= 8));
 });
 
-test('the same (x, y, z) in the neighbouring cube is a neighbour; diagonals are not', () => {
+test('the same (x, y, z) in the neighboring cube is a neighbor; diagonals are not', () => {
   const b = createBoard(example);
   const i = b.index([1, 1, 1, 1]);
-  assert.ok(b.neighbours[i].includes(b.index([1, 1, 1, 0])));
-  assert.ok(b.neighbours[i].includes(b.index([1, 1, 1, 2])));
-  assert.ok(!b.neighbours[i].includes(b.index([2, 2, 1, 1])));
-  assert.ok(!b.neighbours[i].includes(b.index([1, 1, 2, 2])));
-  assert.equal(b.neighbours[i].length, 8);
+  assert.ok(b.neighbors[i].includes(b.index([1, 1, 1, 0])));
+  assert.ok(b.neighbors[i].includes(b.index([1, 1, 1, 2])));
+  assert.ok(!b.neighbors[i].includes(b.index([2, 2, 1, 1])));
+  assert.ok(!b.neighbors[i].includes(b.index([1, 1, 2, 2])));
+  assert.equal(b.neighbors[i].length, 8);
 });
 
 test('rooms partition the board', () => {
@@ -84,7 +84,7 @@ test('R1: two adjacent black cells are reported', () => {
 test('R2: a white cell cut off by black cells is a separate group', () => {
   const b = createBoard(example);
   const corner = b.index([0, 0, 0, 0]);
-  const black = new Set(b.neighbours[corner]);
+  const black = new Set(b.neighbors[corner]);
   const groups = whiteComponents(b, (i) => black.has(i));
   assert.equal(groups.length, 2);
   assert.deepEqual(groups[1], [corner]);

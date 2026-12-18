@@ -34,7 +34,7 @@ function loadFonts() {
   return Promise.race([Promise.allSettled(wanted), new Promise((r) => setTimeout(r, 2500))]);
 }
 
-// iPhone Safari ignores user-scalable=no; cancelling its gesture events (and
+// iPhone Safari ignores user-scalable=no; canceling its gesture events (and
 // multi-finger touch moves outside the puzzle) keeps the page from zooming.
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
   document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
@@ -250,7 +250,7 @@ function start(puzzle) {
     onLongPress: (i) => longPress(i),
   });
   // long press (both views): pin the cell, showing its coordinates and, with
-  // the hint on, its neighbours
+  // the hint on, its neighbors
   function longPress(i) {
     pinned = i === pinned ? null : i;
     if (i !== null) select(i);
@@ -429,7 +429,7 @@ function start(puzzle) {
     $('#show-solution').hidden = true;
   }
 
-  // hint: light up the neighbours of the hovered / long-pressed cell
+  // hint: light up the neighbors of the hovered / long-pressed cell
   let hint = store.get('heyawake4d:hint') === '1';
   const setHint = (on) => {
     hint = on;
@@ -469,7 +469,7 @@ function start(puzzle) {
     focusBox.appendChild(b);
   }
 
-  // axis legend (also the colour key for "show lines")
+  // axis legend (also the color key for "show lines")
   view.setLegend($('#axes'));
 
   // 3D / slices tabs
@@ -530,7 +530,7 @@ function start(puzzle) {
     else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); }
   });
 
-  // theme colours for the 3D scene
+  // theme colors for the 3D scene
   const readTheme = () => {
     const cs = getComputedStyle(document.documentElement);
     view.setThemeColors({

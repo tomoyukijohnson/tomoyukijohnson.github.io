@@ -82,8 +82,8 @@ const arc = (p, q, bend, cls, stroke) => {
 };
 
 export const FIGURES = {
-  // A: the 8 cells touching the centre cell of a 3x3x3x3 board
-  neighbours: () => {
+  // A: the 8 cells touching the center cell of a 3x3x3x3 board
+  neighbors: () => {
     const C = [1, 1, 1, 1];
     const nbs = [];
     for (let a = 0; a < 4; a++) for (const dlt of [-1, 1]) { const c = [...C]; c[a] += dlt; nbs.push([c, a]); }
@@ -93,7 +93,7 @@ export const FIGURES = {
         for (const [c, a] of nbs) {
           const [x, y] = pos(...c);
           s += `<circle cx="${x}" cy="${y}" r="${r + 2.6}" fill="${HL}" opacity="0.45"/>`;
-          // cells in another panel: dashed arc from the centre cell
+          // cells in another panel: dashed arc from the center cell
           if (a >= 2) s += arc(pos(...C), [x, y], a === 2 ? -10 : 10, 'fig-link-x', HL);
         }
         return s;
@@ -129,7 +129,7 @@ export const FIGURES = {
         }
         return s;
       },
-      over: (pos, r) => `<circle class="fig-ring" cx="${pos(...C)[0]}" cy="${pos(...C)[1]}" r="${r + 2.6}" style="stroke: ${OKC}; stroke-width: 1.8"/>`, // inline style: the CSS ring colour would win over an attribute
+      over: (pos, r) => `<circle class="fig-ring" cx="${pos(...C)[0]}" cy="${pos(...C)[1]}" r="${r + 2.6}" style="stroke: ${OKC}; stroke-width: 1.8"/>`, // inline style: the CSS ring color would win over an attribute
     });
   },
 
@@ -137,10 +137,10 @@ export const FIGURES = {
   r4: () =>
     `<div class="fig-pair">${row(['A', 'B', 'B', 'C'], ['w', 'w', 'w', 'w'], { err: [0, 1, 2, 3], mark: 'ng' })}` +
     `${row(['A', 'B', 'B', 'C'], ['w', 'b', 'w', 'w'], { mark: 'ok' })}</div>`,
-  // R1: two black neighbours (wrong)
+  // R1: two black neighbors (wrong)
   r1: () => `<div class="fig-pair">${row(['A', 'A', 'B'], ['b', 'b', 'w'], { err: [0, 1], mark: 'ng' })}${row(['A', 'A', 'B'], ['b', 'w', 'b'], { mark: 'ok' })}</div>`,
   // the three cell states
-  // the cycle a tap goes through, each circle labelled
+  // the cycle a tap goes through, each circle labeled
   states: (lang = 'ja') => {
     const names = lang === 'en' ? ['undecided', 'black', 'white', 'undecided'] : ['未定', '黒', '白', '未定'];
     const step = lang === 'en' ? 58 : 44, x0 = 26, y = 13, cls = ['', 'black', 'white', ''];

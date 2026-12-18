@@ -1,4 +1,4 @@
-/* Minimal, black and white: colour is used only inside the puzzle itself.
+/* Minimal, black and white: color is used only inside the puzzle itself.
    Undecided cells are light blue. */
 :root {
   color-scheme: light dark;
@@ -94,8 +94,8 @@ body {
   display: inline-block; font-family: 'LM Sans', sans-serif; font-weight: 700; font-size: 0.78em;
   line-height: 1; padding: 0.18em 0.32em 0.14em; border: 1px solid; border-radius: 3px;
   background: #fff;
-  /* centred on the kanji: 'middle' puts the box centre at half the Latin
-     x-height (0.215em); the Japanese em box is centred at 0.351em
+  /* centered on the kanji: 'middle' puts the box center at half the Latin
+     x-height (0.215em); the Japanese em box is centered at 0.351em
      ((0.88 - 0.12) / 2 x 0.924715), so lift it; the exact value was
      measured against the kanji's em box in Chrome */
   vertical-align: middle; position: relative; top: -0.22em; /* measured in Chrome */
@@ -206,7 +206,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .rules li { margin-bottom: 0.5rem; }
 .help .tag-r { font-family: 'LM Roman', serif; margin-right: 0.5em; }
 .help .fig { display: block; margin: 0.3rem 0 0.1rem; text-align: center; }
-.help .fig-pair { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; align-items: center; justify-content: center; } /* all help diagrams are centred */
+.help .fig-pair { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; align-items: center; justify-content: center; } /* all help diagrams are centered */
 .help .cap { display: block; color: var(--faint); }
 .help .slices-svg { width: auto; height: auto; display: inline-block; vertical-align: middle; touch-action: pan-y; } /* the help diagrams scroll with the text; only the game SVG takes pinch and drag */
 .help .slices-svg .cell { cursor: default; }
@@ -215,9 +215,9 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .ctl { list-style: none; padding: 0; }
 .help .ctl li { display: flex; align-items: center; gap: 0.6rem; margin: 0.35rem 0; }
 .help .ctl .fig { margin: 0; flex: none; }
-/* the tap explanation: sentence on its own line, the labelled cycle below it */
+/* the tap explanation: sentence on its own line, the labeled cycle below it */
 .help .ctl li.tap-item { flex-direction: column; align-items: flex-start; gap: 0.35rem; }
-.help .ctl li.tap-item .fig { align-self: center; } /* the 未定 → 黒 → 白 → 未定 cycle, centred */
+.help .ctl li.tap-item .fig { align-self: center; } /* the 未定 → 黒 → 白 → 未定 cycle, centered */
 .help .fig-states { max-width: 100%; height: auto; }
 .help .fig-board { display: block; max-width: 100%; height: auto; margin: 0.4rem auto 0.2rem; }
 .help .fig-link { fill: none; stroke-width: 1.4; stroke-linecap: round; }
@@ -282,7 +282,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
   border: solid var(--fg); border-width: 0 1.5px 1.5px 0; transform: translate(0, -62%) rotate(45deg);
 }
 
-/* Up to ~1040px the centred icons (~360px) and the right-aligned coordinates
+/* Up to ~1040px the centered icons (~360px) and the right-aligned coordinates
    (up to ~300px) can meet, so the coordinates get their own row in the bottom
    band, above the icons, and the puzzle area ends above that row. */
 @media (max-width: 1040px) {
@@ -298,7 +298,7 @@ html, body { overscroll-behavior: none; touch-action: none; }
 .help-body, .opts, .lang-menu { touch-action: pan-y; }
 button, a, input, label { touch-action: manipulation; }
 
-/* ---- 3D | スライス switch, top centre ---- */
+/* ---- 3D | スライス switch, top center ---- */
 .view-switch {
   position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3;
   display: inline-flex; padding: 3px; border: 1px solid var(--fg); border-radius: 999px; background: var(--space);

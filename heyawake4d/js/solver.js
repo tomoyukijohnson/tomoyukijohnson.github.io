@@ -2,7 +2,7 @@
 // sure every puzzle has exactly one solution, and by tools/make-puzzle.mjs.
 //
 // Depth-first search over the cells, black or white, with pruning:
-//   R1  a black cell never gets a black neighbour;
+//   R1  a black cell never gets a black neighbor;
 //   R2  the cells that are not black must stay connected;
 //   R3  a room's black count stays within reach of its number;
 //   R4  every "window" (from the last cell of one room to the first cell of
@@ -12,7 +12,7 @@ import { checkSolution } from './engine.js?v=202612180853';
 const UNSET = -1, WHITE = 0, BLACK = 1;
 
 export function countSolutions(board, limit = 2) {
-  const { n, neighbours, roomOf, rooms } = board;
+  const { n, neighbors, roomOf, rooms } = board;
   const st = new Int8Array(n).fill(UNSET);
   const blacks = new Int16Array(rooms.length);
   const open = rooms.map((r) => r.cells.length); // cells of the room not yet white or black
@@ -40,7 +40,7 @@ export function countSolutions(board, limit = 2) {
     let reached = 1;
     while (stack.length) {
       const i = stack.pop();
-      for (const j of neighbours[i]) if (!seen[j] && st[j] !== BLACK) { seen[j] = 1; reached++; stack.push(j); }
+      for (const j of neighbors[i]) if (!seen[j] && st[j] !== BLACK) { seen[j] = 1; reached++; stack.push(j); }
     }
     return reached === total;
   };
@@ -78,7 +78,7 @@ export function countSolutions(board, limit = 2) {
       return;
     }
     // try black
-    if (!neighbours[i].some((j) => st[j] === BLACK)) {
+    if (!neighbors[i].some((j) => st[j] === BLACK)) {
       set(i, BLACK);
       if (ok(i) && connected()) dfs(i + 1);
       unset(i);

@@ -1,5 +1,5 @@
 // 3D view drawn in the style of the LaTeX/TikZ diagram: flat discs, parallel
-// projection, thick room-coloured edges, thin dashed grey edges between rooms.
+// projection, thick room-colored edges, thin dashed gray edges between rooms.
 // Puzzle axes -> three.js: x -> +X (right), y -> -Y (down), z -> -Z (into the screen).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -285,7 +285,7 @@ export class View3D {
       this.frameGroup.add(this.segments(pts, m));
       this.cubeParts[w].push([m, 1]);
     }
-    // thin dashed grey lines between neighbours in different rooms (can be hidden: opts.dashes)
+    // thin dashed gray lines between neighbors in different rooms (can be hidden: opts.dashes)
     this.dashLines = [];
     for (let w = 0; w < sw; w++) {
       if (!cross[w].length) continue;
@@ -333,11 +333,11 @@ export class View3D {
   // ---- per-cell appearance --------------------------------------------------
 
   updateCells() {
-    const { n, rooms, roomOf, coords, neighbours } = this.board;
+    const { n, rooms, roomOf, coords, neighbors } = this.board;
     const { focusW, xray } = this.opts;
     const target = this.hover ?? this.pinned;
-    // the neighbour highlight is the "hint" option; without it only the cell itself reacts
-    const nb = new Set(target === null || !this.opts.hint ? [] : neighbours[target]);
+    // the neighbor highlight is the "hint" option; without it only the cell itself reacts
+    const nb = new Set(target === null || !this.opts.hint ? [] : neighbors[target]);
     const fb = this.feedback;
 
     for (let i = 0; i < n; i++) {
@@ -359,7 +359,7 @@ export class View3D {
         Object.assign(look, { fill: '#1b1b1b', stroke: this.colors.blackEdge, textColor: isClue ? '#ffffff' : '#c8c8c8' });
         if (err) look.fill = '#9b1010';
       } else if (st === WHITE) {
-        look.fill = '#ffffff'; // white: same thin room-coloured outline as an undecided cell
+        look.fill = '#ffffff'; // white: same thin room-colored outline as an undecided cell
       }
       if (err && st !== BLACK) { look.stroke = ERROR; look.strokeW = 10; }
       if (fb.groupColor.has(i)) look.halo = fb.groupColor.get(i);
@@ -383,14 +383,14 @@ export class View3D {
     this.requestRender();
   }
 
-  // neighbour highlight: arcs over the cubes to the same (x, y, z) in the neighbouring cubes
+  // neighbor highlight: arcs over the cubes to the same (x, y, z) in the neighboring cubes
   updateHilite() {
     this.disposeGroup(this.hiliteGroup);
     const t = this.hover ?? this.pinned;
     this.heads = [];
     if (t !== null && this.opts.hint) {
-      const { neighbours, coords } = this.board;
-      for (const j of neighbours[t]) {
+      const { neighbors, coords } = this.board;
+      for (const j of neighbors[t]) {
         if (coords[j][3] !== coords[t][3]) this.arc(this.hiliteGroup, t, j, HILITE, 3);
       }
     }
@@ -447,12 +447,12 @@ export class View3D {
     });
   }
 
-  // Arc from cell i to cell j (same x, y, z in a neighbouring cube), drawn as
+  // Arc from cell i to cell j (same x, y, z in a neighboring cube), drawn as
   // one smooth curve (two cubic Beziers joined with a matching tangent).
   // It leaves i perpendicular to the face i sits on, swings out past that face
   // of the cubes (over the top, under the bottom, or in front / behind) at the
   // gap between the two cubes, and comes back in perpendicular to j's face.
-  // When the two cells sit on facing sides of neighbouring cubes it is a single
+  // When the two cells sit on facing sides of neighboring cubes it is a single
   // short curve across the gap. A cell with no usable face (inside the cube,
   // or on the side facing away) leaves straight up through the top.
   arcPoints(i, j) {
@@ -889,7 +889,7 @@ export class View3D {
   }
 }
 
-// Draw text with its ink (not its font box) centred on (cx, cy), so numbers and
+// Draw text with its ink (not its font box) centered on (cx, cy), so numbers and
 // letters sit exactly in the middle of the disc whatever font metrics are used.
 function fillCentered(g, text, cx, cy) {
   g.textAlign = 'left';

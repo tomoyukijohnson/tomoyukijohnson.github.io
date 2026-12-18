@@ -62,7 +62,7 @@ function attempt(maxVol) {
   // a random valid solution: add black cells one by one (R1, R2), then make sure R4 holds
   const black = new Set();
   const isBlack = (i) => black.has(i);
-  const canAdd = (i) => !black.has(i) && !board.neighbours[i].some(isBlack) &&
+  const canAdd = (i) => !black.has(i) && !board.neighbors[i].some(isBlack) &&
     checkSolution(board, (c) => c === i || black.has(c)).r2.length === 0;
   for (const i of shuffle([...Array(board.n).keys()])) if (rand() < 0.45 && canAdd(i)) black.add(i);
   for (let tries = 0; tries < 200; tries++) {
