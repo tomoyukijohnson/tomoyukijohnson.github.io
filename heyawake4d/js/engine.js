@@ -3,7 +3,7 @@
 // Internally coordinates are 0-indexed [x, y, z, w]; the puzzle JSON is 1-indexed.
 // Cell index: i = x + sx*(y + sy*(z + sz*w)).
 
-import { darkRoomColors } from './palette.js?v=202612191230';
+import { darkRoomColors } from './palette.js?v=202612191238';
 
 export const UNKNOWN = 0;
 export const BLACK = 1;
