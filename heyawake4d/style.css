@@ -107,13 +107,13 @@ body {
 /* room letter badge, as on the slices view */
 .room-tag {
   display: inline-block; font-family: 'LM Sans', sans-serif; font-weight: 700; font-size: 0.78em;
-  line-height: 1; padding: 0.18em 0.32em 0.14em; border: 1px solid; border-radius: 3px;
+  line-height: 1; padding: 0.136em 0.32em 0.184em; border: 1px solid; border-radius: 3px;
   background: #fff;
   /* centered on the kanji: 'middle' puts the box center at half the Latin
      x-height (0.215em); the Japanese em box is centered at 0.351em
      ((0.88 - 0.12) / 2 x 0.924715), so lift it; the exact value was
      measured against the kanji's em box in Chrome */
-  vertical-align: middle; position: relative; top: -0.22em; /* measured in Chrome */
+  vertical-align: middle; position: relative; top: -0.134em; /* measured in Chrome */
 }
 
 /* ---- bottom toolbar: icons only ---- */

@@ -1,7 +1,7 @@
 // 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
 // z across and w down. Rooms are rounded rectangles, cells are small circles,
 // thick room-colored edges inside a room and thin dashed gray edges between rooms.
-import { BLACK, WHITE } from './engine.js?v=202612191246';
+import { BLACK, WHITE } from './engine.js?v=202612191636';
 
 const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
 const PAD = 14.17; // panel padding around the outer cells
@@ -86,7 +86,7 @@ export class SlicesView {
     for (const t of tags) {
       const wdt = 4.2 + 4.6 * t.r.id.length;
       svg += `<g class="tag"><rect x="${t.x - wdt / 2}" y="${t.y - 3.8}" width="${wdt}" height="7.6" rx="1.5" stroke="${t.r.edge}"/>` +
-        `<text x="${t.x}" y="${t.y + 2.3}" text-anchor="middle" fill="${t.r.edge}">${t.r.id}</text></g>`;
+        `<text x="${t.x}" y="${t.y + 2.2}" text-anchor="middle" fill="${t.r.edge}">${t.r.id}</text></g>`;
     }
     // axis keys: x, y (within a slice) and z, w (between slices), drawn the same way.
     // Each L is one path with a mitred corner, so the joint is a clean square corner,

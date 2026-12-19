@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612191246';
-import { View3D } from './view3d.js?v=202612191246';
-import { SlicesView } from './slices.js?v=202612191246';
-import { t } from './i18n.js?v=202612191246';
-import { FIGURES } from './figures.js?v=202612191246';
+} from './engine.js?v=202612191636';
+import { View3D } from './view3d.js?v=202612191636';
+import { SlicesView } from './slices.js?v=202612191636';
+import { t } from './i18n.js?v=202612191636';
+import { FIGURES } from './figures.js?v=202612191636';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -84,7 +84,7 @@ function roomChip(r) {
   const w = r.id.length > 1 ? 15 : 10;
   return `<svg class="chip" viewBox="0 0 ${w} 10" width="${w * 0.12}em" height="1.2em" aria-label="${r.id}" role="img">` +
     `<rect x="0.5" y="0.5" width="${w - 1}" height="9" rx="1.8" stroke="${r.edge}"/>` +
-    `<text x="${w / 2}" y="5.35" fill="${r.edge}">${r.id}</text></svg>`;
+    `<text x="${w / 2}" y="6" fill="${r.edge}">${r.id}</text></svg>`;
 }
 let messageFade = 0;
 function renderMessage() {
