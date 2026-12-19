@@ -31,7 +31,7 @@ def pages():
 def css_sources(page, html):
     yield page, '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', html, flags=re.S))
     for href in re.findall(r'<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"', html):
-        f = (page.parent / href).resolve()
+        f = (page.parent / href.split('?')[0]).resolve()
         if f.exists() and f.suffix == '.css' and 'fonts' not in f.parts:
             yield f, f.read_text(encoding='utf-8')
 
@@ -46,7 +46,7 @@ def main():
             continue  # redirect stubs left at old addresses
         checked += 1
         rel = page.relative_to(ROOT)
-        if not re.search(r'href="[./]*assets/site\.css"', html):
+        if not re.search(r'href="[./]*assets/site\.css(\?v=\w+)?"', html):
             problems.append(f'{rel}: does not link assets/site.css')
         # links point at a folder (../../), never at its index.html, so addresses stay clean
         for m in re.finditer(r'href="([^"]*index\.html[^"]*)"', html):
@@ -56,15 +56,22 @@ def main():
             if 'index.html' not in m.group(1):
                 problems.append(f'{rel}: link to {m.group(1)}: drop the .html (GitHub Pages finds the page without it)')
         for css in ('latin-modern', 'japanese'):
-            if not re.search(rf'href="[./]*fonts/{css}\.css"', html):
+            if not re.search(rf'href="[./]*fonts/{css}\.css(\?v=\w+)?"', html):
                 problems.append(f'{rel}: does not link fonts/{css}.css')
-        if not re.search(r'src="[./]*assets/latex-spacing\.js"', html):
+        if not re.search(r'src="[./]*assets/latex-spacing\.js(\?v=\w+)?"', html):
             problems.append(f'{rel}: does not load assets/latex-spacing.js')
         for src, css in css_sources(page, html):
             for m in re.finditer(r'font-family\s*:\s*([^;}]+)', css):
                 v = m.group(1).strip()
                 if not OK_FONT.match(v) and not CODE_OK.search(v):
                     problems.append(f'{src.relative_to(ROOT)}: font-family: {v}')
+    # links to the site's CSS / JS carry a stamp of the file's content (tools/stamp_assets.py)
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import stamp_assets
+    for page in pages():
+        html = page.read_text(encoding='utf-8')
+        if stamp_assets.stamped(page, html) != html:
+            problems.append(f'{page.relative_to(ROOT)}: CSS/JS version stamps are out of date: run tools/stamp_assets.py')
     for p in problems:
         print('  ' + p)
     print(f'{checked} pages checked, {len(problems)} problem(s)')

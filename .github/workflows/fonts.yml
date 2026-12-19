@@ -1,6 +1,7 @@
 # Keeps the trimmed Japanese fonts (fonts/harano-aji-subset/) in step with the
 # site's text. On every push to main it runs tools/subset_fonts.py and, if any
 # character was added or removed, commits the new fonts back to main.
+# It also refreshes the ?v= stamps on CSS / JS links (tools/stamp_assets.py).
 name: Trim Japanese fonts
 
 on:
@@ -48,6 +49,9 @@ jobs:
 
       - name: Trim
         run: python3 tools/subset_fonts.py --src "$HARANO_AJI_DIR"
+
+      - name: Stamp CSS / JS links with their content (cache busting)
+        run: python3 tools/stamp_assets.py
 
       - name: Commit if anything changed
         id: commit

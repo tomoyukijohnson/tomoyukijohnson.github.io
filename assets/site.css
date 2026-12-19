@@ -85,6 +85,7 @@ a.back-home:hover, a.back-home:focus-visible { background: rgba(127, 127, 127, 0
    a round back button (chevron icon) that is always there, and a small copy of the title
    that fades in on a frosted background once the big title has scrolled away.
    Computers have the "<<<" at the end of the article and more room. */
+:root { --top-bar: 1; } /* tells assets/top-bar.js that these rules are loaded */
 a.back-top, .top-bar { display: none; }
 @media (max-width: 720px) {
   .top-bar {
@@ -104,6 +105,7 @@ a.back-top, .top-bar { display: none; }
   a.back-top {
     display: flex; align-items: center; justify-content: center; flex: none;
     width: 44px; height: 44px; border-radius: 50%; box-sizing: border-box;
+    position: fixed; top: 10px; left: 12px; z-index: 40; /* also without the bar (no JS) */
     pointer-events: auto; text-decoration: none; color: var(--fg);
     padding-right: 2px; /* the chevron's weight sits left of center */
     background: color-mix(in srgb, var(--bg) 75%, transparent);

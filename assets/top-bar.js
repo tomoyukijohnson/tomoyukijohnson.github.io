@@ -6,6 +6,9 @@
   function init() {
     const back = document.querySelector('a.back-top');
     if (!back) return;
+    // only once the matching site.css is in: with an old copy of it, the bar
+    // would show the title at full size (the page keeps its plain link instead)
+    if (!getComputedStyle(document.documentElement).getPropertyValue('--top-bar').trim()) return;
     const bar = document.createElement('div');
     bar.className = 'top-bar';
     back.replaceWith(bar);
