@@ -1,0 +1,36 @@
+/* 2D Heyawake in the Heyawake article (assets/heyawake2d.js): the look of the home page preview */
+.hw2d {
+  --undecided: #cfe5f7; --box: #bfc6cc; --room: #FBE3D6; --room-edge: #B0603A; --err: #e01b1b;
+  margin: 1.5rem 0 2.5rem; user-select: none; -webkit-user-select: none;
+}
+@media (prefers-color-scheme: dark) {
+  .hw2d { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
+}
+.hw-board svg { display: block; width: 100%; max-width: 384px; height: auto; margin: 0 auto; touch-action: manipulation; }
+.hw-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }
+.hw-room { fill: var(--room); stroke: var(--room-edge); stroke-width: 1; }
+.hw-room.bad { stroke: var(--err); stroke-width: 2.5; }
+.hw-edge { stroke: var(--room-edge); stroke-width: 2; }
+.hw-edge-x { stroke: #8c8c8c; stroke-width: 0.7; stroke-dasharray: 2 2; }
+.hw-cell { cursor: pointer; }
+.hw-hit { fill: transparent; }
+.hw-disc { fill: var(--undecided); stroke: #595959; stroke-width: 0.7; transition: fill 0.15s; }
+.hw-cell.white .hw-disc { fill: #fff; }
+.hw-cell.black .hw-disc { fill: #1b1b1b; stroke: #000; }
+@media (prefers-color-scheme: dark) { .hw-cell.black .hw-disc { stroke: #888; } } /* black cells stay visible on the dark rooms */
+.hw-cell.err .hw-disc { stroke: var(--err); stroke-width: 2.5; }
+.hw-clue { font-family: 'LaTeX Latin', serif; font-size: 17px; text-anchor: middle; fill: #000; pointer-events: none; }
+.hw-cell.black .hw-clue { fill: #fff; }
+@media (hover: hover) { .hw-cell:hover .hw-disc { stroke-width: 1.6; } }
+
+.hw-msg { min-height: 1.5em; margin: 0.6rem 0 0.4rem !important; text-align: center; font-size: 0.95rem; }
+.hw-msg.err { color: var(--err); }
+.hw-msg.ok { font-weight: 700; }
+.hw-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+.hw-bar button {
+  font: inherit; font-size: 0.88rem; padding: 0.3rem 0.8rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--box); background: transparent; color: inherit;
+}
+.hw-bar button:hover { border-color: currentColor; }
+.hw-bar button[data-act='fresh'] { background: #111; border-color: #111; color: #fff; } /* the main button: filled */
+@media (prefers-color-scheme: dark) { .hw-bar button[data-act='fresh'] { background: #f2f2f2; border-color: #f2f2f2; color: #111; } }
