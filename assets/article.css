@@ -98,7 +98,7 @@ body { -webkit-user-select: none; user-select: none; }
 /* a cell named in the text (A, B): a round cell like those of the example
    boards, in the same light blue as an undecided cell */
 .cellchip {
-  display: inline-flex; align-items: center; justify-content: center; vertical-align: 0; padding-bottom: 0.03em;
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: 0.05em; padding-bottom: 0.03em;
   width: 1.35em; height: 1.35em; box-sizing: border-box; border-radius: 50%;
   border: 1px solid #595959; background: #cfe5f7; color: #111;
   font-family: 'LM Sans'; font-weight: 700; font-size: 0.92em; line-height: 1;
