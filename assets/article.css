@@ -53,3 +53,31 @@ footer {
 /* the "<<<" back link: the same blue on every article */
 footer a.back-home { color: #007acc; }
 @media (prefers-color-scheme: dark) { footer a.back-home { color: #66b3ff; } }
+
+/* ---- Heyawake article ---- */
+.content var { font-family: 'LaTeX Latin'; font-style: italic; } /* math italic, as in LaTeX */
+.content ol.rules { list-style: none; padding-left: 0; } /* (R1)–(R4) are the numbers */
+.content ol.rules > li { margin: 0.35em 0; }
+.content ol.rules ul { margin: 0.3em 0; padding-left: 3.2em; list-style: circle; }
+/* English readers: "Only available in Japanese", the 4D link, then a squiggle above the Japanese text */
+.ja-only p { margin: 0 0 0.8rem; }
+.squiggle { display: block; width: 100%; height: 16px; margin: 1.6rem 0 2.2rem; }
+.squiggle { overflow: visible; } /* so the round ends are not clipped at the edges */
+.squiggle path { fill: none; stroke: #6a6a6a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+@media (prefers-color-scheme: dark) { .squiggle path { stroke: #a8a8a8; } }
+/* the nested-assumption example: three boards side by side (stacked on narrow screens) */
+.assume-fig { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.4rem; margin: 1.6rem 0 0.8rem; }
+.assume-step { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.assume-board { display: block; width: 186px; height: auto; border-radius: 3px; }
+.assume-board .assume-lbl, .assume-board .assume-num { font-family: 'LaTeX Latin'; }
+.assume-step figcaption { margin-top: 0.5rem; text-align: center; font-size: 0.9rem; line-height: 1.45; }
+.assume-n, .assume-note { display: block; }
+.assume-note { color: var(--muted); }
+.assume-note.bad { color: #d11; }
+@media (prefers-color-scheme: dark) { .assume-note.bad { color: #ff6b6b; } }
+.assume-legend { list-style: none; padding: 0; margin: 0.4rem auto 1.2rem; max-width: 30rem; font-size: 0.85rem; color: var(--muted); }
+.assume-legend li { display: flex; align-items: center; gap: 0.25rem; margin: 0.2rem 0; }
+.assume-legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid #b9b9b9; box-sizing: border-box; flex: none; }
+.assume-legend li i:last-of-type { margin-right: 0.4rem; }
+.assume-legend i.dot { background: #fff radial-gradient(circle, #8a8a8a 0 2px, transparent 2.5px); }
+.assume-legend i.red { border: 2px solid #e01b1b; background: #fff; }
