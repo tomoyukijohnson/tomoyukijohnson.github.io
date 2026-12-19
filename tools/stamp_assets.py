@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'node_modules', '.git', 'fonts'}
-LINK = re.compile(r'((?:href|src)=")((?:\.\./)*(?:assets/[^"?#]+\.(?:css|js)|fonts/[^"?#/]+\.css))(?:\?v=[0-9a-f]*)?(")')
+LINK = re.compile(r'((?:href|src)=")(/?(?:\.\./)*(?:assets/[^"?#]+\.(?:css|js)|fonts/[^"?#/]+\.css))(?:\?v=[0-9a-f]*)?(")')
 
 
 def pages():
@@ -27,7 +27,8 @@ def pages():
 
 def stamped(page, html):
     def fix(m):
-        f = (page.parent / m.group(2)).resolve()
+        # a path from the site root (/assets/...) is used where the page can show at any depth (404.html)
+        f = (ROOT / m.group(2)[1:] if m.group(2).startswith('/') else page.parent / m.group(2)).resolve()
         if not f.exists():
             return m.group(0)
         v = hashlib.sha1(f.read_bytes()).hexdigest()[:8]

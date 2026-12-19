@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex"> <!-- a missing page is never listed -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f9f9f9">
+    <title>ページが見つかりません</title>
+    <meta name="title-ja" content="ページが見つかりません">
+    <meta name="title-en" content="Page not found">
+    <link rel="icon" type="image/svg+xml" href="/heyawake2d/icon.svg">
+    <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
+    <link rel="preload" href="/fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
+    <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
+    <link rel="stylesheet" href="/fonts/japanese.css?v=79e68bf1">
+    <link rel="stylesheet" href="/fonts/japanese-full.css?v=0cee2388" media="print" onload="this.media='all'"> <!-- backup Japanese fonts: loads without holding up the page -->
+    <link rel="stylesheet" href="/assets/site.css?v=bd4201a1">
+    <script defer src="/assets/latex-spacing.js?v=3ad94971"></script>
+    <script defer src="/assets/copy-tex.js?v=cd4a2782"></script>
+    <!-- language (日本語 / English): not deferred, so the right one shows from the start -->
+    <script src="/assets/site-lang.js?v=ce73ba95"></script>
+    <style>
+        /* GitHub Pages shows this page for any missing address, at any depth: every link starts at the site root */
+        .nf { text-align: center; padding-top: 2.5rem; }
+        .four { display: block; width: min(100%, 290px); height: auto; margin: 0 auto 1.6rem; }
+        .four .r { fill: #FBE3D6; stroke: #B0603A; stroke-width: 1; }
+        .four .e { stroke: #B0603A; stroke-width: 2; }
+        .four .w { fill: #cfe5f7; stroke: #595959; stroke-width: 0.7; opacity: 0.55; }
+        .four .b { fill: #1b1b1b; stroke: #000; stroke-width: 0.7; }
+        .four circle { animation: nf-in 0.5s ease-out both; }
+        @keyframes nf-in { from { opacity: 0; transform: scale(0.6); transform-origin: center; transform-box: fill-box; } }
+        @media (prefers-color-scheme: dark) {
+            .four .r { fill: #5C3B2C; stroke: #E0956B; } .four .e { stroke: #E0956B; }
+            .four .b { stroke: #E0956B; stroke-width: 1.2; }
+            .four .w { fill: #b7d2ea; opacity: 0.3; }
+        }
+        .nf h1 { margin: 0 0 0.6rem; }
+        .nf .why { color: var(--muted); margin: 0 auto; max-width: 28em; word-break: keep-all; text-wrap: balance; }
+        .nf .path { display: inline-block; margin-top: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 6px; background: rgba(127, 127, 127, 0.12); font-size: 0.88rem; word-break: break-all; }
+        .nf .maybe { margin-top: 1.2rem; }
+        .nf .maybe a { font-weight: 700; color: inherit; text-underline-offset: 0.2em; }
+        .nf .go { margin-top: 2.2rem; }
+        .nf .go a.back { display: inline-block; padding: 0.2rem 1rem; font-size: 3rem; line-height: 1; letter-spacing: -0.04em; color: #007acc; text-decoration: none; border-radius: 12px; transition: background 0.15s; }
+        .nf .go a.back:hover { background: rgba(0, 122, 204, 0.08); }
+        @media (prefers-color-scheme: dark) { .nf .go a.back { color: #66b3ff; } .nf .go a.back:hover { background: rgba(102, 179, 255, 0.1); } }
+        .nf .maybe[hidden] { display: none; }
+    </style>
+    <!-- shared article layout (spacing like the fish article) and the table of contents -->
+    <link rel="stylesheet" href="/assets/article.css?v=d262cbfb">
+</head>
+<body>
+    <div class="container">
+        <main class="nf">
+            <!-- 404 drawn as a solved Heyawake: one room per digit -->
+            <svg class="four" viewBox="0 0 234 118" width="374.4" height="188.8" role="img" aria-label="404"><rect class="r" x="4" y="4" width="66" height="110" rx="9"/><line class="e" x1="15" y1="15" x2="37" y2="15"/><line class="e" x1="15" y1="15" x2="15" y2="37"/><line class="e" x1="37" y1="15" x2="59" y2="15"/><line class="e" x1="37" y1="15" x2="37" y2="37"/><line class="e" x1="59" y1="15" x2="59" y2="37"/><line class="e" x1="15" y1="37" x2="37" y2="37"/><line class="e" x1="15" y1="37" x2="15" y2="59"/><line class="e" x1="37" y1="37" x2="59" y2="37"/><line class="e" x1="37" y1="37" x2="37" y2="59"/><line class="e" x1="59" y1="37" x2="59" y2="59"/><line class="e" x1="15" y1="59" x2="37" y2="59"/><line class="e" x1="15" y1="59" x2="15" y2="81"/><line class="e" x1="37" y1="59" x2="59" y2="59"/><line class="e" x1="37" y1="59" x2="37" y2="81"/><line class="e" x1="59" y1="59" x2="59" y2="81"/><line class="e" x1="15" y1="81" x2="37" y2="81"/><line class="e" x1="15" y1="81" x2="15" y2="103"/><line class="e" x1="37" y1="81" x2="59" y2="81"/><line class="e" x1="37" y1="81" x2="37" y2="103"/><line class="e" x1="59" y1="81" x2="59" y2="103"/><line class="e" x1="15" y1="103" x2="37" y2="103"/><line class="e" x1="37" y1="103" x2="59" y2="103"/><circle class="b" cx="15" cy="15" r="8"/><circle class="w" cx="37" cy="15" r="8"/><circle class="b" cx="59" cy="15" r="8"/><circle class="b" cx="15" cy="37" r="8"/><circle class="w" cx="37" cy="37" r="8"/><circle class="b" cx="59" cy="37" r="8"/><circle class="b" cx="15" cy="59" r="8"/><circle class="b" cx="37" cy="59" r="8"/><circle class="b" cx="59" cy="59" r="8"/><circle class="w" cx="15" cy="81" r="8"/><circle class="w" cx="37" cy="81" r="8"/><circle class="b" cx="59" cy="81" r="8"/><circle class="w" cx="15" cy="103" r="8"/><circle class="w" cx="37" cy="103" r="8"/><circle class="b" cx="59" cy="103" r="8"/><rect class="r" x="84" y="4" width="66" height="110" rx="9"/><line class="e" x1="95" y1="15" x2="117" y2="15"/><line class="e" x1="95" y1="15" x2="95" y2="37"/><line class="e" x1="117" y1="15" x2="139" y2="15"/><line class="e" x1="117" y1="15" x2="117" y2="37"/><line class="e" x1="139" y1="15" x2="139" y2="37"/><line class="e" x1="95" y1="37" x2="117" y2="37"/><line class="e" x1="95" y1="37" x2="95" y2="59"/><line class="e" x1="117" y1="37" x2="139" y2="37"/><line class="e" x1="117" y1="37" x2="117" y2="59"/><line class="e" x1="139" y1="37" x2="139" y2="59"/><line class="e" x1="95" y1="59" x2="117" y2="59"/><line class="e" x1="95" y1="59" x2="95" y2="81"/><line class="e" x1="117" y1="59" x2="139" y2="59"/><line class="e" x1="117" y1="59" x2="117" y2="81"/><line class="e" x1="139" y1="59" x2="139" y2="81"/><line class="e" x1="95" y1="81" x2="117" y2="81"/><line class="e" x1="95" y1="81" x2="95" y2="103"/><line class="e" x1="117" y1="81" x2="139" y2="81"/><line class="e" x1="117" y1="81" x2="117" y2="103"/><line class="e" x1="139" y1="81" x2="139" y2="103"/><line class="e" x1="95" y1="103" x2="117" y2="103"/><line class="e" x1="117" y1="103" x2="139" y2="103"/><circle class="b" cx="95" cy="15" r="8"/><circle class="b" cx="117" cy="15" r="8"/><circle class="b" cx="139" cy="15" r="8"/><circle class="b" cx="95" cy="37" r="8"/><circle class="w" cx="117" cy="37" r="8"/><circle class="b" cx="139" cy="37" r="8"/><circle class="b" cx="95" cy="59" r="8"/><circle class="w" cx="117" cy="59" r="8"/><circle class="b" cx="139" cy="59" r="8"/><circle class="b" cx="95" cy="81" r="8"/><circle class="w" cx="117" cy="81" r="8"/><circle class="b" cx="139" cy="81" r="8"/><circle class="b" cx="95" cy="103" r="8"/><circle class="b" cx="117" cy="103" r="8"/><circle class="b" cx="139" cy="103" r="8"/><rect class="r" x="164" y="4" width="66" height="110" rx="9"/><line class="e" x1="175" y1="15" x2="197" y2="15"/><line class="e" x1="175" y1="15" x2="175" y2="37"/><line class="e" x1="197" y1="15" x2="219" y2="15"/><line class="e" x1="197" y1="15" x2="197" y2="37"/><line class="e" x1="219" y1="15" x2="219" y2="37"/><line class="e" x1="175" y1="37" x2="197" y2="37"/><line class="e" x1="175" y1="37" x2="175" y2="59"/><line class="e" x1="197" y1="37" x2="219" y2="37"/><line class="e" x1="197" y1="37" x2="197" y2="59"/><line class="e" x1="219" y1="37" x2="219" y2="59"/><line class="e" x1="175" y1="59" x2="197" y2="59"/><line class="e" x1="175" y1="59" x2="175" y2="81"/><line class="e" x1="197" y1="59" x2="219" y2="59"/><line class="e" x1="197" y1="59" x2="197" y2="81"/><line class="e" x1="219" y1="59" x2="219" y2="81"/><line class="e" x1="175" y1="81" x2="197" y2="81"/><line class="e" x1="175" y1="81" x2="175" y2="103"/><line class="e" x1="197" y1="81" x2="219" y2="81"/><line class="e" x1="197" y1="81" x2="197" y2="103"/><line class="e" x1="219" y1="81" x2="219" y2="103"/><line class="e" x1="175" y1="103" x2="197" y2="103"/><line class="e" x1="197" y1="103" x2="219" y2="103"/><circle class="b" cx="175" cy="15" r="8"/><circle class="w" cx="197" cy="15" r="8"/><circle class="b" cx="219" cy="15" r="8"/><circle class="b" cx="175" cy="37" r="8"/><circle class="w" cx="197" cy="37" r="8"/><circle class="b" cx="219" cy="37" r="8"/><circle class="b" cx="175" cy="59" r="8"/><circle class="b" cx="197" cy="59" r="8"/><circle class="b" cx="219" cy="59" r="8"/><circle class="w" cx="175" cy="81" r="8"/><circle class="w" cx="197" cy="81" r="8"/><circle class="b" cx="219" cy="81" r="8"/><circle class="w" cx="175" cy="103" r="8"/><circle class="w" cx="197" cy="103" r="8"/><circle class="b" cx="219" cy="103" r="8"/></svg>
+            <h1><span data-l="ja">ページが見つかりません</span><span data-l="en" lang="en">Page not found</span></h1>
+            <p class="why"><span data-l="ja">移動したか、<wbr>削除されたか、<wbr>アドレスが<wbr>違うのかも<wbr>しれません。</span><span data-l="en" lang="en">It may have moved or been removed, or the address may be wrong.</span></p>
+            <p><code class="path" id="nf-path"></code></p>
+            <p class="maybe" id="nf-maybe" hidden><span data-l="ja">もしかして：</span><span data-l="en" lang="en">Did you mean: </span><a id="nf-link" href="/"></a></p>
+            <p class="go"><a class="back" href="/" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles">&lt;&lt;&lt;</a></p>
+        </main>
+    </div>
+    <script>
+        // show the missing address, and the closest real page when it is only a typo away
+        (() => {
+            const PAGES = [
+                ['/article/heyawake/', 'へやわけについて', 'The “Heyawake” Game', ['heyawake', 'heya', 'hayawake', 'heyawake2d']],
+                ['/article/fish/', '魚の群れを考える', 'Fish Herd Simulation', ['fish', 'fishes', 'boid', 'boids', 'koi']],
+                ['/heyawake2d/', '2D へやわけ', '2D Heyawake', ['heyawake2d', '2d']],
+                ['/heyawake4d/', '4次元へやわけ', '4D Heyawake', ['heyawake4d', '4d']],
+            ];
+            const path = decodeURIComponent(location.pathname);
+            document.getElementById('nf-path').textContent = path;
+            const dist = (a, b) => {
+                const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+                for (let j = 1; j <= b.length; j++) d[0][j] = j;
+                for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+                    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                return d[a.length][b.length];
+            };
+            const parts = path.toLowerCase().split(/[\/._-]+/).filter((p) => p && p !== 'article' && p !== 'index' && p !== 'html');
+            let best = null, bestD = 3;
+            for (const pg of PAGES) for (const key of pg[3]) for (const p of parts) {
+                const d = dist(p, key);
+                if (d < bestD || (d === bestD && !best)) { if (d <= Math.max(1, Math.floor(key.length / 3))) { best = pg; bestD = d; } }
+            }
+            if (best) {
+                const a = document.getElementById('nf-link'), en = document.documentElement.lang.startsWith('en');
+                a.href = best[0];
+                const set = () => { a.textContent = document.documentElement.lang.startsWith('en') ? best[2] : best[1]; };
+                set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+                document.getElementById('nf-maybe').hidden = false;
+            }
+        })();
+    </script>
+</body>
+</html>
