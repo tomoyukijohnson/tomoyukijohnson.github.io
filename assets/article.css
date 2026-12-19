@@ -113,3 +113,8 @@ a.play-card img { width: 44px; height: 44px; flex: none; }
 a.play-card b { display: block; font-weight: 700; font-size: 1.05rem; }
 a.play-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 0.85rem; }
 a.play-card .arr { margin-left: auto; padding-left: 8px; font-size: 1.3rem; }
+
+/* a cell's state in the text: undecided (light blue), black, white */
+.dot { display: inline-block; width: 0.95em; height: 0.95em; border-radius: 50%; border: 1px solid #595959; box-sizing: border-box; vertical-align: -0.1em; margin: 0 0.1em; }
+.dot.u { background: #cfe5f7; } .dot.b { background: #1b1b1b; } .dot.w { background: #fff; }
+@media (prefers-color-scheme: dark) { .dot.u { background: #b7d2ea; } .dot.b { border-color: #888; } }

@@ -211,24 +211,135 @@
     return null;
   }
 
+  // ---- hints: the next sure step from the player's board, with its reason ----
+  // { kind, cells (to decide), to (BLACK / WHITE), why (cells to ring), room (to outline), trap (cells to flash), k }
+  // the area a black cell at i would wall off, with its black walls and i itself (as on the home page)
+  function trapOf(st, i) {
+    const seen = new Set([i]), groups = [];
+    for (const s0 of nbrs[i]) {
+      if (seen.has(s0) || st[s0] === BLACK) continue;
+      const g = [s0]; seen.add(s0);
+      for (let q = 0; q < g.length; q++) for (const d of nbrs[g[q]]) if (!seen.has(d) && st[d] !== BLACK) { seen.add(d); g.push(d); }
+      if (g.some((c) => st[c] === WHITE)) groups.push(g);
+    }
+    groups.sort((a, b) => b.length - a.length);
+    const area = groups.slice(1).flat(), walls = new Set();
+    for (const c of area) for (const d of nbrs[c]) if (st[d] === BLACK) walls.add(d);
+    return [...area, ...walls, i];
+  }
+  function findHint(pz, st) {
+    const { rooms, spans, solution } = pz;
+    const wrong = [...Array(N).keys()].filter((i) => st[i] !== UNK && st[i] !== solution[i]);
+    if (wrong.length) return { kind: 'wrong', cells: [], why: wrong, room: -1, trap: [] };
+    if (st.every((v) => v !== UNK)) return { kind: 'done', cells: [], why: [], room: -1, trap: [] };
+    const H0 = (o) => ({ cells: [], why: [], room: -1, trap: [], ...o });
+    // 1. next to a black cell
+    for (let i = 0; i < N; i++) if (st[i] === BLACK) {
+      const u = nbrs[i].filter((d) => st[d] === UNK);
+      if (u.length) return H0({ kind: 'r1', cells: u, to: WHITE, why: [i] });
+    }
+    // 2. a room that has its number already, or needs all its free cells
+    for (let k = 0; k < rooms.length; k++) {
+      const r = rooms[k]; if (r.clue === null) continue;
+      const unk = r.cells.filter((c) => st[c] === UNK); if (!unk.length) continue;
+      const need = r.clue - r.cells.filter((c) => st[c] === BLACK).length;
+      if (need === 0) return H0({ kind: r.clue === 0 ? 'zero' : 'full', cells: unk, to: WHITE, room: k, k: r.clue });
+      if (need === unk.length && unk.every((c) => !unk.some((o) => nbrs[c].includes(o)))) return H0({ kind: 'all', cells: unk, to: BLACK, room: k, k: r.clue });
+    }
+    // 3. a white run that would cross 3 rooms
+    for (const sp of spans) {
+      if (sp.some((c) => st[c] === BLACK)) continue;
+      const unk = sp.filter((c) => st[c] === UNK);
+      if (unk.length === 1) return H0({ kind: 'r4', cells: unk, to: BLACK, why: sp.filter((c) => c !== unk[0]) });
+    }
+    // 4. every way the room's black cells can go
+    for (let k = 0; k < rooms.length; k++) {
+      const r = rooms[k]; if (r.clue === null) continue;
+      const unk = r.cells.filter((c) => st[c] === UNK); if (!unk.length) continue;
+      const need = r.clue - r.cells.filter((c) => st[c] === BLACK).length;
+      const always = unk.map(() => true), never = unk.map(() => true);
+      const pick = (j0, left, chosen) => {
+        if (left === 0) { unk.forEach((c, j) => { if (chosen.includes(c)) never[j] = false; else always[j] = false; }); return; }
+        for (let j = j0; j <= unk.length - left; j++) {
+          const c = unk[j];
+          if (chosen.some((o) => nbrs[c].includes(o)) || nbrs[c].some((d) => st[d] === BLACK)) continue;
+          chosen.push(c); pick(j + 1, left - 1, chosen); chosen.pop();
+        }
+      };
+      pick(0, need, []);
+      const b = unk.filter((c, j) => always[j]), w = unk.filter((c, j) => never[j]);
+      if (b.length) return H0({ kind: 'waysB', cells: b, to: BLACK, room: k, k: r.clue });
+      if (w.length) return H0({ kind: 'waysW', cells: w, to: WHITE, room: k, k: r.clue });
+    }
+    // 5. a black cell here would wall white cells off
+    for (let i = 0; i < N; i++) if (st[i] === UNK && !whitesConnected(st, i)) return H0({ kind: 'r2', cells: [i], to: WHITE, why: [i], trap: trapOf(st, i) });
+    // nothing simple left: give one cell of the answer
+    const i = st.findIndex((v) => v === UNK);
+    return H0({ kind: 'give', cells: [i], to: solution[i] });
+  }
+
+  const HINT = {
+    ja: {
+      wrong: '点線で囲んだマスが正解と違います。直してから続けましょう。',
+      done: 'もう決まっていないマスはありません。',
+      r1: '黒マスは隣り合わないので、点線の黒マスの隣は白です。',
+      zero: '太枠の部屋の数字は 0 なので、この部屋のマスはすべて白です。',
+      full: '太枠の部屋にはもう {k} 個の黒マスがあるので、残りのマスは白です。',
+      all: '太枠の部屋は、残りのマスをすべて黒にしないと {k} 個に届きません。',
+      r4: '点線のマスが白なので、残る 1 マスまで白だと白マスの直線が 3 つの部屋にまたがります。このマスは黒です。',
+      waysB: '太枠の部屋に黒マスを {k} 個置く方法を全部考えると、黄色のマスはどの置き方でも黒になります。',
+      waysW: '太枠の部屋に黒マスを {k} 個置く方法を全部考えると、黄色のマスはどの置き方でも白になります。',
+      r2: '点線のマスを黒にすると、黄色く光った部分の白マスが閉じ込められてしまいます。なので、このマスは白です。',
+      give: '簡単な手がかりが見つからないので、1 マスだけ答えを入れました。',
+    },
+    en: {
+      wrong: 'The circled cells do not match the solution. Fix them first.',
+      done: 'Every cell is decided.',
+      r1: 'Black cells never touch, so the cells next to the circled black cell are white.',
+      zero: 'The outlined room has the number 0, so all its cells are white.',
+      full: 'The outlined room already has its {k} black cells, so the rest are white.',
+      all: 'The outlined room needs all its remaining cells to be black to reach {k}.',
+      r4: 'With the circled cells white, one more white cell would make a white line across 3 rooms. So this cell is black.',
+      waysB: 'In every way of placing {k} black cells in the outlined room, the highlighted cells are black.',
+      waysW: 'In every way of placing {k} black cells in the outlined room, the highlighted cells are white.',
+      r2: 'If the circled cell were black, the white cells in the flashing area would be shut in. So it is white.',
+      give: 'No simple step left, so one cell of the solution was filled in.',
+    },
+  };
+
   const TEXT = {
-    ja: { fresh: '新しい問題', undo: '取り消し', reset: 'リセット', check: 'チェック', answer: '正解を表示', solved: '正解です！', good: 'ここまでルール違反はありません。',
+    ja: { fresh: '新しい問題', hint: 'ヒント', undo: '取り消し', reset: 'リセット', check: 'チェック', answer: '正解を表示', solved: '正解です！', good: 'ここまでルール違反はありません。',
       r1: '黒マスが隣り合っています。', r2: '白マスが分断されています。', r3: '部屋の数字と黒マスの数が合いません。', r4: '白マスの列が 3 つの部屋にまたがっています。', shown: '正解を表示しました。' },
-    en: { fresh: 'New puzzle', undo: 'Undo', reset: 'Reset', check: 'Check', answer: 'Show solution', solved: 'Solved!', good: 'No rule broken so far.',
+    en: { fresh: 'New puzzle', hint: 'Hint', undo: 'Undo', reset: 'Reset', check: 'Check', answer: 'Show solution', solved: 'Solved!', good: 'No rule broken so far.',
       r1: 'Two black cells touch.', r2: 'The white cells are cut apart.', r3: 'A room has the wrong number of black cells.', r4: 'A white run crosses 3 rooms.', shown: 'Solution shown.' },
   };
   const lang = () => (document.documentElement.lang.startsWith('en') ? 'en' : 'ja');
 
+  // the icons of 4D Heyawake's toolbar
+  const ICONS = {
+    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    reset: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    hint: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
+    answer: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  };
+
   function run(el) {
     let pz = null, st = null, undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
+    let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
     el.innerHTML = `<div class="hw-board"></div><p class="hw-msg" role="status" aria-live="polite"></p><div class="hw-bar">` +
-      ['fresh', 'undo', 'reset', 'check', 'answer'].map((k) => `<button type="button" data-act="${k}"></button>`).join('') + '</div>';
+      `<button type="button" class="hw-text" data-act="fresh"></button>` +
+      Object.entries(ICONS).map(([k, svg]) => `<button type="button" class="hw-icon" data-act="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`).join('') + '</div>';
     const board = el.querySelector('.hw-board'), msgEl = el.querySelector('.hw-msg');
 
     const label = () => {
       const t = TEXT[lang()];
-      el.querySelectorAll('[data-act]').forEach((b) => { b.textContent = t[b.dataset.act]; });
-      msgEl.textContent = msg ? (Array.isArray(msg) ? msg.map((k) => t[k]).join(' ') : t[msg]) : '';
+      el.querySelectorAll('[data-act]').forEach((b) => {
+        if (b.classList.contains('hw-icon')) { b.title = t[b.dataset.act]; b.setAttribute('aria-label', t[b.dataset.act]); }
+        else b.textContent = t[b.dataset.act];
+      });
+      const h = HINT[lang()];
+      msgEl.textContent = !msg ? '' : msg.hint ? h[msg.hint].replace('{k}', msg.k) : Array.isArray(msg) ? msg.map((k) => t[k]).join(' ') : t[msg];
       msgEl.className = 'hw-msg ' + msgKind;
     };
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
@@ -240,7 +351,7 @@
       s += `<rect class="hw-panel" x="${M}" y="${M}" width="${PW}" height="${PH}" rx="6"/>`;
       pz.rooms.forEach((r, k) => {
         const x0 = cx(r.x0) - RPAD, y0 = cy(r.y0) - RPAD, x1 = cx(r.x1) + RPAD, y1 = cy(r.y1) + RPAD;
-        s += `<rect class="hw-room${badRooms.has(k) ? ' bad' : ''}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8"/>`;
+        s += `<rect class="hw-room${badRooms.has(k) ? ' bad' : ''}${whyRoom === k ? ' why' : ''}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="8"/>`;
       });
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         for (const [dx, dy] of [[1, 0], [0, 1]]) {
@@ -249,12 +360,28 @@
           s += `<line class="${same ? 'hw-edge' : 'hw-edge-x'}" x1="${cx(x)}" y1="${cy(y)}" x2="${cx(x + dx)}" y2="${cy(y + dy)}"/>`;
         }
       }
+      // the area a black cell would wall off: one rounded shape, flashing in the highlight yellow
+      if (trap.length) {
+        const set = new Set(trap), h = D / 2 - 4, R = 8;
+        const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && set.has(y * W + x);
+        s += '<g class="hw-trap">';
+        for (const i of trap) {
+          const x = i % W, y = (i / W) | 0, X = cx(x), Y = cy(y);
+          s += `<rect x="${X - h}" y="${Y - h}" width="${2 * h}" height="${2 * h}" rx="${R}"/>`;
+          if (at(x + 1, y)) s += `<rect x="${X}" y="${Y - h}" width="${D}" height="${2 * h}"/>`;
+          if (at(x, y + 1)) s += `<rect x="${X - h}" y="${Y}" width="${2 * h}" height="${D}"/>`;
+          if (at(x + 1, y) && at(x, y + 1) && at(x + 1, y + 1)) s += `<rect x="${X}" y="${Y}" width="${D}" height="${D}"/>`;
+        }
+        s += '</g>';
+      }
       for (let i = 0; i < N; i++) {
         const x = i % W, y = (i / W) | 0, r = pz.rooms[pz.roomOf[i]];
         const clue = r.clue !== null && r.cells[0] === i ? r.clue : null;
-        const cls = ['hw-cell', st[i] === BLACK ? 'black' : st[i] === WHITE ? 'white' : '', marks.has(i) ? 'err' : ''].join(' ');
+        const cls = ['hw-cell', st[i] === BLACK ? 'black' : st[i] === WHITE ? 'white' : '', marks.has(i) ? 'err' : '', fresh.has(i) ? 'new' : ''].join(' ');
         s += `<g class="${cls}" data-i="${i}"><rect class="hw-hit" x="${cx(x) - D / 2}" y="${cy(y) - D / 2}" width="${D}" height="${D}"/>` +
+          (fresh.has(i) ? `<circle class="hw-halo" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 3}"/>` : '') +
           `<circle class="hw-disc" cx="${cx(x)}" cy="${cy(y)}" r="${CR}"/>` +
+          (why.has(i) ? `<circle class="hw-why" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 3}"/>` : '') +
           (clue !== null ? `<text class="hw-clue" x="${cx(x)}" y="${cy(y) + 6}">${clue}</text>` : '') + '</g>';
       }
       board.innerHTML = s + '</svg>';
@@ -262,10 +389,10 @@
     };
 
     const say = (m, kind = '') => { msg = m; msgKind = kind; label(); };
-    const clearMarks = () => { marks = new Set(); badRooms = new Set(); };
+    const clearMarks = () => { marks = new Set(); badRooms = new Set(); why = new Set(); whyRoom = -1; trap = []; fresh = new Set(); clearTimeout(hintTimer); };
     const solvedNow = () => st.every((v) => v !== UNK) && !check(pz, st).length;
 
-    const fresh = () => {
+    const newPuzzle = () => {
       pz = generate();
       st = new Int8Array(N).fill(UNK); undo = []; clearMarks(); say('');
       draw();
@@ -286,8 +413,27 @@
     el.querySelector('.hw-bar').addEventListener('click', (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (!act) return;
-      if (act === 'fresh') fresh();
-      if (act === 'undo' && undo.length) { const [i, v] = undo.pop(); st[i] = v; clearMarks(); say(''); draw(); }
+      if (act === 'fresh') newPuzzle();
+      if (act === 'undo' && undo.length) {
+        const u = undo.pop();
+        for (const [i, v] of (Array.isArray(u[0]) ? u : [u]).reverse()) st[i] = v;
+        clearMarks(); say(''); draw();
+      }
+      if (act === 'hint') {
+        // first the reason (a dashed ring, a bold room outline, the flashing area), then the cells it decides
+        clearMarks();
+        const h = findHint(pz, st);
+        why = new Set(h.why); whyRoom = h.room; trap = h.trap;
+        say({ hint: h.kind, k: h.k }, h.kind === 'wrong' ? 'err' : 'hint');
+        draw();
+        if (h.cells.length) hintTimer = setTimeout(() => {
+          undo.push(h.cells.map((i) => [i, st[i]]));
+          for (const i of h.cells) st[i] = h.to;
+          trap = []; fresh = new Set(h.cells);
+          if (solvedNow()) say('solved', 'ok');
+          draw();
+        }, h.trap.length ? 1500 : 700);
+      }
       if (act === 'reset') { undo = []; st.fill(UNK); clearMarks(); say(''); draw(); }
       if (act === 'answer') { undo = []; st = Int8Array.from(pz.solution); clearMarks(); say('shown', 'ok'); draw(); }
       if (act === 'check') {
@@ -307,7 +453,7 @@
         draw();
       }
     });
-    fresh();
+    newPuzzle();
   }
 
   for (const el of document.querySelectorAll('[data-heyawake2d]')) run(el);

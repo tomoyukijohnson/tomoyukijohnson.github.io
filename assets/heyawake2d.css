@@ -6,7 +6,7 @@
 @media (prefers-color-scheme: dark) {
   .hw2d, .hw-rulefig, .assume-fig, .assume-legend { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
 }
-.hw-board svg { display: block; width: 100%; max-width: 384px; height: auto; margin: 0 auto; touch-action: manipulation; }
+.hw-board svg { display: block; width: 100%; max-width: 326px; height: auto; margin: 0 auto; touch-action: manipulation; }
 .hw-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }
 .hw-room { fill: var(--room); stroke: var(--room-edge); stroke-width: 1; }
 .hw-room.bad { stroke: var(--err); stroke-width: 2.5; }
@@ -26,12 +26,21 @@
 .hw-msg { min-height: 1.5em; margin: 0.6rem 0 0.4rem !important; text-align: center; font-size: 0.95rem; }
 .hw-msg.err { color: var(--err); }
 .hw-msg.ok { font-weight: 700; }
-.hw-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
-.hw-bar button {
-  font: inherit; font-size: 0.88rem; padding: 0.3rem 0.8rem; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--box); background: transparent; color: inherit;
-}
-.hw-bar button:hover { border-color: currentColor; }
+.hw-msg { max-width: 30em; margin-left: auto !important; margin-right: auto !important; text-wrap: balance; }
+
+/* hints: the reason first (as on the home page preview), then the cells it decides, in the highlight yellow */
+.hw-why { fill: none; stroke: #1f6feb; stroke-width: 1.7; stroke-dasharray: 3 2; pointer-events: none; }
+.hw-room.why { stroke-width: 3; }
+.hw-halo { fill: none; stroke: #f2b705; stroke-width: 3; opacity: 0.9; pointer-events: none; }
+.hw-trap { fill: #f2b705; opacity: 0; pointer-events: none; animation: hw-flash 0.55s ease-in-out 0.15s 2; }
+@keyframes hw-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
+.hw-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.2rem; }
+.hw-bar button { font: inherit; cursor: pointer; color: inherit; background: transparent; }
+.hw-bar .hw-text { font-size: 0.88rem; padding: 0.3rem 0.9rem; border-radius: 999px; border: 1px solid var(--box); margin-right: 0.5rem; }
+/* icon buttons, as in 4D Heyawake's toolbar */
+.hw-bar .hw-icon { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; }
+.hw-bar .hw-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hw-bar .hw-icon:hover { background: rgba(127, 127, 127, 0.14); }
 .hw-bar button[data-act='fresh'] { background: #111; border-color: #111; color: #fff; } /* the main button: filled */
 @media (prefers-color-scheme: dark) { .hw-bar button[data-act='fresh'] { background: #f2f2f2; border-color: #f2f2f2; color: #111; } }
 
