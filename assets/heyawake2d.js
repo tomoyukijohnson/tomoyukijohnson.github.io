@@ -327,9 +327,11 @@
   function run(el) {
     let pz = null, st = null, undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
     let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
-    el.innerHTML = `<div class="hw-board"></div><p class="hw-msg" role="status" aria-live="polite"></p><div class="hw-bar">` +
+    el.innerHTML = `<div class="hw-board"></div><div class="hw-bar">` +
       `<button type="button" class="hw-text" data-act="fresh"></button>` +
-      Object.entries(ICONS).map(([k, svg]) => `<button type="button" class="hw-icon" data-act="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`).join('') + '</div>';
+      Object.entries(ICONS).map(([k, svg]) => `<button type="button" class="hw-icon" data-act="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`).join('') + '</div>' +
+      // the message opens under the buttons, so the buttons never move
+      '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>';
     const board = el.querySelector('.hw-board'), msgEl = el.querySelector('.hw-msg');
 
     const label = () => {
@@ -341,6 +343,10 @@
       const h = HINT[lang()];
       msgEl.textContent = !msg ? '' : msg.hint ? h[msg.hint].replace('{k}', msg.k) : Array.isArray(msg) ? msg.map((k) => t[k]).join(' ') : t[msg];
       msgEl.className = 'hw-msg ' + msgKind;
+      const wrap = msgEl.parentElement, text = msgEl.textContent;
+      if (text && text !== wrap.dataset.text) { wrap.classList.remove('on'); void wrap.offsetWidth; } // a new message opens again
+      wrap.dataset.text = text;
+      wrap.classList.toggle('on', !!text);
     };
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 

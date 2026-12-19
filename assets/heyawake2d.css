@@ -23,7 +23,13 @@
 .hw-cell.black .hw-clue { fill: #fff; }
 @media (hover: hover) { .hw-cell:hover .hw-disc { stroke-width: 1.6; } }
 
-.hw-msg { min-height: 1.5em; margin: 0.6rem 0 0.4rem !important; text-align: center; font-size: 0.95rem; }
+.hw-bar { margin-top: 0.7rem; }
+/* the message under the buttons: closed while empty, then it opens downward and fades in */
+.hw-msgwrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.28s ease, opacity 0.28s ease; }
+.hw-msgwrap.on { grid-template-rows: 1fr; opacity: 1; }
+.hw-msgwrap > .hw-msg { overflow: hidden; min-height: 0; transform: translateY(-4px); transition: transform 0.28s ease; }
+.hw-msgwrap.on > .hw-msg { transform: none; }
+.hw-msg { margin: 0 !important; padding: 0.55rem 0 0; text-align: center; font-size: 0.95rem; }
 .hw-msg.err { color: var(--err); }
 .hw-msg.ok { font-weight: 700; }
 .hw-msg { max-width: 30em; margin-left: auto !important; margin-right: auto !important; text-wrap: balance; }
