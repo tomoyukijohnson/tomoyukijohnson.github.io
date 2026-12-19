@@ -64,7 +64,7 @@
             <p class="why"><span data-l="ja">移動したか、<wbr>削除されたか、<wbr>アドレスが<wbr>違うのかも<wbr>しれません。</span><span data-l="en" lang="en">It may have moved or been removed, or the address may be wrong.</span></p>
             <p><code class="path" id="nf-path"></code></p>
             <p class="maybe" id="nf-maybe" hidden><span data-l="ja">もしかして：</span><span data-l="en" lang="en">Did you mean: </span><a id="nf-link" href="/"></a></p>
-            <p class="auto" id="nf-auto"><span data-l="ja"><b id="nf-sec">3</b> 秒後に記事一覧へ戻ります。</span><span data-l="en" lang="en">Going back to the articles in <b id="nf-sec-en">3</b> s.</span> <button type="button" id="nf-stay"><span data-l="ja">とどまる</span><span data-l="en" lang="en">Stay here</span></button></p>
+            <p class="auto" id="nf-auto"><span data-l="ja"><b id="nf-sec">5</b> 秒後に記事一覧へ戻ります。</span><span data-l="en" lang="en">Going back to the articles in <b id="nf-sec-en">5</b> s.</span> <button type="button" id="nf-stay"><span data-l="ja">とどまる</span><span data-l="en" lang="en">Stay here</span></button></p>
             <p class="go"><a class="back" href="/" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles">&lt;&lt;&lt;</a></p>
         </main>
     </div>
@@ -92,8 +92,8 @@
                 const d = dist(p, key);
                 if (d < bestD || (d === bestD && !best)) { if (d <= Math.max(1, Math.floor(key.length / 3))) { best = pg; bestD = d; } }
             }
-            // back to the article list after 3 seconds, unless the reader stays
-            let left = 3;
+            // back to the article list after 5 seconds, unless the reader stays
+            let left = 5;
             const auto = document.getElementById('nf-auto');
             const timer = setInterval(() => {
                 left--;
