@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612180515';
+import { BLACK, WHITE } from './engine.js?v=202612190905';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -16,6 +16,21 @@ const DISC = 0.78; // fraction of the label texture taken by the disc (rest is h
 export const AXIS_COLORS = ['#0000b3', '#b30000', '#008000', '#d96c00']; // x, y, z, w (as in the diagram)
 const AXIS_COLORS_DARK = ['#7f9cff', '#ff7a7a', '#5fd35f', '#ffa64d'];
 const HILITE = '#f2b705';
+
+// a cell look partway between a (k = 1) and b (k = 0): colors and widths blend, a halo fades
+const hex = (c) => [1, 3, 5].map((j) => parseInt(c.slice(j, j + 2), 16));
+const mixHex = (a, b, k) => (a === b ? a : '#' + hex(a).map((v, j) => Math.round(v * k + hex(b)[j] * (1 - k)).toString(16).padStart(2, '0')).join(''));
+function mixLook(a, b, k) {
+  if (k >= 1) return a;
+  if (k <= 0) return b;
+  const o = { ...b, fill: mixHex(a.fill, b.fill, k), stroke: mixHex(a.stroke, b.stroke, k), textColor: mixHex(a.textColor, b.textColor, k),
+    strokeW: Math.round(a.strokeW * k + b.strokeW * (1 - k)) };
+  if (a.halo && a.halo !== b.halo) {
+    // the old halo fades; a halo that stays (the hint) stays as it is
+    if (b.halo) { o.halo = mixHex(a.halo, b.halo, k); } else { o.halo = a.halo; o.haloA = k; }
+  }
+  return o;
+}
 const ERROR = '#e01b1b';
 const UNDECIDED = '#cfe5f7'; // light blue: cells not yet marked black or white
 const SELECT = '#1f6feb';
@@ -124,10 +139,24 @@ export class View3D {
     this.drawLegend();
   }
 
-  setStates(states, feedback) {
+  // fade: the old marks (check results) fade out over half a second instead of vanishing
+  setStates(states, feedback, fade = false) {
     this.states = states;
+    clearTimeout(this.fadeTimer);
+    this.fadeFrom = fade ? this.feedback : null;
+    this.fadeK = 1;
     this.feedback = feedback;
     this.updateCells();
+    if (fade) {
+      // 5 steps, so only a few extra textures are drawn
+      const step = () => {
+        this.fadeK = Math.round((this.fadeK - 0.2) * 10) / 10;
+        if (this.fadeK <= 0) this.fadeFrom = null;
+        this.updateCells();
+        if (this.fadeFrom) this.fadeTimer = setTimeout(step, 100);
+      };
+      this.fadeTimer = setTimeout(step, 100);
+    }
   }
 
   setOption(name, value) {
@@ -338,9 +367,7 @@ export class View3D {
     const target = this.hover ?? this.pinned;
     // the neighbor highlight is the "hint" option; without it only the cell itself reacts
     const nb = new Set(target === null || !this.opts.hint ? [] : neighbors[target]);
-    const fb = this.feedback;
-
-    for (let i = 0; i < n; i++) {
+    const lookFor = (i, fb) => {
       const room = rooms[roomOf[i]];
       const st = this.states[i];
       const isClue = room.clue !== null && room.anchor === i;
@@ -366,7 +393,12 @@ export class View3D {
       if (fb.groupColor.has(i)) look.halo = fb.groupColor.get(i);
       else if (this.opts.hint && (i === target || nb.has(i))) look.halo = HILITE;
       if (err && st === BLACK) look.halo = ERROR;
+      return look;
+    };
 
+    for (let i = 0; i < n; i++) {
+      let look = lookFor(i, this.feedback);
+      if (this.fadeFrom) look = mixLook(lookFor(i, this.fadeFrom), look, this.fadeK);
       const sp = this.sprites[i];
       sp.material.map = this.cellTexture(look);
       let op = 1;
@@ -564,7 +596,7 @@ export class View3D {
       g.beginPath();
       g.arc(c, c, S / 2 - 1, 0, Math.PI * 2);
       g.fillStyle = o.halo;
-      g.globalAlpha = 0.6;
+      g.globalAlpha = 0.6 * (o.haloA ?? 1);
       g.fill();
       g.globalAlpha = 1;
     }

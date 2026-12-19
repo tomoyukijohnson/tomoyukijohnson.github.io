@@ -1,7 +1,7 @@
 // 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
 // z across and w down. Rooms are rounded rectangles, cells are small circles,
 // thick room-colored edges inside a room and thin dashed gray edges between rooms.
-import { BLACK, WHITE } from './engine.js?v=202612180515';
+import { BLACK, WHITE } from './engine.js?v=202612190905';
 
 const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
 const PAD = 14.17; // panel padding around the outer cells
@@ -173,6 +173,13 @@ export class SlicesView {
 
   resetZoom() { this.setVB({ ...this.base }); }
 
+  // zoom in or out around the middle of what is on screen (the + and - buttons)
+  zoomBy(f) {
+    const r = this.svg.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    this.place(this.toSvg(cx, cy), cx, cy, this.zoom * f);
+  }
+
   initZoom() {
     const svg = this.svg;
     const pts = new Map(); // pointerId -> { x, y }
@@ -262,7 +269,7 @@ export class SlicesView {
       else if (i === target || nb.has(i)) halo = HILITE;
       if (err && st === BLACK) halo = ERROR;
       const h = g.querySelector('.halo');
-      h.style.fill = halo || 'none';
+      if (halo) h.style.fill = halo; // when it goes away only the opacity changes, so it can fade
       h.style.opacity = halo ? 0.65 : 0;
       g.querySelector('.sel').style.stroke = i === selected ? SELECT : 'none';
     });

@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612180515';
-import { View3D } from './view3d.js?v=202612180515';
-import { SlicesView } from './slices.js?v=202612180515';
-import { t } from './i18n.js?v=202612180515';
-import { FIGURES } from './figures.js?v=202612180515';
+} from './engine.js?v=202612190905';
+import { View3D } from './view3d.js?v=202612190905';
+import { SlicesView } from './slices.js?v=202612190905';
+import { t } from './i18n.js?v=202612190905';
+import { FIGURES } from './figures.js?v=202612190905';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -71,17 +71,44 @@ function setMessage(key, vars = {}, kind = '') {
   renderMessage();
 }
 let messageTimer = 0;
+let onMarksTimeout = () => {}; // set by the game: fades the check marks on the board
 function setMessages(parts, kind) {
-  message = { parts, kind };
+  message = parts.length ? { parts, kind } : null;
   renderMessage();
-  // check results fade out after 10 seconds
+  // check results fade out after 10 seconds, together with the marks on the board
   clearTimeout(messageTimer);
-  if (parts.length) messageTimer = setTimeout(() => { message = null; renderMessage(); }, 10000);
+  if (parts.length) messageTimer = setTimeout(() => { message = null; renderMessage(); onMarksTimeout(); }, 10000);
 }
+// a room letter in the same chip as the slices view: white box, outline and letter in the room's color
+function roomChip(r) {
+  const w = r.id.length > 1 ? 15 : 10;
+  return `<svg class="chip" viewBox="0 0 ${w} 10" width="${w * 0.12}em" height="1.2em" aria-label="${r.id}" role="img">` +
+    `<rect x="0.5" y="0.5" width="${w - 1}" height="9" rx="1.8" stroke="${r.edge}"/>` +
+    `<text x="${w / 2}" y="5.35" fill="${r.edge}">${r.id}</text></svg>`;
+}
+let messageFade = 0;
 function renderMessage() {
   const el = $('#message');
-  el.className = 'message ' + (message?.kind || '');
-  el.textContent = message ? message.parts.map(([k, v]) => t(lang, k, v)).join(' ') : '';
+  clearTimeout(messageFade);
+  if (!message) {
+    // fade the card out, then empty it (unless a new message came in meanwhile)
+    el.classList.remove('show');
+    messageFade = setTimeout(() => { if (!message) el.replaceChildren(); }, 500);
+    return;
+  }
+  el.className = 'message show ' + (message.kind || '');
+  el.replaceChildren(...message.parts.map(([k, v]) => {
+    const line = document.createElement('div');
+    if (v.rooms) {
+      // R3: the rooms as letter chips
+      const [before, after] = t(lang, k, { ...v, list: '\u0000' }).split('\u0000');
+      line.append(before);
+      v.rooms.forEach((r, n) => { if (n) line.append(', '); line.insertAdjacentHTML('beforeend', roomChip(r)); });
+      line.append(after);
+    } else line.textContent = t(lang, k, v);
+    return line;
+  }));
+  window.latexSpacing?.(el);
 }
 
 // ---- level switch (top left): one entry per puzzle in puzzles/index.json ----
@@ -128,11 +155,12 @@ function applyLang() {
     const v = t(lang, el.dataset.i18n);
     if (v !== el.dataset.i18n) el.textContent = v;
   }
-  // buttons get a label for screen readers and a short explanation shown on hover (see tooltips below)
+  // buttons get a label for screen readers, also shown on hover (see tooltips below),
+  // except where the button already says what it is (data-no-tip)
   for (const el of document.querySelectorAll('[data-i18n-title]')) {
     el.removeAttribute('title');
     el.setAttribute('aria-label', t(lang, el.dataset.i18nTitle));
-    el.dataset.tip = t(lang, 'tip_' + el.dataset.i18nTitle);
+    if (!el.hasAttribute('data-no-tip')) el.dataset.tip = t(lang, el.dataset.i18nTitle);
   }
   renderMessage();
 }
@@ -172,7 +200,7 @@ function setupTooltips() {
 // anywhere closes it sooner (and is not passed on to the puzzle).
 const TOUCH_ICONS = {
   // one finger, circling arrow
-  rotate: '<circle cx="24" cy="24" r="4.5" class="dot"/><path d="M37 24a13 13 0 1 1-3.8-9.2"/><path d="M34.8 8.6l-1.6 6.2-6.2-1.6"/>',
+  rotate: '<circle cx="24" cy="24" r="4.5" class="dot"/><path d="M24 11a13 13 0 1 1-12.4 9.1"/><path d="M7.5 22.5l4-7.5 4.5 7"/>',
   // two fingers, arrows in four directions
   move: '<circle cx="19" cy="24" r="4" class="dot"/><circle cx="29" cy="24" r="4" class="dot"/>' +
     '<path d="M24 14V5M20.5 8.5L24 5l3.5 3.5M24 34v9M20.5 39.5L24 43l3.5-3.5M10 24H3M6.5 20.5L3 24l3.5 3.5M38 24h7M41.5 20.5L45 24l-3.5 3.5"/>',
@@ -182,13 +210,28 @@ const TOUCH_ICONS = {
   // a tap with a ripple
   tap: '<circle cx="24" cy="24" r="4.5" class="dot"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="16" class="faint"/>',
 };
+// the same for a mouse or trackpad: which button, and what it does
+const MOUSE = '<rect x="6" y="12" width="17" height="27" rx="8.5"/><path d="M6 21h17"/>';
+const MOUSE_ICONS = {
+  // left button, circling arrow
+  rotate: MOUSE + '<path d="M14.5 12v9"/><path d="M14.5 12.6a8 8 0 0 0-7.9 8.1h7.9z" class="dot"/><path d="M37.5 16.9a8.1 8.1 0 1 1-7.7 5.6"/><path d="M27.3 24.1l2.5-4.7 2.8 4.3"/>',
+  // right button, arrows in four directions
+  move: MOUSE + '<path d="M14.5 12v9"/><path d="M14.5 12.6a8 8 0 0 1 7.9 8.1h-7.9z" class="dot"/><path d="M37 16v19M34 19l3-3 3 3M34 32l3 3 3-3M29 25.5h16M32 22.5l-3 3 3 3M42 22.5l3 3-3 3"/>',
+  // the wheel, arrows up and down
+  zoom: MOUSE + '<rect x="12.5" y="14" width="4" height="7" rx="2" class="dot"/><path d="M35 11v10M31.5 14.5L35 11l3.5 3.5M35 31v10M31.5 37.5L35 41l3.5-3.5"/>',
+  // a click with the left button
+  tap: '<rect x="15.5" y="12" width="17" height="27" rx="8.5"/><path d="M15.5 21h17M24 12v9"/><path d="M24 12.6a8 8 0 0 0-7.9 8.1H24z" class="dot"/>',
+};
+// touch screen or mouse: the icons and the words for this device
+const ICONS = coarse ? TOUCH_ICONS : MOUSE_ICONS, ICON_KEY = coarse ? 'tt_' : 'mt_';
+
 function showTouchTip() {
   const el = document.createElement('div');
   el.className = 'touch-tip';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-label', t(lang, 'tt_label'));
   const rows = ['rotate', 'move', 'zoom', 'tap'].map((k) =>
-    `<li><svg viewBox="0 0 48 48" aria-hidden="true">${TOUCH_ICONS[k]}</svg><span>${t(lang, 'tt_' + k)}</span></li>`).join('');
+    `<li><svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[k]}</svg><span>${t(lang, ICON_KEY + k)}</span></li>`).join('');
   el.innerHTML = `<div class="touch-tip-card"><ul>${rows}</ul></div>`;
   document.body.appendChild(el);
   let gone = false;
@@ -211,15 +254,15 @@ function fillHelp() {
     const src = document.querySelector(el.dataset.ico);
     if (src) el.appendChild(src.cloneNode(true));
   }
-  // on a touch screen, the gestures get the same icons as the 3D view's first-time tip
-  if (coarse) {
+  // the 3D gestures get the same icons as the 3D view's first-time tip (touch or mouse)
+  {
     for (const li of document.querySelectorAll('.help .ctl-more .gestures')) {
       const l = li.closest('[data-lang]').dataset.lang;
       const dl = document.createElement('dl');
       dl.className = 'ctl-btns ctl-touch';
       dl.innerHTML = ['rotate', 'move', 'zoom'].map((k) => {
-        const [name, what] = t(l, 'tt_' + k).split(/[：:]\s*/);
-        return `<dt><i class="ico touch-ico"><svg viewBox="0 0 48 48" aria-hidden="true">${TOUCH_ICONS[k]}</svg></i></dt>` +
+        const [name, what] = t(l, ICON_KEY + k).split(/[：:]\s*/);
+        return `<dt><i class="ico touch-ico"><svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[k]}</svg></i></dt>` +
           `<dd><strong>${name}</strong>${what[0].toUpperCase() + what.slice(1)}</dd>`; // a phrase, not a sentence: no period
       }).join('');
       li.closest('.ctl-more').before(dl);
@@ -368,6 +411,7 @@ function start(puzzle) {
   }
 
   // ---- feedback ----
+  onMarksTimeout = () => { if (game.checkMarks) { game.checkMarks = null; refresh(false); } };
   let currentFeedback = { error: new Set(), overRooms: new Set(), groupColor: new Map() };
 
   function refresh(fromMove) {
@@ -383,8 +427,17 @@ function start(puzzle) {
     const fb = cm
       ? { error: new Set(cm.error), overRooms: new Set(cm.overRooms), groupColor: cm.groupColor }
       : { error: new Set(), overRooms: new Set(), groupColor: new Map() };
+    // marks going away fade out (in step with the check card), they never just vanish
+    const was = currentFeedback;
+    const fade = !cm && (was.error.size || was.overRooms.size || was.groupColor.size) > 0;
     currentFeedback = fb;
-    view.setStates(game.states, fb);
+    view.setStates(game.states, fb, fade);
+    if (fade) {
+      const sw = $('#slices-wrap');
+      sw.classList.add('marks-fading');
+      clearTimeout(refresh.fadeTimer);
+      refresh.fadeTimer = setTimeout(() => sw.classList.remove('marks-fading'), 600);
+    }
     renderSlices();
 
     $('#undo').disabled = !game.undo.length;
@@ -395,7 +448,6 @@ function start(puzzle) {
   // a wrong one is not revealed (the player can press check).
   function fullCheck(auto) {
     const res = checkSolution(board, (i) => game.states[i] === BLACK);
-    const unknown = game.states.some((v) => v === UNKNOWN);
     if (!res.ok && auto) { setMessages([], ''); return; }
     if (res.ok) {
       game.checkMarks = null;
@@ -422,13 +474,12 @@ function start(puzzle) {
     }
     if (res.r3.length) {
       res.r3.forEach((x) => marks.overRooms.add(x.room));
-      parts.push(['r3', { list: res.r3.map((x) => board.rooms[x.room].id).join(', ') }]);
+      parts.push(['r3', { rooms: res.r3.map((x) => board.rooms[x.room]).map((r) => ({ id: r.id, edge: r.edge })) }]);
     }
     if (res.r4.length) {
       res.r4.forEach((r) => r.cells.forEach((c) => marks.error.add(c)));
       parts.push(['r4', {}]);
     }
-    if (unknown) parts.push(['unknownNote', {}]);
     game.checkMarks = marks;
     setMessages(parts, 'err');
     if (!auto) refresh(false);
@@ -537,7 +588,7 @@ function start(puzzle) {
     if (mode === 'slices' && !slices) {
       slices = new SlicesView($('#slices-wrap'), board, {
         onTap: (i) => cycle(i), onHover: setHover, onLongPress: (i) => longPress(i),
-        onZoom: (z) => { $('#slices-fit').hidden = !z; },
+        onZoom: (z) => { $('#zoom-out').disabled = !z; const f = $('#slices-fit'); f.classList.toggle('off', !z); f.tabIndex = z ? 0 : -1; f.setAttribute('aria-hidden', String(!z)); },
       });
     }
     renderSlices();
@@ -547,11 +598,14 @@ function start(puzzle) {
   let viewMode = '3d', started = false;
   // first time in the 3D view on a touch screen: show the gestures once
   const maybeTouchTip = () => {
-    if (!started || !coarse || viewMode !== '3d' || $('#help').open || store.get('heyawake4d:touchTipSeen')) return;
-    store.set('heyawake4d:touchTipSeen', '1');
+    const seen = coarse ? 'heyawake4d:touchTipSeen' : 'heyawake4d:mouseTipSeen';
+    if (!started || viewMode !== '3d' || $('#help').open || store.get(seen)) return;
+    store.set(seen, '1');
     showTouchTip();
   };
   $('#slices-fit').onclick = () => slices && slices.resetZoom();
+  $('#zoom-in').onclick = () => slices && slices.zoomBy(1.4);
+  $('#zoom-out').onclick = () => slices && slices.zoomBy(1 / 1.4);
   for (const b of document.querySelectorAll('[data-view-pick]')) b.onclick = () => setViewMode(b.dataset.viewPick);
   setViewMode(store.get('heyawake4d:view') === 'slices' ? 'slices' : '3d');
 

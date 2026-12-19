@@ -3,7 +3,8 @@
 
 Each HTML page must
   - link assets/site.css (Latin Modern + Harano Aji, Japanese scaled like LaTeX),
-  - link folders, not index.html (../../, not ../../index.html),
+  - link folders, not index.html (../../, not ../../index.html), and pages without .html
+    (article/fish/fish, not article/fish/fish.html: GitHub Pages serves both),
   - load assets/latex-spacing.js (the quarter-width Japanese-Latin space),
 and no stylesheet may set a font-family outside the LaTeX fonts.
 
@@ -48,6 +49,10 @@ def main():
         # links point at a folder (../../), never at its index.html, so addresses stay clean
         for m in re.finditer(r'href="([^"]*index\.html[^"]*)"', html):
             problems.append(f'{rel}: link to {m.group(1)}: link the folder instead (drop index.html)')
+        # other pages are linked without .html, so the address bar shows no .html either
+        for m in re.finditer(r'href="(?!https?:|//)([^"]*\.html(?:[?#][^"]*)?)"', html):
+            if 'index.html' not in m.group(1):
+                problems.append(f'{rel}: link to {m.group(1)}: drop the .html (GitHub Pages finds the page without it)')
         for css in ('latin-modern', 'japanese'):
             if not re.search(rf'href="[./]*fonts/{css}\.css"', html):
                 problems.append(f'{rel}: does not link fonts/{css}.css')

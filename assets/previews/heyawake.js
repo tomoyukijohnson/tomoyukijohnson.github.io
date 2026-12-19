@@ -32,23 +32,25 @@
     }
   ];
 
-  const D = 28.35, PAD = 14.17, CR = 6.5, RPAD = 8.5; // as in slices.js
+  // whole numbers: cells 40 apart, so a 6 x 6 board is exactly 256 x 256, drawn at 1 px per unit
+  // (the same proportions as the game's slices view)
+  const D = 40, PAD = 20, CR = 9, RPAD = 12, M = 8;
   const W = 6, H = 6;
   const NS = 'http://www.w3.org/2000/svg';
   const WHY_MS = 450, TRAP_MS = 1600, STEP_MS = 650, HOLD_MS = 2800, FADE_MS = 400; // reason shown, then the cells
 
   function build(el, PUZZLE) {
-    const PW = (W - 1) * D + 2 * PAD, PH = (H - 1) * D + 2 * PAD, M = 6;
+    const PW = (W - 1) * D + 2 * PAD, PH = (H - 1) * D + 2 * PAD;
     const cx = (x) => M + PAD + x * D, cy = (y) => M + PAD + y * D;
     const roomAt = [];
     PUZZLE.rooms.forEach((r, k) => {
       for (let y = r[1]; y <= r[3]; y++) for (let x = r[0]; x <= r[2]; x++) roomAt[y * W + x] = k;
     });
     let s = `<svg xmlns="${NS}" viewBox="0 0 ${PW + 2 * M} ${PH + 2 * M}" aria-hidden="true">`;
-    s += `<rect class="hp-panel" x="${M}" y="${M}" width="${PW}" height="${PH}" rx="4"/>`;
+    s += `<rect class="hp-panel" x="${M}" y="${M}" width="${PW}" height="${PH}" rx="6"/>`;
     for (const r of PUZZLE.rooms) {
       const x0 = cx(r[0]) - RPAD, y0 = cy(r[1]) - RPAD, x1 = cx(r[2]) + RPAD, y1 = cy(r[3]) + RPAD;
-      s += `<rect class="hp-room" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="5"/>`;
+      s += `<rect class="hp-room" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="7"/>`;
     }
     // edges: thick in the room's color inside a room, thin dashed gray between rooms
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -63,17 +65,17 @@
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const r = PUZZLE.rooms[roomAt[y * W + x]];
       const clue = r[4] !== null && r[0] === x && r[1] === y ? r[4] : null;
-      s += `<g class="hp-cell" data-i="${y * W + x}"><circle class="hp-halo" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 3.4}"/>` +
-        `<circle class="hp-why" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 2.2}"/>` +
+      s += `<g class="hp-cell" data-i="${y * W + x}"><circle class="hp-halo" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 5}"/>` +
+        `<circle class="hp-why" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 3}"/>` +
         `<circle class="hp-disc" cx="${cx(x)}" cy="${cy(y)}" r="${CR}"/>` +
-        (clue !== null ? `<text class="hp-clue" x="${cx(x)}" y="${cy(y) + 3.2}" text-anchor="middle">${clue}</text>` : '') + '</g>';
+        (clue !== null ? `<text class="hp-clue" x="${cx(x)}" y="${cy(y) + 5}" text-anchor="middle">${clue}</text>` : '') + '</g>';
     }
     el.innerHTML = s + '</svg>';
     // one shape for a group of cells, with rounded outer corners: a rounded square
     // per cell, joined to its neighbors by plain rectangles
     const trapLayer = el.querySelector('.hp-trap');
     const drawTrap = (ids) => {
-      const set = new Set(ids), h = D / 2 - 2.5, R = 6;
+      const set = new Set(ids), h = D / 2 - 4, R = 8;
       const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && set.has(y * W + x);
       let t = '';
       for (const i of ids) {
@@ -180,6 +182,10 @@
       timer = null;
       if (!visible) return;
       const q = plan[p];
+      // far behind the clock (the tab was in the background, so timers were held back):
+      // jump straight there instead of playing the missed steps quickly to catch up
+      const due = e < q.ev.length ? start + q.ev[e].t : start + q.len;
+      if (Date.now() - due > 1000) return seek();
       if (e < q.ev.length) {
         timer = setTimeout(() => { fire(q.ev[e++]); next(); }, Math.max(0, start + q.ev[e].t - Date.now()));
       } else {
@@ -214,10 +220,15 @@
       if (cur && cur.kind === 'why') showReason(cur.k);
       next();
     };
-    new IntersectionObserver(([en]) => {
-      visible = en.isIntersecting;
-      if (visible) { clearTimeout(timer); seek(); } else { clearTimeout(timer); timer = null; }
-    }).observe(el);
+    let onScreen = false;
+    const update = () => {
+      visible = onScreen && !document.hidden;
+      clearTimeout(timer); timer = null;
+      if (visible) seek();
+    };
+    new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; update(); }).observe(el);
+    // a background tab pauses; coming back picks up where the clock is now
+    document.addEventListener('visibilitychange', update);
   }
 
   for (const el of document.querySelectorAll('[data-preview="heyawake"]')) run(el);

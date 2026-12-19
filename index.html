@@ -92,9 +92,9 @@
         @media (prefers-color-scheme: dark) {
             :root { --rule: #383838; }
         }
-        /* live preview at the top of each card: 3 times the height of the text part */
+        /* live preview at the top of each card: 256 px tall, so the 6 x 6 Heyawake board (256 x 256 units) is drawn at exactly 1 px per unit */
         .preview {
-            height: 282px; margin: 0 0 0.9rem; border-radius: 8px; overflow: hidden;
+            height: 256px; margin: 0 0 0.9rem; border-radius: 8px; overflow: hidden;
             display: flex; align-items: center; justify-content: center; pointer-events: none;
         }
         .preview svg { height: 100%; width: auto; display: block; }
@@ -106,26 +106,26 @@
             .preview-heyawake { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
             .preview-fish { background: #17302b; }
         }
-        .hp-panel { fill: none; stroke: var(--box); stroke-width: 0.5; }
-        .hp-room { fill: var(--room); stroke: var(--room-edge); stroke-width: 0.7; }
-        .hp-edge { stroke: var(--room-edge); stroke-width: 1.5; }
-        .hp-edge-x { stroke: #8c8c8c; stroke-width: 0.5; stroke-dasharray: 1.5 1.5; }
-        .hp-disc { fill: var(--undecided); stroke: #595959; stroke-width: 0.5; transition: fill 0.25s; }
+        .hp-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }
+        .hp-room { fill: var(--room); stroke: var(--room-edge); stroke-width: 1; }
+        .hp-edge { stroke: var(--room-edge); stroke-width: 2; }
+        .hp-edge-x { stroke: #8c8c8c; stroke-width: 0.7; stroke-dasharray: 2 2; }
+        .hp-disc { fill: var(--undecided); stroke: #595959; stroke-width: 0.7; transition: fill 0.25s; }
         .hp-cell.white .hp-disc { fill: #fff; }
         .hp-cell.black .hp-disc { fill: #1b1b1b; stroke: #000; }
         @media (prefers-color-scheme: dark) { .hp-cell.black .hp-disc { stroke: #888; } } /* black cells stay visible on the dark rooms, as in the game */
-        .hp-halo { fill: none; stroke: #f2b705; stroke-width: 2; opacity: 0; transition: opacity 0.5s; }
+        .hp-halo { fill: none; stroke: #f2b705; stroke-width: 3; opacity: 0; transition: opacity 0.5s; }
         .hp-cell.new .hp-halo { opacity: 0.9; transition: opacity 0.1s; }
         /* the area a black cell would have cut off: one rounded shape, flashing twice in the highlight yellow */
         .hp-trap { fill: #f2b705; opacity: 0; }
         .hp-trap.on { animation: hp-flash 0.55s ease-in-out 0.45s 2; } /* after the last step's highlight has faded */
         @keyframes hp-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
         /* the reason for the current step: a dashed blue ring on its cells, a bolder outline on its room */
-        .hp-why { fill: none; stroke: #1f6feb; stroke-width: 1.2; stroke-dasharray: 2.2 1.6; opacity: 0; transition: opacity 0.2s; }
+        .hp-why { fill: none; stroke: #1f6feb; stroke-width: 1.7; stroke-dasharray: 3 2; opacity: 0; transition: opacity 0.2s; }
         .hp-cell.why .hp-why { opacity: 1; }
         .hp-room { transition: stroke-width 0.2s; }
-        .hp-room.why { stroke-width: 2.2; }
-        .hp-clue { font-family: 'LaTeX Latin', serif; font-size: 9.5px; fill: #000; transition: fill 0.25s; }
+        .hp-room.why { stroke-width: 3; }
+        .hp-clue { font-family: 'LaTeX Latin', serif; font-size: 13px; fill: #000; transition: fill 0.25s; }
         .hp-cell.black .hp-clue { fill: #fff; }
     </style>
 </head>
@@ -139,14 +139,14 @@
         <!-- Manual article list: edit freely. -->
         <ol class="backlog">
             <li>
-                <a class="entry" href="article/heyawake/heyawake.html">
+                <a class="entry" href="article/heyawake/heyawake">
                     <div class="preview preview-heyawake" data-preview="heyawake" aria-hidden="true"></div>
                     <h2 class="entry-title"><img class="entry-icon" src="heyawake4d/icon.svg" alt="" width="22" height="22"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></h2>
                     <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
                 </a>
             </li>
             <li>
-                <a class="entry" href="article/fish/fish.html">
+                <a class="entry" href="article/fish/fish">
                     <div class="preview preview-fish" data-preview="fish" aria-hidden="true"></div>
                     <h2 class="entry-title"><img class="entry-icon" src="article/fish/icon.svg" alt="" width="22" height="22"><span data-l="ja">魚の群れを考える</span><span data-l="en" lang="en">Fish Herd Simulation</span></h2>
                     <p class="meta"><span data-l="ja">2026年6月5日</span><span data-l="en" lang="en">June 5, 2026</span></p>

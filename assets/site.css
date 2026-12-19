@@ -63,6 +63,15 @@ button, input, select, textarea { font-family: inherit; }
 /* inline maths pre-rendered by tools/prerender_math.py (real LaTeX, as SVG).
    A formula may wrap only between its pieces, after = + - x etc., as in TeX. */
 .tex-math svg { display: inline; }
+/* equations copy as LaTeX (assets/copy-tex.js): a click selects one, and a small note confirms */
+.tex-math { cursor: copy; }
+.tex-math.copied { background: rgba(37, 99, 235, 0.15); border-radius: 3px; } /* SVG shows no selection color of its own */
+.tex-copied {
+  position: fixed; transform: translate(-50%, calc(-100% - 8px)); z-index: 50; pointer-events: none;
+  padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.8rem; white-space: nowrap;
+  background: #111; color: #fff; opacity: 0; transition: opacity 0.2s;
+}
+.tex-copied.show { opacity: 0.92; }
 
 /* "<<<" back to the article list at the end of every article: still just the
    link text, but with a large rounded-square tap area (shaded on hover) */

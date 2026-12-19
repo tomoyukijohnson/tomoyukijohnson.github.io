@@ -1,6 +1,7 @@
 // Home page preview for the fish article: a small koi pond.
-// 40 koi school with the article's rules (match the heading of the 5 nearest fish),
-// plus cohesion (drift toward nearby fish) and separation (don't overlap),
+// 40 koi in 6 small schools. Within its school a koi matches the heading of its 5 nearest
+// schoolmates (the article's rule) and drifts toward them (cohesion); it keeps a little
+// distance from every koi (separation),
 // steer smoothly away from the walls, look ahead and turn before two rocks, and leave a short fading trail.
 // Lotus pads float on top, so the koi swim under them.
 (() => {
@@ -8,7 +9,10 @@
   const LEN = 30;                 // koi length in px
   const SPEED = 46;               // px per second
   const ALIGN = 0.05;             // share of the way to the neighbors' heading, per frame
-  const COH_R = 110, COH_K = 0.6; // cohesion radius and strength
+  const COH_R = 160, COH_K = 0.7; // cohesion radius and strength (toward koi of the same school)
+  // this preview's own addition: the koi swim in 6 small schools. Each koi follows only its
+  // own school (heading and cohesion) and just keeps its distance from the others
+  const SCHOOLS = 6, APART = 60, APART_K = 1.8; // koi of other schools: keep this far apart
   const SEP = 36, SEP_K = 3.6;    // separation distance and strength
   const RANGE = 50, WALL = 4, MAX_TURN = 3.2, SMOOTH = 0.2;
   const WANDER = 0.7;
@@ -35,7 +39,7 @@
     let w = 0, h = 0, rocks = [], pads = [];
     const layout = () => {
       // rocks the koi avoid, and lotus pads on top (positions as shares of the pond)
-      const R = Math.min(h, 282) / 282;
+      const R = Math.min(h, 256) / 256;
       rocks = [[0.3, 0.6, 24], [0.7, 0.36, 19]].map(([fx, fy, r], k) => {
         const rnd = rand(17 + k * 31);
         const shape = Array.from({ length: 9 }, () => 0.82 + rnd() * 0.3);
@@ -55,27 +59,39 @@
     new ResizeObserver(fit).observe(canvas);
 
     const inRock = (x, y) => rocks.some((r) => Math.hypot(x - r.x, y - r.y) < r.out + LEN);
+    const homes = Array.from({ length: SCHOOLS }, (_, k) => ({
+      x: w * (k % 3 + 0.5) / 3, y: h * ((k / 3 | 0) + 0.5) / 2, a: Math.random() * Math.PI * 2,
+    }));
     const fish = Array.from({ length: COUNT }, (_, i) => {
+      // a school starts together, heading roughly the same way
+      const sc = i % SCHOOLS, home = homes[sc];
       let x, y, tries = 0;
-      do { x = RANGE + Math.random() * Math.max(1, w - 2 * RANGE); y = RANGE * 0.6 + Math.random() * Math.max(1, h - 1.2 * RANGE); } while (inRock(x, y) && ++tries < 50);
-      const a = Math.random() * Math.PI * 2;
+      do { x = home.x + (Math.random() - 0.5) * 70; y = home.y + (Math.random() - 0.5) * 50; } while (inRock(x, y) && ++tries < 50);
+      x = Math.min(Math.max(x, 8), w - 8); y = Math.min(Math.max(y, 8), h - 8);
+      const a = home.a + (Math.random() - 0.5) * 0.8;
       return {
-        x, y, vx: Math.cos(a), vy: Math.sin(a), fx: 0, fy: 0, turn: 0,
-        phase: Math.random() * 6.3, look: KOI[i % KOI.length], seed: Math.random(),
+        x, y, vx: Math.cos(a), vy: Math.sin(a), fx: 0, fy: 0, turn: 0, school: sc,
+        phase: Math.random() * 6.3, look: KOI[Math.floor(i / SCHOOLS) % KOI.length], seed: Math.random(),
         trail: [], tt: 0,
       };
     });
 
+    canvas.koi = fish; // for checking the schools in tests
     const step = (dt) => {
       const nv = fish.map((f) => {
         const near = fish.filter((g) => g !== f)
           .map((g) => [(g.x - f.x) ** 2 + (g.y - f.y) ** 2, g])
           .sort((a, b) => a[0] - b[0]);
         let ax = 0, ay = 0, px = 0, py = 0, cx = 0, cy = 0, cn = 0;
-        near.forEach(([d2, g], k) => {
+        let mates = 0;
+        near.forEach(([d2, g]) => {
           const d = Math.sqrt(d2);
-          if (k < NEAR) { ax += g.vx; ay += g.vy; }
           if (d < SEP && d > 0) { const s = (1 - d / SEP) / d; px += (f.x - g.x) * s; py += (f.y - g.y) * s; }
+          if (g.school !== f.school) {
+            if (d < APART && d > 0) { const s = (1 - d / APART) / d * APART_K / SEP_K; px += (f.x - g.x) * s; py += (f.y - g.y) * s; }
+            return;
+          }
+          if (mates++ < NEAR) { ax += g.vx; ay += g.vy; } // the 5 nearest of its own school
           if (d < COH_R) { cx += g.x; cy += g.y; cn++; }
         });
         const al = Math.hypot(ax, ay) || 1;
