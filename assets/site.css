@@ -99,7 +99,7 @@ html a.back-top, html a.back-top:visited, html a.back-top:hover {
 html a.back-top:hover { background: color-mix(in srgb, var(--bg) 75%, rgba(127, 127, 127, 0.25)); }
 html a.back-top:active { transform: scale(0.92); background: rgba(127, 127, 127, 0.2); }
 html a.back-top:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-@media (max-width: 720px) { html a.back-top, html a.back-top:visited, html a.back-top:hover { top: 10px; left: 12px; } }
+@media (max-width: 720px) { html a.back-top, html a.back-top:visited, html a.back-top:hover { top: 5px; left: 12px; } }
 @media (min-width: 1280px) {
   html a.back-top, html a.back-top:visited, html a.back-top:hover { top: calc(6rem - 44px - 1.25rem); left: calc(50% - 350px - 13rem - 3rem); }
 }
