@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612191636';
-import { View3D } from './view3d.js?v=202612191636';
-import { SlicesView } from './slices.js?v=202612191636';
-import { t } from './i18n.js?v=202612191636';
-import { FIGURES } from './figures.js?v=202612191636';
+} from './engine.js?v=202612191659';
+import { View3D } from './view3d.js?v=202612191659';
+import { SlicesView } from './slices.js?v=202612191659';
+import { t } from './i18n.js?v=202612191659';
+import { FIGURES } from './figures.js?v=202612191659';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -332,6 +332,7 @@ function start(puzzle) {
 
   // ---- views ----
   const view = new View3D($('#stage'), board, {
+    onLost: (lost) => showLost(lost),
     onTap(i) {
       if (i === null) {
         if (pinned !== null) { pinned = null; view.setPinned(null); renderSlices(); }
@@ -515,6 +516,14 @@ function start(puzzle) {
   };
   $('#check').onclick = () => fullCheck(false);
   $('#reset-view').onclick = () => view.resetView();
+  // the board went off screen: offer to reset the view, under the 3D | slices switch
+  function showLost(lost) {
+    const el = $('#lost-view');
+    el.classList.toggle('on', lost && viewMode === '3d');
+    el.inert = !el.classList.contains('on');
+  }
+  $('#lost-reset').onclick = () => { view.resetView(); showLost(false); };
+  $('#lost-close').onclick = () => showLost(false);
   // view options popover
   const opts = $('#opts'), optsBtn = $('#opts-btn');
   const setOpts = (open) => { opts.hidden = !open; optsBtn.setAttribute('aria-expanded', String(open)); };
@@ -585,6 +594,7 @@ function start(puzzle) {
     viewMode = mode;
     for (const b of document.querySelectorAll('[data-view-pick]')) b.setAttribute('aria-pressed', String(b.dataset.viewPick === mode));
     setOpts(false);
+    if (mode !== '3d') showLost(false);
     if (mode === 'slices' && !slices) {
       slices = new SlicesView($('#slices-wrap'), board, {
         onTap: (i) => cycle(i), onHover: setHover, onLongPress: (i) => longPress(i),

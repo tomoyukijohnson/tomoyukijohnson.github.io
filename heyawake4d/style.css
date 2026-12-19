@@ -391,3 +391,18 @@ button, a, input, label { touch-action: manipulation; }
 .touch-tip svg { flex: none; width: 44px; height: 44px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .touch-tip svg .dot { fill: #fff; stroke: none; }
 .touch-tip svg .faint { opacity: 0.45; }
+
+/* the board went off screen: a small card under the 3D | slices switch, offering to reset the view */
+.lost-view {
+  position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 50%; transform: translate(-50%, -6px); z-index: 3;
+  display: flex; align-items: center; gap: 0.6rem; width: max-content; max-width: calc(100vw - 24px);
+  padding: 0.4rem 0.4rem 0.4rem 0.9rem; border-radius: 12px; font-size: 0.9rem;
+  background: var(--space); border: 1px solid var(--box); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+}
+.lost-view.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.lost-btn { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; border: 0; cursor: pointer; background: var(--fg); color: var(--space); white-space: nowrap; }
+.lost-x { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg); cursor: pointer; }
+.lost-x:hover { background: var(--hover); }
+.lost-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+@media (max-width: 520px) { .lost-view { top: calc(102px + env(safe-area-inset-top)); } }

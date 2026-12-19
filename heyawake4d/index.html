@@ -70,7 +70,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=3ad94971"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=061b95cb">
-  <link rel="stylesheet" href="style.css?v=202612191636">
+  <link rel="stylesheet" href="style.css?v=202612191659">
   <script type="importmap">
     {
       "imports": {
@@ -79,7 +79,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612191636"></script>
+  <script type="module" src="js/main.js?v=202612191659"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -115,6 +115,11 @@
   </main>
 
   <p id="message" class="message" role="status" aria-live="polite"></p>
+  <div id="lost-view" class="lost-view" role="status" inert>
+    <span data-i18n="lostText">盤面が画面の外に出ました</span>
+    <button id="lost-reset" type="button" class="lost-btn" data-i18n="lostReset">視点をリセット</button>
+    <button id="lost-close" type="button" class="lost-x" data-i18n-title="close" aria-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   <p id="cellinfo" class="cellinfo"></p>
 
   <div id="opts" class="opts" hidden>

@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612191636';
+import { BLACK, WHITE } from './engine.js?v=202612191659';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -792,7 +792,18 @@ export class View3D {
       this.placeCells();
       this.renderer.render(this.scene, this.camera);
       this.drawHeads();
+      this.checkOnScreen();
     });
+  }
+
+  // tells opts.onLost(true) once no cell has been on screen for a moment (panned or
+  // zoomed away), and opts.onLost(false) as soon as one is back
+  checkOnScreen() {
+    const v = new THREE.Vector3();
+    const on = this.sprites.some((s) => { v.copy(s.position).project(this.camera); return Math.abs(v.x) < 1 && Math.abs(v.y) < 1; });
+    clearTimeout(this.lostTimer);
+    if (on) { if (this.lost) { this.lost = false; this.h.onLost?.(false); } return; }
+    if (!this.lost) this.lostTimer = setTimeout(() => { this.lost = true; this.h.onLost?.(true); }, 700);
   }
 
   // disc size shrinks with depth inside each cube (front 100%, back 80%), as in the diagram
