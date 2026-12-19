@@ -128,6 +128,21 @@
         .hp-room.why { stroke-width: 3; }
         .hp-clue { font-family: 'LaTeX Latin', serif; font-size: 13px; fill: #000; transition: fill 0.25s; }
         .hp-cell.black .hp-clue { fill: #fff; }
+        /* an entry with its own game link: the title link covers the whole entry, the game card sits above it */
+        .entry.has-game { position: relative; }
+        .entry .stretch { color: inherit; text-decoration: none; }
+        .entry .stretch::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+        .entry.has-game:hover, .entry.has-game:focus-within { background: var(--hover); }
+        .game-card {
+            position: relative; z-index: 1;
+            display: inline-flex; align-items: center; gap: .6rem; margin: .7rem 0 0; padding: .45rem .8rem .45rem .5rem;
+            border: 1px solid var(--rule); border-radius: 10px; background: var(--bg, #fafafa);
+            color: inherit; text-decoration: none; font-size: .92rem; transition: border-color .15s;
+        }
+        .game-card:hover { border-color: #b0b0b0; }
+        .game-card img { width: 26px; height: 26px; display: block; }
+        .game-card small { display: block; color: var(--muted); font-size: .78rem; }
+        .game-card .arr { margin-left: .4rem; }
     </style>
 </head>
 <body>
@@ -140,16 +155,17 @@
         <!-- Manual article list: edit freely. -->
         <ol class="backlog">
             <li>
-                <a class="entry" href="article/heyawake/">
+                <div class="entry has-game">
                     <div class="preview preview-heyawake" data-preview="heyawake" aria-hidden="true"></div>
-                    <h2 class="entry-title"><img class="entry-icon" src="heyawake4d/icon.svg" alt="" width="22" height="22"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></h2>
+                    <h2 class="entry-title"><a class="stretch" href="article/heyawake/"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></a></h2>
                     <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
-                </a>
+                    <a class="game-card" href="heyawake4d/"><img src="heyawake4d/icon.svg" alt="" width="26" height="26"><span><span data-l="ja">4次元へやわけで遊ぶ</span><span data-l="en" lang="en">Play 4D Heyawake</span><small data-l="ja">ブラウザで遊べるパズル</small><small data-l="en" lang="en">A puzzle in your browser</small></span><span class="arr" aria-hidden="true">→</span></a>
+                </div>
             </li>
             <li>
                 <a class="entry" href="article/fish/">
                     <div class="preview preview-fish" data-preview="fish" aria-hidden="true"></div>
-                    <h2 class="entry-title"><img class="entry-icon" src="article/fish/icon.svg" alt="" width="22" height="22"><span data-l="ja">魚の群れを考える</span><span data-l="en" lang="en">Fish Herd Simulation</span></h2>
+                    <h2 class="entry-title"><span data-l="ja">魚の群れを考える</span><span data-l="en" lang="en">Fish Herd Simulation</span></h2>
                     <p class="meta"><span data-l="ja">2026年6月5日</span><span data-l="en" lang="en">June 5, 2026</span></p>
                 </a>
             </li>
