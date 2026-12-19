@@ -6,6 +6,7 @@
   --paper: #ffffff;   /* popover / dialog surface */
   --fg: #111111;
   --faint: #9a9a9a;
+  --cap: #6b6b6b; /* captions: smaller text, so a darker gray than --faint */
   --box: #bfc6cc;
   --hover: rgba(0, 0, 0, 0.07);
   --undecided: #cfe5f7;   /* light blue: cells not yet marked */
@@ -20,6 +21,7 @@
     --paper: #262626;
     --fg: #f2f2f2;
     --faint: #7c8288;
+    --cap: #a3a9af;
     --box: #46505a;
     --hover: rgba(255, 255, 255, 0.1);
     --undecided: #b7d2ea;
@@ -241,7 +243,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .tag-r { font-family: 'LM Roman', serif; margin-right: 0.5em; }
 .help .fig { display: block; margin: 0.3rem 0 0.1rem; text-align: center; }
 .help .fig-pair { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; align-items: center; justify-content: center; } /* all help diagrams are centered */
-.help .cap { display: block; color: var(--faint); }
+.help .cap { display: block; max-width: 34em; margin: 0.1rem auto 0.5rem; text-align: center; font-size: 0.86em; line-height: 1.55; color: var(--cap); } /* figure captions */
 .help .slices-svg { width: auto; height: auto; display: inline-block; vertical-align: middle; touch-action: pan-y; } /* the help diagrams scroll with the text; only the game SVG takes pinch and drag */
 .help .slices-svg .cell { cursor: default; }
 .help .fig-mark { fill: none; stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
