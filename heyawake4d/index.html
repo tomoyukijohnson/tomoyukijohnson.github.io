@@ -152,7 +152,7 @@
         <h3>盤面</h3>
         <p>各マスは 4 つの座標をもつ点 <span class="tex">(</span><var>𝑥</var><span class="tex">,</span> <var>𝑦</var><span class="tex">,</span> <var>𝑧</var><span class="tex">,</span> <var>𝑤</var><span class="tex">)</span> である。表示の仕方は二種類。</p>
         <dl class="views">
-          <div><dt>3D</dt><dd>立方体 3 つの表示で、それぞれ <span class="nw"><var>𝑤</var> <span class="tex">= 1</span></span>, <span class="nw"><var>𝑤</var> <span class="tex">= 2</span></span>, <span class="nw"><var>𝑤</var> <span class="tex">= 3</span></span> での立方体を表す（入門・初級は立方体 2 つで、<span class="nw"><var>𝑤</var> <span class="tex">= 1</span></span>, <span class="nw"><var>𝑤</var> <span class="tex">= 2</span></span>）。</dd></div>
+          <div><dt>3D</dt><dd><span class="nw"><var>𝑥</var> <span class="tex">×</span> <var>𝑦</var> <span class="tex">×</span> <var>𝑧</var> <span class="tex">×</span> <var>𝑤</var></span> の盤面について、直方体 <span class="nw"><var>𝑥</var> <span class="tex">×</span> <var>𝑦</var> <span class="tex">×</span> <var>𝑧</var></span> を <var>𝑤</var> 個並べて表示する。</dd></div>
           <div><dt>スライス</dt><dd><span class="tex">(</span><var>𝑧</var><span class="tex">,</span> <var>𝑤</var><span class="tex">)</span> に対応する 2 次元の盤面 <span class="tex">(</span><var>𝑥</var><span class="tex">,</span> <var>𝑦</var><span class="tex">)</span> を列挙している。つまり <span class="nw"><var>𝑥</var> <span class="tex">×</span> <var>𝑦</var></span> のマス目が <span class="nw"><var>𝑧</var> <span class="tex">×</span> <var>𝑤</var></span> 個並んでいる。</dd></div>
         </dl>
         <h3>隣接</h3>
@@ -198,7 +198,7 @@
         <h3>The board</h3>
         <p>Each cell is a point <span class="tex">(</span><var>𝑥</var><span class="tex">,</span> <var>𝑦</var><span class="tex">,</span> <var>𝑧</var><span class="tex">,</span> <var>𝑤</var><span class="tex">)</span> with four coordinates. The board can be shown in two ways.</p>
         <dl class="views">
-          <div><dt>3D</dt><dd>Three cubes, one for each of <span class="nw"><var>𝑤</var> <span class="tex">= 1</span></span>, <span class="nw"><var>𝑤</var> <span class="tex">= 2</span></span>, <span class="nw"><var>𝑤</var> <span class="tex">= 3</span></span> (Beginner and Easy have two cubes: <span class="nw"><var>𝑤</var> <span class="tex">= 1</span></span>, <span class="nw"><var>𝑤</var> <span class="tex">= 2</span></span>).</dd></div>
+          <div><dt>3D</dt><dd>For an <span class="nw"><var>𝑥</var> <span class="tex">×</span> <var>𝑦</var> <span class="tex">×</span> <var>𝑧</var> <span class="tex">×</span> <var>𝑤</var></span> board, <var>𝑤</var> boxes of <span class="nw"><var>𝑥</var> <span class="tex">×</span> <var>𝑦</var> <span class="tex">×</span> <var>𝑧</var></span> cells, side by side.</dd></div>
           <div><dt>Slices</dt><dd>Lists the 2D boards <span class="tex">(</span><var>𝑥</var><span class="tex">,</span> <var>𝑦</var><span class="tex">)</span>, one for each <span class="tex">(</span><var>𝑧</var><span class="tex">,</span> <var>𝑤</var><span class="tex">)</span>. In other words, <span class="nw"><var>𝑧</var> <span class="tex">×</span> <var>𝑤</var></span> grids of <span class="nw"><var>𝑥</var> <span class="tex">×</span> <var>𝑦</var></span> cells side by side.</dd></div>
         </dl>
         <h3>Neighbors</h3>
