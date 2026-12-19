@@ -62,3 +62,17 @@
 .hw-tag rect { fill: #fff; stroke: var(--room-edge); stroke-width: 0.7; }
 .hw-tag text { fill: var(--room-edge); font-family: 'LM Sans', sans-serif; font-weight: 700; font-size: 8.7px; }
 @media (prefers-color-scheme: dark) { .hw-tag rect { fill: #2b1d16; } }
+
+/* a message breaks only between its phrases */
+.hw-msg .ph { white-space: nowrap; }
+/* what each icon does, shown on hover (computers) */
+.hw-bar .hw-icon { position: relative; }
+@media (hover: hover) {
+  .hw-bar .hw-icon[data-tip]::after {
+    content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 3px);
+    padding: 0.25rem 0.55rem; border-radius: 6px; background: #222; color: #fff; font-size: 0.78rem; line-height: 1.3; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s, transform 0.15s; z-index: 2;
+  }
+  .hw-bar .hw-icon[data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.25s; }
+}
+@media (prefers-color-scheme: dark) { .hw-bar .hw-icon[data-tip]::after { background: #eee; color: #111; } }

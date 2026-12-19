@@ -278,41 +278,52 @@
     return H0({ kind: 'give', cells: [i], to: solution[i] });
   }
 
+  // the messages: "|" marks where a line may break, so every line ends at a natural pause
   const HINT = {
     ja: {
-      wrong: '点線で囲んだマスが正解と違います。直してから続けましょう。',
-      done: 'もう決まっていないマスはありません。',
-      r1: '黒マスは隣り合わないので、点線の黒マスの隣は白です。',
-      zero: '太枠の部屋の数字は 0 なので、この部屋のマスはすべて白です。',
-      full: '太枠の部屋にはもう {k} 個の黒マスがあるので、残りのマスは白です。',
-      all: '太枠の部屋は、残りのマスをすべて黒にしないと {k} 個に届きません。',
-      r4: '点線のマスが白なので、残る 1 マスまで白だと白マスの直線が 3 つの部屋にまたがります。このマスは黒です。',
-      waysB: '太枠の部屋に黒マスを {k} 個置く方法を全部考えると、黄色のマスはどの置き方でも黒になります。',
-      waysW: '太枠の部屋に黒マスを {k} 個置く方法を全部考えると、黄色のマスはどの置き方でも白になります。',
-      r2: '点線のマスを黒にすると、黄色く光った部分の白マスが閉じ込められてしまいます。なので、このマスは白です。',
-      give: '簡単な手がかりが見つからないので、1 マスだけ答えを入れました。',
+      wrong: '点線で囲んだマスが|正解と違います。|直してから|続けましょう。',
+      done: 'もう決まっていない|マスは|ありません。',
+      r1: '黒マスは|隣り合わないので、|点線の黒マスの隣は|白です。',
+      zero: '太枠の部屋の|数字は 0 なので、|この部屋のマスは|すべて白です。',
+      full: '太枠の部屋には|もう {k} 個の|黒マスがあるので、|残りのマスは|白です。',
+      all: '太枠の部屋は、|残りのマスを|すべて黒にしないと|{k} 個に|届きません。',
+      r4: '点線のマスが|白なので、|残る 1 マスまで|白だと、|白マスの直線が|3 つの部屋に|またがります。|このマスは|黒です。',
+      waysB: '太枠の部屋に|黒マスを {k} 個|置く方法を|全部考えると、|黄色のマスは|どの置き方でも|黒になります。',
+      waysW: '太枠の部屋に|黒マスを {k} 個|置く方法を|全部考えると、|黄色のマスは|どの置き方でも|白になります。',
+      r2: '点線のマスを|黒にすると、|黄色く光った部分の|白マスが|閉じ込められて|しまいます。|なので、|このマスは|白です。',
+      give: '簡単な手がかりが|見つからないので、|1 マスだけ|答えを|入れました。',
     },
     en: {
-      wrong: 'The circled cells do not match the solution. Fix them first.',
-      done: 'Every cell is decided.',
-      r1: 'Black cells never touch, so the cells next to the circled black cell are white.',
-      zero: 'The outlined room has the number 0, so all its cells are white.',
-      full: 'The outlined room already has its {k} black cells, so the rest are white.',
-      all: 'The outlined room needs all its remaining cells to be black to reach {k}.',
-      r4: 'With the circled cells white, one more white cell would make a white line across 3 rooms. So this cell is black.',
-      waysB: 'In every way of placing {k} black cells in the outlined room, the highlighted cells are black.',
-      waysW: 'In every way of placing {k} black cells in the outlined room, the highlighted cells are white.',
-      r2: 'If the circled cell were black, the white cells in the flashing area would be shut in. So it is white.',
-      give: 'No simple step left, so one cell of the solution was filled in.',
+      wrong: 'The circled cells|do not match|the solution.|Fix them first.',
+      done: 'Every cell|is decided.',
+      r1: 'Black cells never touch,|so the cells|next to the circled|black cell|are white.',
+      zero: 'The outlined room|has the number 0,|so all its cells|are white.',
+      full: 'The outlined room|already has|its {k} black cells,|so the rest|are white.',
+      all: 'The outlined room|needs all|its remaining cells|to be black|to reach {k}.',
+      r4: 'With the circled cells white,|one more white cell|would make a white line|across 3 rooms.|So this cell|is black.',
+      waysB: 'In every way|of placing {k} black cells|in the outlined room,|the highlighted cells|are black.',
+      waysW: 'In every way|of placing {k} black cells|in the outlined room,|the highlighted cells|are white.',
+      r2: 'If the circled cell|were black,|the white cells|in the flashing area|would be shut in.|So it is white.',
+      give: 'No simple step left,|so one cell|of the solution|was filled in.',
     },
   };
 
   const TEXT = {
-    ja: { fresh: '新しい問題', hint: 'ヒント', undo: '取り消し', reset: 'リセット', check: 'チェック', answer: '正解を表示', solved: '正解です！', good: 'ここまでルール違反はありません。',
-      r1: '黒マスが隣り合っています。', r2: '白マスが分断されています。', r3: '部屋の数字と黒マスの数が合いません。', r4: '白マスの列が 3 つの部屋にまたがっています。', shown: '正解を表示しました。' },
-    en: { fresh: 'New puzzle', hint: 'Hint', undo: 'Undo', reset: 'Reset', check: 'Check', answer: 'Show solution', solved: 'Solved!', good: 'No rule broken so far.',
-      r1: 'Two black cells touch.', r2: 'The white cells are cut apart.', r3: 'A room has the wrong number of black cells.', r4: 'A white run crosses 3 rooms.', shown: 'Solution shown.' },
+    ja: { fresh: '新しい問題', solved: '正解です！', good: 'ここまで|ルール違反は|ありません。', shown: '正解を|表示しました。',
+      r1: '黒マスが|隣り合っています。', r2: '白マスが|分断されています。', r3: '部屋の数字と|黒マスの数が|合いません。', r4: '白マスの列が|3 つの部屋に|またがっています。',
+      confirm: '正解を表示しますか？\n今の盤面は消えます。',
+      // the icons: a name, and what the button does in a few words (shown on hover)
+      undo: '取り消し', reset: 'リセット', hint: 'ヒント', check: 'チェック', answer: '正解',
+      tip: { undo: '1\u2005手戻す', reset: '盤面を空にする', hint: '次の\u20051\u2005手を理由つきで', check: '間違いを探す', answer: '答えを見る' } },
+    en: { fresh: 'New puzzle', solved: 'Solved!', good: 'No rule broken|so far.', shown: 'Solution shown.',
+      r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
+      confirm: 'Show the solution?\nYour board will be replaced.',
+      undo: 'Undo', reset: 'Reset', hint: 'Hint', check: 'Check', answer: 'Solution',
+      tip: { undo: 'Undo one move', reset: 'Clear the board', hint: 'Next step, with the reason', check: 'Find mistakes', answer: 'See the answer' } },
   };
+  // a message as phrases that never break inside: lines break only between them
+  const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const phrases = (str, l) => str.split('|').map((x) => `<span class="ph">${esc(x)}</span>`).join(l === 'en' ? ' ' : '');
   const lang = () => (document.documentElement.lang.startsWith('en') ? 'en' : 'ja');
 
   // the icons of 4D Heyawake's toolbar
@@ -337,13 +348,14 @@
     const label = () => {
       const t = TEXT[lang()];
       el.querySelectorAll('[data-act]').forEach((b) => {
-        if (b.classList.contains('hw-icon')) { b.title = t[b.dataset.act]; b.setAttribute('aria-label', t[b.dataset.act]); }
+        if (b.classList.contains('hw-icon')) { b.dataset.tip = t.tip[b.dataset.act]; b.setAttribute('aria-label', `${t[b.dataset.act]}: ${t.tip[b.dataset.act]}`); }
         else b.textContent = t[b.dataset.act];
       });
       const h = HINT[lang()];
-      msgEl.textContent = !msg ? '' : msg.hint ? h[msg.hint].replace('{k}', msg.k) : Array.isArray(msg) ? msg.map((k) => t[k]).join(' ') : t[msg];
+      const text = !msg ? '' : msg.hint ? h[msg.hint].replace('{k}', msg.k) : Array.isArray(msg) ? msg.map((k) => t[k]).join(lang() === 'en' ? ' |' : '|') : t[msg];
+      msgEl.innerHTML = phrases(text, lang());
       msgEl.className = 'hw-msg ' + msgKind;
-      const wrap = msgEl.parentElement, text = msgEl.textContent;
+      const wrap = msgEl.parentElement;
       if (text && text !== wrap.dataset.text) { wrap.classList.remove('on'); void wrap.offsetWidth; } // a new message opens again
       wrap.dataset.text = text;
       wrap.classList.toggle('on', !!text);
@@ -441,6 +453,7 @@
         }, h.trap.length ? 1500 : 700);
       }
       if (act === 'reset') { undo = []; st.fill(UNK); clearMarks(); say(''); draw(); }
+      if (act === 'answer' && !confirm(TEXT[lang()].confirm)) return;
       if (act === 'answer') { undo = []; st = Int8Array.from(pz.solution); clearMarks(); say('shown', 'ok'); draw(); }
       if (act === 'check') {
         clearMarks();
