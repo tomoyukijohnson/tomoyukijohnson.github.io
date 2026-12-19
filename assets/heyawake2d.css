@@ -98,22 +98,40 @@
 .hw-at { font-weight: 700; }
 .hw-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; text-wrap: balance; }
 .hw-note .ph { white-space: nowrap; }
-.racing .hw-bar [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-bar [data-act='answer'], .racing .hw-seedform { display: none; }
+.racing .hw-bar [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-bar [data-act='answer'], .racing .hw-code { display: none; }
 .racing .hw-levels button { pointer-events: none; opacity: 0.55; }
 .waiting .hw-bar .hw-icon { display: none; }
 .hw-row2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1rem; }
 .hw-row2 .hw-race { font: inherit; font-size: 0.88rem; color: inherit; cursor: pointer; padding: 0.3rem 1rem; border-radius: 999px; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
-/* the seed field: one soft pill with a key icon and a round go button inside */
-.hw-seedform { position: relative; display: flex; align-items: center; width: 17.5rem; max-width: 100%; height: 2.4rem; padding: 0 0.3rem 0 0.75rem; gap: 0.45rem;
-  border-radius: 999px; background: rgba(127, 127, 127, 0.1); border: 1px solid transparent; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s; box-sizing: border-box; }
-.hw-seedform:focus-within { background: transparent; border-color: var(--room-edge); box-shadow: 0 0 0 3px color-mix(in srgb, var(--room-edge) 22%, transparent); }
-.hw-seedform .hw-key { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; opacity: 0.5; }
-.hw-seedform input { flex: 1; min-width: 0; height: 100%; font: inherit; font-size: 0.9rem; color: inherit; background: transparent; border: 0; outline: none; padding: 0; }
-.hw-seedform input::placeholder { color: var(--muted, #6b6b6b); opacity: 0.85; }
-.hw-seedform button { flex: none; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #111; color: #fff; cursor: pointer; transition: transform 0.15s; }
-.hw-seedform button:hover { transform: translateX(1px); }
-.hw-seedform button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (prefers-color-scheme: dark) { .hw-seedform button { background: #f2f2f2; color: #111; } }
+/* the seed, like a verification code: two word boxes and two digit boxes; one hidden input behind them */
+.hw-code { flex: 1 1 100%; max-width: 23rem; margin: 0 auto; }
+.hw-code-cap { margin: 0 0 0.35rem !important; font-size: 0.8rem; color: var(--muted, #6b6b6b); text-align: center; }
+.hw-code-row { display: flex; align-items: center; gap: 0.45rem; }
+.hw-code-boxes { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.3rem; }
+.hw-code-boxes input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; padding: 0; cursor: text; caret-color: transparent; }
+.hw-code .w, .hw-code .d { height: 3rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden;
+  border: 1.5px solid rgba(127, 127, 127, 0.3); background: rgba(127, 127, 127, 0.06); transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.hw-code .w { flex: 1 1 0; min-width: 0; padding: 0 0.3rem; font-size: 0.98rem; }
+.hw-code .d { flex: 0 0 2.2rem; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.hw-code .done { background: var(--room); border-color: var(--room-edge); font-weight: 700; animation: hw-pop 0.22s ease-out; }
+.hw-code .d.done { background: var(--undecided); border-color: #595959; color: #111; font-weight: 400; }
+.hw-code .on { background: transparent; border-color: var(--room-edge); box-shadow: 0 0 0 3px color-mix(in srgb, var(--room-edge) 22%, transparent); }
+.hw-code .bad { border-color: var(--err); box-shadow: 0 0 0 3px color-mix(in srgb, var(--err) 18%, transparent); animation: hw-shake 0.3s; }
+.hw-code .sep { width: 4px; height: 4px; border-radius: 50%; background: var(--room-edge); opacity: 0.6; flex: none; }
+.hw-code .ph { font-size: 0.78rem; color: var(--muted, #6b6b6b); font-weight: 400; }
+.hw-code .ghost { color: var(--muted, #6b6b6b); opacity: 0.6; font-weight: 400; }
+.hw-code .caret { display: inline-block; width: 1.5px; height: 1.1em; background: var(--room-edge); margin: 0 1px; animation: hw-blink 1s steps(1) infinite; }
+@keyframes hw-blink { 50% { opacity: 0; } }
+@keyframes hw-pop { 0% { transform: scale(0.92); } 100% { transform: none; } }
+@keyframes hw-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.hw-code-go { flex: none; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #111; color: #fff; cursor: pointer; transition: opacity 0.2s; }
+.hw-code-go:disabled { opacity: 0.2; cursor: default; }
+.hw-code-go svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-color-scheme: dark) { .hw-code-go { background: #f2f2f2; color: #111; } }
+/* more than one word fits what you typed: tap one */
+.hw-code-sug { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin-top: 0.5rem; min-height: 0; }
+.hw-code-sug button { font: inherit; font-size: 0.82rem; color: inherit; background: transparent; cursor: pointer; padding: 0.15rem 0.65rem; border-radius: 999px; border: 1px solid rgba(127, 127, 127, 0.4); }
+.hw-code-sug button:first-child { background: var(--room); border-color: var(--room-edge); }
 /* a chip under the article's game, to the full 2D page */
 .hw-more { text-align: center; margin-top: -1.4rem !important; }
 .hw-more a.hw-chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1rem 0.4rem 0.55rem; border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 14px;

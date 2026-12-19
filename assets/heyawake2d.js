@@ -367,20 +367,45 @@
     const n = id % 100, w = Math.floor(id / 100), a = ADJ[Math.floor(w / NOUN.length)], b = NOUN[w % NOUN.length];
     return l === 'en' ? `${a[0]}-${b[0]}-${n}` : `${a[1]} ${b[1]} ${n}`;
   };
-  // read a seed typed in either language: full-width digits, katakana and any separators are fine
-  const parseSeed = (str) => {
-    let s = String(str).normalize('NFKC').toLowerCase().trim()
+  // the words in kanji too (赤い猫 42 = あかい ねこ 42): full forms, then the bare kanji
+  const KANJI = [['赤い', 'あかい'], ['青い', 'あおい'], ['白い', 'しろい'], ['黒い', 'くろい'], ['大きい', 'おおきい'], ['小さい', 'ちいさい'],
+    ['長い', 'ながい'], ['短い', 'みじかい'], ['新しい', 'あたらしい'], ['古い', 'ふるい'], ['暑い', 'あつい'], ['熱い', 'あつい'], ['冷たい', 'つめたい'],
+    ['甘い', 'あまい'], ['辛い', 'からい'], ['速い', 'はやい'], ['早い', 'はやい'], ['遅い', 'おそい'], ['高い', 'たかい'], ['低い', 'ひくい'],
+    ['明るい', 'あかるい'], ['暗い', 'くらい'], ['静かな', 'しずかな'], ['賑やかな', 'にぎやかな'], ['丸い', 'まるい'], ['円い', 'まるい'],
+    ['柔らかい', 'やわらかい'], ['軟らかい', 'やわらかい'], ['硬い', 'かたい'], ['固い', 'かたい'], ['堅い', 'かたい'], ['軽い', 'かるい'], ['重い', 'おもい'],
+    ['楽しい', 'たのしい'], ['可愛い', 'かわいい'], ['強い', 'つよい'], ['弱い', 'よわい'], ['優しい', 'やさしい'], ['易しい', 'やさしい'],
+    ['猫', 'ねこ'], ['犬', 'いぬ'], ['鳥', 'とり'], ['魚', 'さかな'], ['熊', 'くま'], ['狐', 'きつね'], ['兎', 'うさぎ'], ['蛙', 'かえる'], ['亀', 'かめ'],
+    ['猿', 'さる'], ['鹿', 'しか'], ['馬', 'うま'], ['牛', 'うし'], ['鼠', 'ねずみ'], ['梟', 'ふくろう'], ['烏賊', 'いか'], ['蛸', 'たこ'], ['蟹', 'かに'],
+    ['蜂', 'はち'], ['蟻', 'あり'], ['月', 'つき'], ['星', 'ほし'], ['空', 'そら'], ['海', 'うみ'], ['山', 'やま'], ['川', 'かわ'], ['河', 'かわ'],
+    ['花', 'はな'], ['雨', 'あめ'], ['雪', 'ゆき'], ['風', 'かぜ'], ['雲', 'くも'], ['石', 'いし'],
+    ['赤', 'あかい'], ['青', 'あおい'], ['白', 'しろい'], ['黒', 'くろい'], ['長', 'ながい'], ['短', 'みじかい'], ['新', 'あたらしい'], ['古', 'ふるい'],
+    ['甘', 'あまい'], ['辛', 'からい'], ['遅', 'おそい'], ['高', 'たかい'], ['低', 'ひくい'], ['暗', 'くらい'], ['軽', 'かるい'], ['重', 'おもい'],
+    ['強', 'つよい'], ['弱', 'よわい']];
+  // read a seed as far as it goes: two words (English, hiragana, katakana or kanji, each word on its own) and a number.
+  // Spaces, hyphens and full-width characters are fine. Used as you type, so it also says what is still missing.
+  const readSeed = (str) => {
+    let s = String(str).normalize('NFKC').toLowerCase()
       .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
-    const m = s.match(/(\d{1,2})\s*$/);
-    if (!m) return null;
-    const words = s.slice(0, m.index).replace(/[\s\-_・、，,.。／/]+/g, '');
-    for (const l of [0, 1]) for (let a = 0; a < ADJ.length; a++) {
-      if (!words.startsWith(ADJ[a][l])) continue;
-      const n = NOUN.findIndex((x) => x[l] === words.slice(ADJ[a][l].length));
-      if (n >= 0) return (a * NOUN.length + n) * 100 + Number(m[1]);
+    for (const [k, v] of KANJI) s = s.split(k).join(v);
+    s = s.replace(/[\s\-_・、，,.。／/]+/g, '');
+    const words = [];
+    let rest = s, bad = false;
+    for (const list of [ADJ, NOUN]) {
+      const l = /^[a-z]/.test(rest) ? 0 : 1;
+      const k = rest ? list.findIndex((w) => rest.startsWith(w[l])) : -1;
+      if (k >= 0) { words.push({ done: true, k, l, text: list[k][l] }); rest = rest.slice(list[k][l].length); continue; }
+      const cands = rest ? list.filter((w) => w[l].startsWith(rest)).map((w) => w[l]) : [];
+      if (rest && !cands.length) bad = true;
+      words.push({ done: false, text: rest, cands, l }); rest = null; break;
     }
-    return null;
+    while (words.length < 2) words.push({ done: false, text: '', cands: [] });
+    let num = '';
+    if (rest !== null) { num = (rest.match(/^\d{0,2}/) || [''])[0]; if (rest.length > num.length) bad = true; }
+    const complete = words[0].done && words[1].done && num.length > 0 && !bad;
+    return { words, num, bad, active: !words[0].done ? 0 : !words[1].done ? 1 : 2, complete,
+      id: complete ? (words[0].k * NOUN.length + words[1].k) * 100 + Number(num) : null };
   };
+  const parseSeed = (str) => readSeed(str).id;
   const randomSeed = () => Math.floor(Math.random() * SEEDS);
 
   // the messages: "|" marks where a line may break, so every line ends at a natural pause
@@ -425,7 +450,7 @@
       undo: '取り消し', reset: 'リセット', hint: 'ヒント', check: 'チェック', answer: '正解',
       // the full game (heyawake2d/): levels, seeds, compete mode
       lv: { easy: 'かんたん', normal: 'ふつう', hard: 'むずかしい' }, making: '問題を|作っています…', solvedIn: '正解です！|{t}',
-      seedK: 'シード', seedPh: '例：あかいねこ42', go: '遊ぶ', badSeed: 'シードが|読み取れません。', copied: 'コピーしました',
+      seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ', badSeed: 'シードが|読み取れません。', copied: 'コピーしました',
       link: 'この問題のリンクをコピー', race: '対戦', quit: 'やめる', result: '結果をコピー', startAt: '{t} に開始',
       waitNote: '同じ難易度で|「対戦」を押した人と、|同じ問題で|同時に始まります。', raceOn: '対戦中は|ヒントと正解を|使えません。',
       resultText: '2D へやわけ 対戦（{lv}・{at} 開始）{t}',
@@ -435,7 +460,7 @@
       confirm: 'Show the solution?\nYour board will be replaced.',
       undo: 'Undo', reset: 'Reset', hint: 'Hint', check: 'Check', answer: 'Solution',
       lv: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
-      seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
+      seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit', result: 'Copy result', startAt: 'Starts at {t}',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.', raceOn: 'Hints and the solution|are off while competing.',
       resultText: '2D Heyawake race ({lv}, started {at}): {t}',
@@ -491,7 +516,7 @@
       Object.entries(ICONS).map(([k, svg]) => `<button type="button" class="hw-icon" data-act="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`).join('') + '</div>' +
       // the message opens under the buttons, so the buttons never move
       '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>' +
-      (page ? '<div class="hw-row2"><button type="button" class="hw-text hw-race" data-act="race"></button><form class="hw-seedform"><svg class="hw-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></svg><input type="text" name="seed" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></form></div>' : '');
+      (page ? '<div class="hw-row2"><button type="button" class="hw-text hw-race" data-act="race"></button><form class="hw-code"><p class="hw-code-cap"></p><div class="hw-code-row"><div class="hw-code-boxes"><div class="w"></div><span class="sep"></span><div class="w"></div><span class="sep"></span><div class="d"></div><div class="d"></div><input type="text" name="seed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div><button type="submit" class="hw-code-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></div><div class="hw-code-sug"></div></form></div>' : '');
     const board = el.querySelector('.hw-board'), msgEl = el.querySelector('.hw-msg'), timerEl = el.querySelector('.hw-timer');
     const q = (sel) => el.querySelector(sel);
 
@@ -507,9 +532,10 @@
         q('.hw-seed-k').textContent = Date.now() - copiedAt < 1500 ? t.copied : t.seedK;
         q('.hw-seed b').textContent = seedText(seedId, l);
         q('.hw-seed').title = t.link;
-        q('.hw-seedform input').placeholder = t.seedPh;
-        q('.hw-seedform button').setAttribute('aria-label', t.go);
-        q('.hw-seedform input').setAttribute('aria-label', t.seedK);
+        q('.hw-code-cap').textContent = t.seedPlay;
+        q('.hw-code-go').setAttribute('aria-label', t.go);
+        q('.hw-code input').setAttribute('aria-label', t.seedPh);
+        drawCode();
         q('.hw-at').textContent = mode === 'wait' && raceReady ? t.startAt.replace('{t}', clockText(raceStart)) : '';
         q('.hw-note').innerHTML = phrases(t.waitNote, l);
       }
@@ -649,12 +675,64 @@
       if (mode !== 'solo' || b.dataset.lv === level) return;
       level = b.dataset.lv; load();
     }));
-    q('.hw-seedform')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = e.target.seed, id = parseSeed(input.value);
-      if (id === null) return say('badSeed', 'err');
-      input.value = ''; input.blur(); load(id);
-    });
+    // the seed boxes: one hidden input behind them; each word becomes a chip and the next box lights up
+    const codeIn = q('.hw-code input');
+    let codeTimer = 0;
+    function drawCode() {
+      if (!codeIn) return;
+      const r = readSeed(codeIn.value), on = document.activeElement === codeIn, t = TEXT[lang()];
+      const caret = '<span class="caret"></span>';
+      const boxes = el.querySelectorAll('.hw-code .w, .hw-code .d');
+      r.words.forEach((w, k) => {
+        const b = boxes[k], here = on && r.active === k;
+        b.className = 'w' + (w.done ? ' done' : '') + (here ? ' on' : '') + (here && r.bad ? ' bad' : '');
+        b.innerHTML = w.done ? esc(w.text) : w.text ? esc(w.text) + (here ? caret : '') + (w.cands[0] ? `<span class="ghost">${esc(w.cands[0].slice(w.text.length))}</span>` : '')
+          : here ? caret : `<span class="ph">${t.word}</span>`;
+      });
+      for (let k = 0; k < 2; k++) {
+        const b = boxes[2 + k], here = on && r.active === 2 && r.num.length === k;
+        b.className = 'd' + (r.num[k] ? ' done' : '') + (here ? ' on' : '') + (on && r.active === 2 && r.bad && k === Math.min(r.num.length, 1) ? ' bad' : '');
+        b.innerHTML = r.num[k] || (here ? caret : '');
+      }
+      q('.hw-code-go').disabled = !r.complete;
+      const w = r.words[r.active];
+      q('.hw-code-sug').innerHTML = on && w && !w.done && w.text && w.cands.length > 1
+        ? w.cands.slice(0, 5).map((c) => `<button type="button" data-cand="${esc(c)}">${esc(c)}</button>`).join('') : '';
+    }
+    const canon = (r, upto) => r.words.slice(0, upto).filter((w) => w.done).map((w) => w.text).join(' ');
+    const playCode = () => {
+      const r = readSeed(codeIn.value);
+      if (!r.complete) return say('badSeed', 'err');
+      codeIn.value = ''; codeIn.blur(); drawCode(); load(r.id);
+    };
+    if (codeIn) {
+      codeIn.addEventListener('input', () => {
+        drawCode();
+        clearTimeout(codeTimer);
+        // two digits fill the last box: play it right away
+        const r = readSeed(codeIn.value);
+        if (r.complete && r.num.length === 2) codeTimer = setTimeout(playCode, 350);
+      });
+      codeIn.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.key !== 'Backspace') return;
+        // in an empty box, backspace goes back and clears the word before it
+        const r = readSeed(codeIn.value);
+        const empty = r.active === 2 ? !r.num : !r.words[r.active].text;
+        if (empty && r.active > 0) { e.preventDefault(); codeIn.value = canon(r, r.active - 1); drawCode(); }
+      });
+      for (const ev of ['focus', 'blur']) codeIn.addEventListener(ev, () => setTimeout(drawCode, 0));
+      // the caret always stays at the end
+      codeIn.addEventListener('select', () => { const n = codeIn.value.length; if (codeIn.selectionStart !== n) codeIn.setSelectionRange(n, n); });
+      q('.hw-code').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(codeTimer); playCode(); });
+      q('.hw-code-sug').addEventListener('pointerdown', (e) => {
+        const c = e.target.closest('[data-cand]');
+        if (!c) return;
+        e.preventDefault(); // keep the keyboard open
+        const r = readSeed(codeIn.value);
+        codeIn.value = (canon(r, r.active) + ' ' + c.dataset.cand + ' ').trimStart();
+        drawCode();
+      });
+    }
     el.addEventListener('click', async (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (!act || mode === 'wait' && act !== 'race') return;
