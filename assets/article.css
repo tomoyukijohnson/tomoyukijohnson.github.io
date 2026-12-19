@@ -98,9 +98,18 @@ body { -webkit-user-select: none; user-select: none; }
 /* a cell named in the text (A, B): a round cell like those of the example
    boards, in the same light blue as an undecided cell */
 .cellchip {
-  display: inline-flex; align-items: center; justify-content: center; vertical-align: 0.05em; padding-bottom: 0.03em;
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: 0.05em; padding-bottom: 0.17em;
   width: 1.35em; height: 1.35em; box-sizing: border-box; border-radius: 50%;
   border: 1px solid #595959; background: #cfe5f7; color: #111;
   font-family: 'LM Sans'; font-weight: 700; font-size: 0.92em; line-height: 1;
 }
 @media (prefers-color-scheme: dark) { .cellchip { background: #b7d2ea; } }
+
+/* a link to a game, as a card with its icon */
+a.play-card, a.play-card:visited { display: flex; align-items: center; gap: 14px; max-width: 460px; margin: 1.8rem auto; padding: 14px 18px;
+  border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 14px; color: inherit; text-decoration: none; transition: background 0.15s; }
+a.play-card:hover { background: rgba(127, 127, 127, 0.08); }
+a.play-card img { width: 44px; height: 44px; flex: none; }
+a.play-card b { display: block; font-weight: 700; font-size: 1.05rem; }
+a.play-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 0.85rem; }
+a.play-card .arr { margin-left: auto; padding-left: 8px; font-size: 1.3rem; }
