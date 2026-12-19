@@ -1,10 +1,10 @@
 /* 2D Heyawake in the Heyawake article (assets/heyawake2d.js): the look of the home page preview */
-.hw2d, .hw-rulefig {
+.hw2d, .hw-rulefig, .assume-fig, .assume-legend {
   --undecided: #cfe5f7; --box: #bfc6cc; --room: #FBE3D6; --room-edge: #B0603A; --err: #e01b1b;
   margin: 1.5rem 0 2.5rem; user-select: none; -webkit-user-select: none;
 }
 @media (prefers-color-scheme: dark) {
-  .hw2d, .hw-rulefig { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
+  .hw2d, .hw-rulefig, .assume-fig, .assume-legend { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
 }
 .hw-board svg { display: block; width: 100%; max-width: 384px; height: auto; margin: 0 auto; touch-action: manipulation; }
 .hw-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }

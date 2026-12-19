@@ -69,9 +69,10 @@ footer a.back-home { color: #007acc; }
 /* the nested-assumption example: three boards side by side (stacked on narrow screens) */
 .assume-fig { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.4rem; margin: 1.6rem 0 0.8rem; }
 .assume-step { margin: 0; display: flex; flex-direction: column; align-items: center; }
-.assume-board { display: block; width: 186px; height: auto; border-radius: 3px; }
+.assume-board { display: block; max-width: 100%; height: auto; }
+.assume-board .assume-lbl { font-size: 18px; }
 .assume-board .assume-num { font-family: 'LaTeX Latin'; }
-.assume-board .assume-lbl { font-family: 'LM Sans'; font-weight: 700; } /* c, d: Computer Modern Sans bold */
+.assume-board .assume-lbl { font-family: 'LM Sans'; font-weight: 700; } /* A, B: Computer Modern Sans bold */
 .assume-step figcaption { margin-top: 0.5rem; text-align: center; font-size: 0.9rem; line-height: 1.45; }
 .assume-n, .assume-note { display: block; }
 .assume-note { color: var(--muted); }
@@ -79,10 +80,10 @@ footer a.back-home { color: #007acc; }
 @media (prefers-color-scheme: dark) { .assume-note.bad { color: #ff6b6b; } }
 .assume-legend { list-style: none; padding: 0; margin: 0.4rem auto 1.2rem; max-width: 30rem; font-size: 0.85rem; color: var(--muted); }
 .assume-legend li { display: flex; align-items: center; gap: 0.25rem; margin: 0.2rem 0; } /* the text sits in one <span>, so the gap never splits it */
-.assume-legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid #b9b9b9; box-sizing: border-box; flex: none; }
+.assume-legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid #595959; border-radius: 50%; box-sizing: border-box; flex: none; } /* like the cells of the boards */
 .assume-legend li i:last-of-type { margin-right: 0.4rem; }
 .assume-legend i.dot { background: #fff radial-gradient(circle, #8a8a8a 0 2px, transparent 2.5px); }
-.assume-legend i.red { border: 2px solid #e01b1b; background: #fff; }
+.assume-legend i.red { border: 2.5px solid #e01b1b; background: #fff; }
 
 /* No rubber-band bounce at the top and bottom of articles: on iPhones the bounce
    drags the whole page, the fixed back button (assets/site.css) included */
@@ -96,7 +97,7 @@ body { -webkit-user-select: none; user-select: none; }
 .container footer, .toc, a.back-top { -webkit-user-select: none; user-select: none; }
 /* a cell named in the text (A, B), drawn like a cell of the example boards */
 .cellchip {
-  display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.2em;
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: 0; padding-bottom: 0.03em; /* box centered on the Japanese text; the capital centered in the box */
   width: 1.3em; height: 1.3em; box-sizing: border-box; border: 1px solid #9a9a9a; background: #f4f4f4; color: #111;
   font-family: 'LM Sans'; font-weight: 700; font-size: 0.95em; line-height: 1;
 }
