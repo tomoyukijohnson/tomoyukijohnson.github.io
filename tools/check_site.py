@@ -4,7 +4,7 @@
 Each HTML page must
   - link assets/site.css (Latin Modern + Harano Aji, Japanese scaled like LaTeX),
   - link folders, not index.html (../../, not ../../index.html), and pages without .html
-    (article/fish/fish, not article/fish/fish.html: GitHub Pages serves both),
+    (each article is its folder's index.html, linked as article/fish/),
   - load assets/latex-spacing.js (the quarter-width Japanese-Latin space),
 and no stylesheet may set a font-family outside the LaTeX fonts.
 
@@ -42,6 +42,8 @@ def main():
         html = page.read_text(encoding='utf-8')
         if '<html' not in html.lower():
             continue  # fragments and test stubs
+        if 'http-equiv="refresh"' in html:
+            continue  # redirect stubs left at old addresses
         checked += 1
         rel = page.relative_to(ROOT)
         if not re.search(r'href="[./]*assets/site\.css"', html):

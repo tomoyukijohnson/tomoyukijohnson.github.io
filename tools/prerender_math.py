@@ -13,7 +13,7 @@ the browser may wrap between pieces but never inside one.
 The output keeps the TeX source in data-tex, so running the script again
 re-renders everything (e.g. after editing a formula in data-tex).
 
-Usage: python3 tools/prerender_math.py article/fish/fish.html
+Usage: python3 tools/prerender_math.py article/fish/index.html
 Needs: lualatex, dvisvgm and Ghostscript (TeX Live).
 """
 import html

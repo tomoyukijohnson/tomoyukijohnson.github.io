@@ -1,11 +1,11 @@
 # Writing a new article
 
-Start from `template.html` in this folder. It already follows every rule below.
+Start from `index.html` in this folder. It already follows every rule below.
 For an AI assistant: read this whole file before changing anything.
 
 ## Steps
 
-1. Copy this folder to `article/<name>/` and rename `template.html` to `<name>.html`.
+1. Copy this folder to `article/<name>/` and keep the page as `index.html`, so its address is `/article/<name>/`. Link to it as `article/<name>/`.
 2. Replace every `TODO`: the title (both languages, in `<title>`, the two
    `<meta name="title-…">` tags and the `<h1>`), the date, and the text.
 3. Add the article to the list in `index.html` (newest first). Copy an
