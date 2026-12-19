@@ -17,8 +17,10 @@
   // the levels: board size, how many numbers may go, and whether one assumption at a time is allowed
   const LEVELS = {
     easy: { W: 6, H: 6, drop: 1 / 3, trial: false, i: 0 },
-    normal: { W: 8, H: 8, drop: 1 / 2, trial: false, i: 1 },
-    hard: { W: 8, H: 8, drop: 1, trial: true, i: 2 },
+    normal: { W: 8, H: 8, drop: 1, trial: true, i: 2 },
+    // 鬼: as many numbers removed as the answer allows, bigger rooms, and it cannot be solved
+    // with one assumption at a time: somewhere it needs an assumption inside an assumption
+    oni: { W: 8, H: 8, oni: true, room: 9, i: 3 },
   };
   // a small seeded random number generator, so a seed always makes the same puzzle
   const mulberry32 = (a) => () => {
@@ -50,7 +52,7 @@
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // ---- rooms: rectangles, filled from the top left ----
-  function makeRooms() {
+  function makeRooms(maxArea = 6) {
     const roomOf = new Int16Array(N).fill(-1), rooms = [];
     for (let i = 0; i < N; i++) {
       if (roomOf[i] >= 0) continue;
@@ -62,7 +64,7 @@
       for (let w = 1; w <= maxW; w++) for (let h = 1; h <= Math.min(4, H - y); h++) {
         let free = true;
         for (let yy = y; yy < y + h && free; yy++) for (let xx = x; xx < x + w; xx++) if (roomOf[yy * W + xx] >= 0) { free = false; break; }
-        if (!free || w * h > 6 || (w * h === 1 && rng() < 0.6)) continue;
+        if (!free || w * h > maxArea || (w * h === 1 && rng() < 0.6)) continue;
         sizes.push([w, h]);
       }
       const [w, h] = sizes.length ? sizes[rnd(sizes.length)] : [1, 1];
@@ -106,6 +108,36 @@
     return found === whites;
   }
 
+  // the undecided cells whose blackening would wall white cells apart (cut vertices of the
+  // not-black cells, found in one pass instead of one search per cell)
+  const disc = new Int16Array(N), low = new Int16Array(N), sub = new Int16Array(N);
+  function cutCells(st) {
+    let start = -1, whites = 0;
+    for (let i = 0; i < N; i++) if (st[i] === WHITE) { whites++; if (start < 0) start = i; }
+    if (whites <= 1) return [];
+    disc.fill(-1);
+    let t = 0;
+    const out = [];
+    const dfs = (u, p) => {
+      disc[u] = low[u] = t++;
+      sub[u] = st[u] === WHITE ? 1 : 0;
+      let cutsOff = 0, kidsWith = 0;
+      for (const v of nbrs[u]) {
+        if (st[v] === BLACK || v === p) continue;
+        if (disc[v] >= 0) { if (disc[v] < low[u]) low[u] = disc[v]; continue; }
+        dfs(v, u);
+        sub[u] += sub[v];
+        if (low[v] < low[u]) low[u] = low[v];
+        if (low[v] >= disc[u] && sub[v] > 0) { cutsOff += sub[v]; kidsWith++; }
+      }
+      if (st[u] !== UNK || !kidsWith) return;
+      // without u, a group of white cells hangs only on it, and other white cells lie elsewhere
+      if (p < 0 ? kidsWith > 1 : whites - cutsOff > 0) out.push(u);
+    };
+    dfs(start, -1);
+    return out;
+  }
+
   // ---- the solver: simple rules only, each one a sure deduction ----
   // returns { st, steps } with st fully decided when solved, or null on a contradiction
   function solve(pz, trial = false, from = null) {
@@ -130,6 +162,22 @@
     if (st.every((v) => v !== UNK) && check(pz, st).length) return null;
     return { st };
   }
+  // how many answers (up to 2): the simple rules, then try both colors of an undecided cell
+  function count(pz, st, budget) {
+    const res = propagate(pz, st);
+    if (!res) return 0;
+    if (--budget.n < 0) return 2; // too much work: treat as not unique
+    const i = res.st.indexOf(UNK);
+    if (i < 0) return 1;
+    let found = 0;
+    for (const v of [BLACK, WHITE]) {
+      const t = Int8Array.from(res.st); t[i] = v;
+      found += count(pz, t, budget);
+      if (found > 1) return 2;
+    }
+    return found;
+  }
+  const unique = (pz) => count(pz, new Int8Array(N).fill(UNK), { n: 400 }) === 1;
   // the simple rules, from the board st (changed in place)
   function propagate(pz, st) {
     const { rooms, roomOf, spans } = pz;
@@ -177,7 +225,7 @@
       // white cells stay connected: a cell whose blackening would cut some white cell off is white
       if (!whitesConnected(st)) return null;
       if (steps === before) {
-        for (let i = 0; i < N; i++) if (st[i] === UNK && !whitesConnected(st, i)) set(i, WHITE);
+        for (const i of cutCells(st)) set(i, WHITE);
       }
       if (steps === before) break;
     }
@@ -217,7 +265,7 @@
   function generate(random, level) {
     rng = random;
     for (let tries = 0; tries < 400; tries++) {
-      const { rooms, roomOf } = makeRooms();
+      const { rooms, roomOf } = makeRooms(level.room);
       if (rooms.length < Math.ceil(N * 0.25) || rooms.length > Math.floor(N * 0.42)) continue;
       const spans = makeSpans(roomOf);
       // black cells: first one in every run that would cross 3 rooms, then some more at random,
@@ -244,6 +292,15 @@
       const pz = { rooms, roomOf, spans };
       rooms.forEach((r) => { r.clue = r.cells.filter((c) => st[c] === BLACK).length; });
       if (check(pz, st).length) continue;
+      if (level.oni) {
+        // the answer must be the only one; then drop every number it can do without, and keep
+        // the puzzle only if one assumption at a time is not enough
+        if (!unique(pz)) continue;
+        for (const r of shuffle([...rooms])) { const k = r.clue; r.clue = null; if (!unique(pz)) r.clue = k; }
+        const one = solve(pz, true);
+        if (one && one.st.every((v) => v !== UNK)) continue;
+        return { ...pz, W, H, N, solution: st };
+      }
       const first = solve(pz);
       if (!first || first.st.some((v, i) => v !== st[i])) continue;
       // drop numbers (up to the level's share), only where the puzzle stays solvable
@@ -330,6 +387,14 @@
       for (const v of [BLACK, WHITE]) {
         const t = Int8Array.from(st); t[i] = v;
         if (!propagate(pz, t)) return H0({ kind: v === BLACK ? 'tryB' : 'tryW', cells: [i], to: v === BLACK ? WHITE : BLACK, why: [i] });
+      }
+    }
+    // 7. an assumption inside an assumption (the 鬼 level): a color where even one more
+    // assumption at a time ends in a contradiction
+    for (let i = 0; i < N; i++) if (st[i] === UNK) {
+      for (const v of [BLACK, WHITE]) {
+        const t = Int8Array.from(st); t[i] = v;
+        if (!solve(pz, true, t)) return H0({ kind: v === BLACK ? 'try2B' : 'try2W', cells: [i], to: v === BLACK ? WHITE : BLACK, why: [i] });
       }
     }
     // nothing left: give one cell of the answer
@@ -423,6 +488,8 @@
       r2: '点線のマスを|黒にすると、|黄色く光った部分の|白マスが|閉じ込められて|しまいます。|なので、|このマスは|白です。',
       tryB: '点線のマスを|黒と仮定して|ルールを当てはめていくと、|矛盾が起きます。|なので、|このマスは|白です。',
       tryW: '点線のマスを|白と仮定して|ルールを当てはめていくと、|矛盾が起きます。|なので、|このマスは|黒です。',
+      try2B: '点線のマスを|黒と仮定し、|さらに|もう 1 つ|仮定を置いて|調べていくと、|どの場合も|矛盾が起きます。|なので、|このマスは|白です。',
+      try2W: '点線のマスを|白と仮定し、|さらに|もう 1 つ|仮定を置いて|調べていくと、|どの場合も|矛盾が起きます。|なので、|このマスは|黒です。',
       give: '簡単な手がかりが|見つからないので、|1 マスだけ|答えを|入れました。',
     },
     en: {
@@ -438,6 +505,8 @@
       r2: 'If the circled cell|were black,|the white cells|in the flashing area|would be shut in.|So it is white.',
       tryB: 'If the circled cell|were black,|following the rules|leads to a contradiction.|So it is white.',
       tryW: 'If the circled cell|were white,|following the rules|leads to a contradiction.|So it is black.',
+      try2B: 'If the circled cell|were black,|then even with|one more assumption|every way|leads to a contradiction.|So it is white.',
+      try2W: 'If the circled cell|were white,|then even with|one more assumption|every way|leads to a contradiction.|So it is black.',
       give: 'No simple step left,|so one cell|of the solution|was filled in.',
     },
   };
@@ -449,7 +518,7 @@
       // the icons: a name, and what the button does in a few words (shown on hover)
       undo: '取り消し', reset: 'リセット', hint: 'ヒント', check: 'チェック', answer: '正解',
       // the full game (heyawake2d/): levels, seeds, compete mode
-      lv: { easy: 'かんたん', normal: 'ふつう', hard: 'むずかしい' }, making: '問題を|作っています…', solvedIn: '正解です！|{t}',
+      lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, making: '問題を|作っています…', solvedIn: '正解です！|{t}',
       seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ', badSeed: 'シードが|読み取れません。', copied: 'コピーしました',
       link: 'この問題のリンクをコピー', race: '対戦', quit: 'やめる', result: '結果をコピー', startAt: '{t} に開始',
       waitNote: '同じ難易度で|「対戦」を押した人と、|同じ問題で|同時に始まります。', raceOn: '対戦中は|ヒントと正解を|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
@@ -459,7 +528,7 @@
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
       confirm: 'Show the solution?\nYour board will be replaced.',
       undo: 'Undo', reset: 'Reset', hint: 'Hint', check: 'Check', answer: 'Solution',
-      lv: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
+      lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
       seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit', result: 'Copy result', startAt: 'Starts at {t}',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.', raceOn: 'Hints and the solution|are off while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
@@ -501,7 +570,8 @@
   function run(el) {
     const page = el.dataset.heyawake2d === 'page';
     const params = new URLSearchParams(location.search);
-    let level = page && LEVELS[params.get('d')] ? params.get('d') : 'easy';
+    const dParam = params.get('d') === 'hard' ? 'normal' : params.get('d'); // old links: hard is now normal
+    let level = page && LEVELS[dParam] ? dParam : 'easy';
     let pz = null, st = null, W = 6, H = 6, N = 36, E = null, seedId = 0;
     let undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
     let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
@@ -631,7 +701,7 @@
     };
     // making a hard puzzle takes a moment: say so first
     const load = (id, then) => {
-      if (LEVELS[level].trial) { say('making'); setTimeout(() => { newPuzzle(id); then?.(); }, 30); }
+      if (LEVELS[level].trial || LEVELS[level].oni) { say('making'); setTimeout(() => { newPuzzle(id); then?.(); }, 30); }
       else { newPuzzle(id); then?.(); }
     };
     const finish = () => {
