@@ -86,3 +86,10 @@ footer a.back-home { color: #007acc; }
 /* No rubber-band bounce at the top and bottom of articles: on iPhones the bounce
    drags the whole page, the fixed back button (assets/site.css) included */
 html, body { overscroll-behavior-y: none; }
+
+/* Selecting text stays inside the article column: only the column is selectable,
+   so a selection never reaches the page around it, where Safari would paint the
+   blue across the full window width */
+body { -webkit-user-select: none; user-select: none; }
+.container { -webkit-user-select: text; user-select: text; }
+.container footer, .toc, a.back-top { -webkit-user-select: none; user-select: none; }
