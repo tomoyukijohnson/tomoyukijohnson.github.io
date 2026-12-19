@@ -10,10 +10,11 @@ fonts with just those:
     fonts/harano-aji-subset/mincho.woff2   (regular text)
     fonts/harano-aji-subset/gothic.woff2   (bold text)
 
-It then rewrites the block between the GENERATED markers at the end of
-fonts/japanese.css. Those faces come last, so for any character they cover the
-browser uses them and never downloads a chunk; a character they miss (text
-added later, before this tool ran again) still comes from its chunk.
+It then rewrites the block between the GENERATED markers in
+fonts/japanese.css ('LaTeX JP'). A character they miss (text added later,
+before this tool ran again) still shows: it comes from the full fonts'
+chunks in fonts/japanese-full.css ('LaTeX JP Full', next in the font stacks),
+a stylesheet that loads without holding up the page.
 
 Runs automatically on every push to main (.github/workflows/fonts.yml).
 By hand:
@@ -144,8 +145,7 @@ def build(src_dir):
         css = f.read()
     css = css.split('\n' + BEGIN)[0].rstrip('\n')
     css += f"""\n\n{BEGIN}
-/* The site's own characters, trimmed from the full fonts (see the tool's docstring).
-   Declared last, so the browser prefers these over the chunks above. */
+/* The site's own characters, trimmed from the full fonts (see the tool's docstring). */
 {chr(10).join(blocks)}
 {END}\n"""
     with open(CSS, 'w', encoding='utf-8') as f:

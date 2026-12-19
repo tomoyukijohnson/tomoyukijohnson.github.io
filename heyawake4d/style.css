@@ -228,7 +228,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 }
 .help::backdrop { background: rgba(0, 0, 0, 0.45); }
 .help-body { padding: 1rem 1.25rem 1.25rem; line-height: 1.7; font-family: var(--font-text); font-size: 16px; }
-.help-body h2, .help-body h3 { font-family: 'LaTeX JP', 'LM Roman', serif; }
+.help-body h2, .help-body h3 { font-family: 'LaTeX JP', 'LaTeX JP Full', 'LM Roman', serif; }
 .help h2 { margin: 0 0 0.5rem; }
 .help h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
 .help p, .help ul, .help ol { margin: 0.25rem 0; }
@@ -279,7 +279,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 /* the two ways to show the board, side by side (stacked on a phone) */
 .help .views { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.5rem 0 0.3rem; }
 .help .views > div { border: 1px solid var(--box); border-radius: 8px; padding: 0.45rem 0.7rem; }
-.help .views dt { font-family: 'LaTeX JP', 'LM Roman', serif; font-weight: 700; margin-bottom: 0.15rem; }
+.help .views dt { font-family: 'LaTeX JP', 'LaTeX JP Full', 'LM Roman', serif; font-weight: 700; margin-bottom: 0.15rem; }
 .help .views dd { margin: 0; line-height: 1.6; }
 @media (max-width: 520px) { .help .views { grid-template-columns: 1fr; } }
 .help .r2-notes li { margin: 0.15rem 0; }
@@ -294,7 +294,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help[open] { display: flex; flex-direction: column; }
 .help-body { overflow-y: auto; max-height: calc(100dvh - 34px); overscroll-behavior: contain; }
 .help-body > section > h1 { padding-right: 48px; } /* clear of the close button */
-.help .help-title { font-family: 'LaTeX JP', 'LM Roman', serif; font-size: 1.6rem; margin: 0 0 0.25rem; }
+.help .help-title { font-family: 'LaTeX JP', 'LaTeX JP Full', 'LM Roman', serif; font-size: 1.6rem; margin: 0 0 0.25rem; }
 .help .help-intro { margin: 0 0 1rem; }
 .help-close { position: absolute; top: 8px; right: 8px; z-index: 2; background: var(--paper); }
 

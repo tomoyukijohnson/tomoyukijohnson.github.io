@@ -21,7 +21,7 @@
 
 :root {
   color-scheme: light dark;
-  --font-text: 'LaTeX Latin', 'LaTeX JP', serif;
+  --font-text: 'LaTeX Latin', 'LaTeX JP', 'LaTeX JP Full', serif;
   --zw: 0.924715em;                       /* one Japanese character width */
   --xkanjiskip: calc(0.25 * var(--zw));   /* LaTeX's Japanese-Latin space */
   --line: 1.7;
