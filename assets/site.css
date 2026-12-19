@@ -81,6 +81,20 @@ a.back-home {
 }
 a.back-home:hover, a.back-home:focus-visible { background: rgba(127, 127, 127, 0.12); text-decoration: none; outline: none; }
 
+/* "<" back to the article list in the top-left corner of every article,
+   on phones only (computers have the "<<<" at the end and more room) */
+a.back-top { display: none; }
+@media (max-width: 720px) {
+  a.back-top {
+    position: absolute; top: 10px; left: 8px; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border-radius: 12px;
+    font-family: 'LaTeX Latin'; font-size: 30px; line-height: 1;
+    color: inherit; text-decoration: none; transition: background-color 0.15s;
+  }
+  a.back-top:active, a.back-top:focus-visible { background: rgba(127, 127, 127, 0.15); outline: none; }
+}
+
 /* ---- languages (assets/site-lang.js): only the current language is shown ---- */
 html[lang='ja'] [data-l='en'], html[lang='en'] [data-l='ja'] { display: none !important; }
 
