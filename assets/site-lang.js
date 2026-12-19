@@ -22,7 +22,7 @@
   // Japanese readers get the Japanese fonts early; English readers skip them.
   // (The ?v= part is kept in step with fonts/japanese.css by tools/subset_fonts.py.)
   if (lang === 'ja' && document.currentScript) {
-    for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=c45648f80d', '../fonts/harano-aji-subset/gothic.woff2?v=14ec7d7a13']) {
+    for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=8455031d85', '../fonts/harano-aji-subset/gothic.woff2?v=7fc699bb52']) {
       const l = document.createElement('link');
       Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href: new URL(href, document.currentScript.src).href });
       document.head.appendChild(l);
