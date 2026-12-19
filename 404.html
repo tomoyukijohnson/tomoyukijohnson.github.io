@@ -42,6 +42,11 @@
         .nf .maybe { margin-top: 1.2rem; }
         .nf .maybe a { font-weight: 700; color: inherit; text-underline-offset: 0.2em; }
         .nf .go { margin-top: 2.2rem; }
+        .nf .auto { margin-top: 1.6rem; font-size: 0.9rem; color: var(--muted); transition: opacity 0.3s; }
+        .nf .auto b { font-variant-numeric: tabular-nums; color: var(--fg); }
+        .nf .auto button { font: inherit; color: inherit; background: transparent; border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 999px; padding: 0.1rem 0.75rem; margin-left: 0.3rem; cursor: pointer; }
+        .nf .auto button:hover { border-color: #b0b0b0; }
+        .nf .auto.off { opacity: 0; }
         .nf .go a.back { display: inline-block; padding: 0.2rem 1rem; font-size: 3rem; line-height: 1; letter-spacing: -0.04em; color: #007acc; text-decoration: none; border-radius: 12px; transition: background 0.15s; }
         .nf .go a.back:hover { background: rgba(0, 122, 204, 0.08); }
         @media (prefers-color-scheme: dark) { .nf .go a.back { color: #66b3ff; } .nf .go a.back:hover { background: rgba(102, 179, 255, 0.1); } }
@@ -59,6 +64,7 @@
             <p class="why"><span data-l="ja">移動したか、<wbr>削除されたか、<wbr>アドレスが<wbr>違うのかも<wbr>しれません。</span><span data-l="en" lang="en">It may have moved or been removed, or the address may be wrong.</span></p>
             <p><code class="path" id="nf-path"></code></p>
             <p class="maybe" id="nf-maybe" hidden><span data-l="ja">もしかして：</span><span data-l="en" lang="en">Did you mean: </span><a id="nf-link" href="/"></a></p>
+            <p class="auto" id="nf-auto"><span data-l="ja"><b id="nf-sec">3</b> 秒後に記事一覧へ戻ります。</span><span data-l="en" lang="en">Going back to the articles in <b id="nf-sec-en">3</b> s.</span> <button type="button" id="nf-stay"><span data-l="ja">とどまる</span><span data-l="en" lang="en">Stay here</span></button></p>
             <p class="go"><a class="back" href="/" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles">&lt;&lt;&lt;</a></p>
         </main>
     </div>
@@ -86,6 +92,18 @@
                 const d = dist(p, key);
                 if (d < bestD || (d === bestD && !best)) { if (d <= Math.max(1, Math.floor(key.length / 3))) { best = pg; bestD = d; } }
             }
+            // back to the article list after 3 seconds, unless the reader stays
+            let left = 3;
+            const auto = document.getElementById('nf-auto');
+            const timer = setInterval(() => {
+                left--;
+                document.getElementById('nf-sec').textContent = document.getElementById('nf-sec-en').textContent = left;
+                if (left <= 0) { clearInterval(timer); location.href = '/'; }
+            }, 1000);
+            const stay = () => { clearInterval(timer); auto.classList.add('off'); setTimeout(() => { auto.hidden = true; }, 300); };
+            document.getElementById('nf-stay').addEventListener('click', stay);
+            // a reader who picks the suggested page, or copies the address, is not sent away
+            document.getElementById('nf-path').addEventListener('pointerdown', stay);
             if (best) {
                 const a = document.getElementById('nf-link'), en = document.documentElement.lang.startsWith('en');
                 a.href = best[0];

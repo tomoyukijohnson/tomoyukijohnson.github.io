@@ -88,6 +88,11 @@
 .hw-seed svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; opacity: 0.6; }
 .hw-seed:hover svg { opacity: 1; }
 .hw-timer { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hw-clock { display: inline-flex; align-items: center; gap: 0.3rem; }
+.hw-pause { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: border-color 0.15s; }
+.hw-pause:hover { border-color: #b0b0b0; }
+.hw-pause[hidden] { display: none; }
+.hw-pause svg { width: 13px; height: 13px; fill: currentColor; }
 .hw-timer.done { font-weight: 700; }
 .hw-stage { position: relative; }
 /* waiting for a race: the board is hidden behind a countdown */
@@ -157,5 +162,12 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); animation: hw-pop 0.25s ease-out; }
 .paused .hw-start:hover { transform: translate(-50%, -50%) scale(1.04); }
 .hw-start svg { width: 18px; height: 18px; fill: currentColor; }
+/* the 3, 2, 1 after Start */
+.hw-cd { display: none; }
+.counting .hw-start { display: none; }
+.counting .hw-cd { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 4.6rem; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255, 255, 255, 0.9); pointer-events: none; }
+.hw-cd.go { animation: hw-cd 1s ease-out; }
+@keyframes hw-cd { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.9); } }
+@media (prefers-color-scheme: dark) { .counting .hw-cd { text-shadow: 0 0 18px rgba(0, 0, 0, 0.9); } }
 @media (prefers-color-scheme: dark) { .paused .hw-start { background: #f2f2f2; color: #111; } }
 .paused .hw-bar .hw-icon { opacity: 0.3; pointer-events: none; }
