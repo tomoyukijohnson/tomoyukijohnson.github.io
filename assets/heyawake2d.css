@@ -42,3 +42,8 @@
 .hw-rulefig .hw-cell:hover .hw-disc { stroke-width: 0.7; }
 .hw-rulefig .hw-cell.err .hw-disc, .hw-rulefig .hw-cell.err:hover .hw-disc { stroke-width: 2.5; }
 .hw-rf-mark { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* room letter tags (A, B, C), as in the slices view of 4D Heyawake */
+.hw-tag rect { fill: #fff; stroke: var(--room-edge); stroke-width: 0.7; }
+.hw-tag text { fill: var(--room-edge); font-family: 'LM Sans', sans-serif; font-weight: 700; font-size: 8.7px; }
+@media (prefers-color-scheme: dark) { .hw-tag rect { fill: #2b1d16; } }

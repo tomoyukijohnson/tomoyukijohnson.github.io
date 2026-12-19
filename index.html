@@ -133,16 +133,18 @@
         .entry .stretch { color: inherit; text-decoration: none; }
         .entry .stretch::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
         .entry.has-game:hover, .entry.has-game:focus-within { background: var(--hover); }
+        /* date on the left, the game card at the right end of the same line */
+        .meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
+        .meta-row .meta { white-space: nowrap; } /* on a narrow screen the card moves under the date instead */
         .game-card {
             position: relative; z-index: 1;
-            display: inline-flex; align-items: center; gap: .6rem; margin: .7rem 0 0; padding: .45rem .8rem .45rem .5rem;
-            border: 1px solid var(--rule); border-radius: 10px; background: var(--bg, #fafafa);
-            color: inherit; text-decoration: none; font-size: .92rem; transition: border-color .15s;
+            display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .7rem .3rem .4rem;
+            border: 1px solid var(--rule); border-radius: 8px; background: var(--bg);
+            color: inherit; text-decoration: none; font-size: .88rem; white-space: nowrap; transition: border-color .15s;
         }
         .game-card:hover { border-color: #b0b0b0; }
-        .game-card img { width: 26px; height: 26px; display: block; }
-        .game-card small { display: block; color: var(--muted); font-size: .78rem; }
-        .game-card .arr { margin-left: .4rem; }
+        .game-card img { width: 20px; height: 20px; display: block; }
+        .game-card .arr { margin-left: .15rem; }
     </style>
 </head>
 <body>
@@ -158,8 +160,7 @@
                 <div class="entry has-game">
                     <div class="preview preview-heyawake" data-preview="heyawake" aria-hidden="true"></div>
                     <h2 class="entry-title"><a class="stretch" href="article/heyawake/"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></a></h2>
-                    <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
-                    <a class="game-card" href="heyawake4d/"><img src="heyawake4d/icon.svg" alt="" width="26" height="26"><span><span data-l="ja">4次元へやわけで遊ぶ</span><span data-l="en" lang="en">Play 4D Heyawake</span><small data-l="ja">ブラウザで遊べるパズル</small><small data-l="en" lang="en">A puzzle in your browser</small></span><span class="arr" aria-hidden="true">→</span></a>
+                    <div class="meta-row"><p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p><a class="game-card" href="heyawake4d/"><img src="heyawake4d/icon.svg" alt="" width="20" height="20"><span data-l="ja">4次元へやわけで遊ぶ</span><span data-l="en" lang="en">Play 4D Heyawake</span><span class="arr" aria-hidden="true">→</span></a></div>
                 </div>
             </li>
             <li>
