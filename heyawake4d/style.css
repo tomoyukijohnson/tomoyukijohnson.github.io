@@ -245,6 +245,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .fig-pair { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; align-items: center; justify-content: center; } /* all help diagrams are centered */
 .help .cap { display: block; max-width: 34em; margin: 0.1rem auto 0.5rem; text-align: center; font-size: 0.86em; line-height: 1.55; color: var(--cap); text-wrap: balance; } /* figure captions: lines of even length */
 .help [data-lang="ja"] .cap { word-break: keep-all; overflow-wrap: anywhere; } /* Japanese captions break only at the <wbr> phrase marks */
+.help .cap .ph { white-space: nowrap; } /* English captions break only between these phrases */
 .help .slices-svg { width: auto; height: auto; display: inline-block; vertical-align: middle; touch-action: pan-y; } /* the help diagrams scroll with the text; only the game SVG takes pinch and drag */
 .help .slices-svg .cell { cursor: default; }
 .help .fig-mark { fill: none; stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

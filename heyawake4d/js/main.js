@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612191238';
-import { View3D } from './view3d.js?v=202612191238';
-import { SlicesView } from './slices.js?v=202612191238';
-import { t } from './i18n.js?v=202612191238';
-import { FIGURES } from './figures.js?v=202612191238';
+} from './engine.js?v=202612191246';
+import { View3D } from './view3d.js?v=202612191246';
+import { SlicesView } from './slices.js?v=202612191246';
+import { t } from './i18n.js?v=202612191246';
+import { FIGURES } from './figures.js?v=202612191246';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
