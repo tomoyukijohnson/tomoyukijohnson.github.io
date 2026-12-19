@@ -82,7 +82,7 @@ a.back-home {
 a.back-home:hover, a.back-home:focus-visible { background: rgba(127, 127, 127, 0.12); text-decoration: none; outline: none; }
 
 /* Phones: a bar fixed to the top of every article (assets/top-bar.js), with
-   a round "<" back button that is always there, and a small copy of the title
+   a round back button (chevron icon) that is always there, and a small copy of the title
    that fades in on a frosted background once the big title has scrolled away.
    Computers have the "<<<" at the end of the article and more room. */
 a.back-top, .top-bar { display: none; }
@@ -105,7 +105,7 @@ a.back-top, .top-bar { display: none; }
     display: flex; align-items: center; justify-content: center; flex: none;
     width: 44px; height: 44px; border-radius: 50%; box-sizing: border-box;
     pointer-events: auto; text-decoration: none; color: var(--fg);
-    font-family: 'LaTeX Latin'; font-size: 26px; line-height: 1; padding-right: 2px;
+    padding-right: 2px; /* the chevron's weight sits left of center */
     background: color-mix(in srgb, var(--bg) 75%, transparent);
     -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
     border: 1px solid rgba(127, 127, 127, 0.28);
