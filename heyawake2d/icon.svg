@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- 2D Heyawake icon: the smiling 4D icon drawn on peach rooms, like the 2D game -->
+  <style>
+    .frame { fill: #ffffff; stroke: #111111; }
+    .room { fill: #FBE3D6; stroke: #B0603A; }
+    .u { fill: #cfe5f7; stroke: #595959; }
+    .b { fill: #1b1b1b; }
+    @media (prefers-color-scheme: dark) {
+      .frame { fill: #262626; stroke: #f2f2f2; }
+      .room { fill: #5C3B2C; stroke: #E0956B; }
+      .u { fill: #b7d2ea; stroke: #a0a0a0; }
+      .b { fill: #f2f2f2; }
+    }
+  </style>
+  <rect class="frame" x="1.5" y="1.5" width="29" height="29" rx="7" stroke-width="2"/>
+  <g stroke-width="0.7">
+    <rect class="room" x="4.6" y="4.6" width="8.8" height="22.8" rx="3"/>
+    <rect class="room" x="11.6" y="4.6" width="15.8" height="8.8" rx="3" transform="translate(0.0 0)"/>
+    <rect class="room" x="11.6" y="11.6" width="15.8" height="15.8" rx="3"/>
+  </g>
+  <g stroke-width="0.8">
+    <circle class="b" cx="9" cy="9" r="3.6"/>
+    <circle class="u" cx="16" cy="9" r="3.1"/>
+    <circle class="b" cx="23" cy="9" r="3.6"/>
+    <circle class="u" cx="9" cy="16" r="3.1"/>
+    <circle class="u" cx="16" cy="16" r="3.1"/>
+    <circle class="u" cx="23" cy="16" r="3.1"/>
+    <circle class="u" cx="9" cy="23" r="3.1"/>
+    <circle class="b" cx="16" cy="23" r="3.6"/>
+    <circle class="u" cx="23" cy="23" r="3.1"/>
+  </g>
+</svg>

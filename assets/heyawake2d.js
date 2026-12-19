@@ -1,16 +1,42 @@
-// A playable 2D Heyawake for the Heyawake article, drawn like the home page preview.
-// Every "new puzzle" is generated here in the browser:
-//   1. split a 6 x 6 board into rectangular rooms,
+// A playable 2D Heyawake, drawn like the home page preview: the small game in the Heyawake
+// article, and the full game on heyawake2d/ (levels, seeds, compete mode).
+// Every puzzle is generated here in the browser, from a seed:
+//   1. split the board into rectangular rooms,
 //   2. place black cells (never touching, white cells all connected, no white run across 3 rooms),
-//   3. give the rooms their numbers, then drop some numbers while the puzzle can still be
-//      solved with simple rules alone (no guessing). Solving by sound deductions only means the
-//      solution is also the only one.
-// Put <div data-heyawake2d></div> in a page, with assets/heyawake2d.css.
+//   3. give the rooms their numbers, then drop numbers while the puzzle can still be solved by
+//      sure deductions (simple rules; on the hard level also one assumption at a time). Solving
+//      by sure deductions only means the solution is also the only one.
+// The same seed and level give the same puzzle on every device.
+// Put <div data-heyawake2d></div> in a page (data-heyawake2d="page" for the full game),
+// with assets/heyawake2d.css.
 (() => {
-  const W = 6, H = 6, N = W * H;
   const UNK = -1, WHITE = 0, BLACK = 1;
   const D = 40, PAD = 20, CR = 13, RPAD = 15, M = 8; // whole numbers: a 6 x 6 board is 256 x 256
   const NS = 'http://www.w3.org/2000/svg';
+
+  // the levels: board size, how many numbers may go, and whether one assumption at a time is allowed
+  const LEVELS = {
+    easy: { W: 6, H: 6, drop: 1 / 3, trial: false, i: 0 },
+    normal: { W: 8, H: 8, drop: 1 / 2, trial: false, i: 1 },
+    hard: { W: 8, H: 8, drop: 1, trial: true, i: 2 },
+  };
+  // a small seeded random number generator, so a seed always makes the same puzzle
+  const mulberry32 = (a) => () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const hash = (n) => {
+    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b); n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+    return (n ^ (n >>> 16)) >>> 0;
+  };
+
+  const engines = {};
+  const engineFor = (W, H) => (engines[W + 'x' + H] ||= engine(W, H));
+  function engine(W, H) {
+  const N = W * H;
+  let rng = Math.random;
 
   const nbrs = Array.from({ length: N }, (_, i) => {
     const x = i % W, y = (i / W) | 0, out = [];
@@ -20,7 +46,7 @@
     if (y < H - 1) out.push(i + W);
     return out;
   });
-  const rnd = (n) => Math.floor(Math.random() * n);
+  const rnd = (n) => Math.floor(rng() * n);
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // ---- rooms: rectangles, filled from the top left ----
@@ -36,7 +62,7 @@
       for (let w = 1; w <= maxW; w++) for (let h = 1; h <= Math.min(4, H - y); h++) {
         let free = true;
         for (let yy = y; yy < y + h && free; yy++) for (let xx = x; xx < x + w; xx++) if (roomOf[yy * W + xx] >= 0) { free = false; break; }
-        if (!free || w * h > 6 || (w * h === 1 && Math.random() < 0.6)) continue;
+        if (!free || w * h > 6 || (w * h === 1 && rng() < 0.6)) continue;
         sizes.push([w, h]);
       }
       const [w, h] = sizes.length ? sizes[rnd(sizes.length)] : [1, 1];
@@ -82,9 +108,31 @@
 
   // ---- the solver: simple rules only, each one a sure deduction ----
   // returns { st, steps } with st fully decided when solved, or null on a contradiction
-  function solve(pz) {
+  function solve(pz, trial = false, from = null) {
+    const res = propagate(pz, from ? Int8Array.from(from) : new Int8Array(N).fill(UNK));
+    if (!res || !trial) return res;
+    // one assumption at a time: a cell whose color leads to a contradiction has the other color
+    let st = res.st;
+    for (let more = true; more && st.some((v) => v === UNK);) {
+      more = false;
+      for (let i = 0; i < N && !more; i++) {
+        if (st[i] !== UNK) continue;
+        for (const [v, other] of [[BLACK, WHITE], [WHITE, BLACK]]) {
+          const t = Int8Array.from(st); t[i] = v;
+          if (propagate(pz, t)) continue;
+          const u = Int8Array.from(st); u[i] = other;
+          const r = propagate(pz, u);
+          if (!r) return null;
+          st = r.st; more = true; break;
+        }
+      }
+    }
+    if (st.every((v) => v !== UNK) && check(pz, st).length) return null;
+    return { st };
+  }
+  // the simple rules, from the board st (changed in place)
+  function propagate(pz, st) {
     const { rooms, roomOf, spans } = pz;
-    const st = new Int8Array(N).fill(UNK);
     let steps = 0;
     const set = (i, v) => { if (st[i] === v) return true; if (st[i] !== UNK) return false; st[i] = v; steps++; return true; };
     for (let round = 0; round < 200; round++) {
@@ -166,10 +214,11 @@
   }
 
   // ---- a new easy puzzle ----
-  function generate() {
+  function generate(random, level) {
+    rng = random;
     for (let tries = 0; tries < 400; tries++) {
       const { rooms, roomOf } = makeRooms();
-      if (rooms.length < 9 || rooms.length > 15) continue;
+      if (rooms.length < Math.ceil(N * 0.25) || rooms.length > Math.floor(N * 0.42)) continue;
       const spans = makeSpans(roomOf);
       // black cells: first one in every run that would cross 3 rooms, then some more at random,
       // never touching and never cutting the white cells apart (a few tries for these rooms)
@@ -188,7 +237,7 @@
           s[c] = BLACK;
         }
         if (!ok) continue;
-        for (const c of shuffle([...Array(N).keys()])) if (Math.random() < 0.45 && canBlack(s, c)) s[c] = BLACK;
+        for (const c of shuffle([...Array(N).keys()])) if (rng() < 0.45 && canBlack(s, c)) s[c] = BLACK;
         st = s;
       }
       if (!st) continue;
@@ -197,16 +246,19 @@
       if (check(pz, st).length) continue;
       const first = solve(pz);
       if (!first || first.st.some((v, i) => v !== st[i])) continue;
-      // easy: drop up to a third of the numbers, only where the puzzle stays solvable
+      // drop numbers (up to the level's share), only where the puzzle stays solvable
       let dropped = 0;
       for (const r of shuffle([...rooms])) {
-        if (dropped >= Math.floor(rooms.length / 3)) break;
+        if (dropped >= Math.floor(rooms.length * level.drop)) break;
         const k = r.clue; r.clue = null;
-        const res = solve(pz);
+        let res = solve(pz); // the simple rules first: much faster
+        if (level.trial && res && res.st.some((v) => v === UNK)) res = solve(pz, true, res.st);
         if (res && res.st.every((v, i) => v === st[i])) dropped++;
         else r.clue = k;
       }
-      return { ...pz, solution: st };
+      // the hard level needs at least one assumption
+      if (level.trial && tries < 8 && solve(pz).st.every((v) => v !== UNK)) continue;
+      return { ...pz, W, H, N, solution: st };
     }
     return null;
   }
@@ -273,10 +325,63 @@
     }
     // 5. a black cell here would wall white cells off
     for (let i = 0; i < N; i++) if (st[i] === UNK && !whitesConnected(st, i)) return H0({ kind: 'r2', cells: [i], to: WHITE, why: [i], trap: trapOf(st, i) });
-    // nothing simple left: give one cell of the answer
+    // 6. one assumption: a color that leads to a contradiction
+    for (let i = 0; i < N; i++) if (st[i] === UNK) {
+      for (const v of [BLACK, WHITE]) {
+        const t = Int8Array.from(st); t[i] = v;
+        if (!propagate(pz, t)) return H0({ kind: v === BLACK ? 'tryB' : 'tryW', cells: [i], to: v === BLACK ? WHITE : BLACK, why: [i] });
+      }
+    }
+    // nothing left: give one cell of the answer
     const i = st.findIndex((v) => v === UNK);
     return H0({ kind: 'give', cells: [i], to: solution[i] });
   }
+
+  return { W, H, N, nbrs, generate, solve, check, findHint };
+  }
+
+  // a puzzle from a seed number and a level: the same on every device
+  const puzzleFor = (id, lv) => {
+    const L = LEVELS[lv], E = engineFor(L.W, L.H);
+    for (let k = 0; ; k++) {
+      const pz = E.generate(mulberry32(hash(id * 3 + L.i + k * 7919)), L);
+      if (pz) return pz;
+    }
+  };
+
+  // ---- seeds: an adjective, a noun and a number, in Japanese or English (the same puzzle) ----
+  const ADJ = [['red', 'あかい'], ['blue', 'あおい'], ['white', 'しろい'], ['black', 'くろい'], ['big', 'おおきい'], ['small', 'ちいさい'],
+    ['long', 'ながい'], ['short', 'みじかい'], ['new', 'あたらしい'], ['old', 'ふるい'], ['hot', 'あつい'], ['cold', 'つめたい'],
+    ['sweet', 'あまい'], ['spicy', 'からい'], ['fast', 'はやい'], ['slow', 'おそい'], ['high', 'たかい'], ['low', 'ひくい'],
+    ['bright', 'あかるい'], ['dark', 'くらい'], ['quiet', 'しずかな'], ['lively', 'にぎやかな'], ['round', 'まるい'], ['soft', 'やわらかい'],
+    ['hard', 'かたい'], ['light', 'かるい'], ['heavy', 'おもい'], ['happy', 'たのしい'], ['cute', 'かわいい'], ['strong', 'つよい'],
+    ['weak', 'よわい'], ['kind', 'やさしい']];
+  const NOUN = [['cat', 'ねこ'], ['dog', 'いぬ'], ['bird', 'とり'], ['fish', 'さかな'], ['bear', 'くま'], ['fox', 'きつね'],
+    ['rabbit', 'うさぎ'], ['frog', 'かえる'], ['turtle', 'かめ'], ['monkey', 'さる'], ['deer', 'しか'], ['horse', 'うま'],
+    ['cow', 'うし'], ['mouse', 'ねずみ'], ['owl', 'ふくろう'], ['squid', 'いか'], ['octopus', 'たこ'], ['crab', 'かに'],
+    ['bee', 'はち'], ['ant', 'あり'], ['moon', 'つき'], ['star', 'ほし'], ['sky', 'そら'], ['sea', 'うみ'],
+    ['mountain', 'やま'], ['river', 'かわ'], ['flower', 'はな'], ['rain', 'あめ'], ['snow', 'ゆき'], ['wind', 'かぜ'],
+    ['cloud', 'くも'], ['stone', 'いし']];
+  const SEEDS = ADJ.length * NOUN.length * 100;
+  const seedText = (id, l) => {
+    const n = id % 100, w = Math.floor(id / 100), a = ADJ[Math.floor(w / NOUN.length)], b = NOUN[w % NOUN.length];
+    return l === 'en' ? `${a[0]}-${b[0]}-${n}` : `${a[1]} ${b[1]} ${n}`;
+  };
+  // read a seed typed in either language: full-width digits, katakana and any separators are fine
+  const parseSeed = (str) => {
+    let s = String(str).normalize('NFKC').toLowerCase().trim()
+      .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    const m = s.match(/(\d{1,2})\s*$/);
+    if (!m) return null;
+    const words = s.slice(0, m.index).replace(/[\s\-_・、，,.。／/]+/g, '');
+    for (const l of [0, 1]) for (let a = 0; a < ADJ.length; a++) {
+      if (!words.startsWith(ADJ[a][l])) continue;
+      const n = NOUN.findIndex((x) => x[l] === words.slice(ADJ[a][l].length));
+      if (n >= 0) return (a * NOUN.length + n) * 100 + Number(m[1]);
+    }
+    return null;
+  };
+  const randomSeed = () => Math.floor(Math.random() * SEEDS);
 
   // the messages: "|" marks where a line may break, so every line ends at a natural pause
   const HINT = {
@@ -291,6 +396,8 @@
       waysB: '太枠の部屋に|黒マスを {k} 個|置く方法を|全部考えると、|黄色のマスは|どの置き方でも|黒になります。',
       waysW: '太枠の部屋に|黒マスを {k} 個|置く方法を|全部考えると、|黄色のマスは|どの置き方でも|白になります。',
       r2: '点線のマスを|黒にすると、|黄色く光った部分の|白マスが|閉じ込められて|しまいます。|なので、|このマスは|白です。',
+      tryB: '点線のマスを|黒と仮定して|ルールを当てはめていくと、|矛盾が起きます。|なので、|このマスは|白です。',
+      tryW: '点線のマスを|白と仮定して|ルールを当てはめていくと、|矛盾が起きます。|なので、|このマスは|黒です。',
       give: '簡単な手がかりが|見つからないので、|1 マスだけ|答えを|入れました。',
     },
     en: {
@@ -304,6 +411,8 @@
       waysB: 'In every way|of placing {k} black cells|in the outlined room,|the highlighted cells|are black.',
       waysW: 'In every way|of placing {k} black cells|in the outlined room,|the highlighted cells|are white.',
       r2: 'If the circled cell|were black,|the white cells|in the flashing area|would be shut in.|So it is white.',
+      tryB: 'If the circled cell|were black,|following the rules|leads to a contradiction.|So it is white.',
+      tryW: 'If the circled cell|were white,|following the rules|leads to a contradiction.|So it is black.',
       give: 'No simple step left,|so one cell|of the solution|was filled in.',
     },
   };
@@ -314,11 +423,22 @@
       confirm: '正解を表示しますか？\n今の盤面は消えます。',
       // the icons: a name, and what the button does in a few words (shown on hover)
       undo: '取り消し', reset: 'リセット', hint: 'ヒント', check: 'チェック', answer: '正解',
+      // the full game (heyawake2d/): levels, seeds, compete mode
+      lv: { easy: 'かんたん', normal: 'ふつう', hard: 'むずかしい' }, making: '問題を|作っています…', solvedIn: '正解です！|{t}',
+      seedK: 'シード', seedPh: '例：あかいねこ42', go: '遊ぶ', badSeed: 'シードが|読み取れません。', copied: 'コピーしました',
+      link: 'この問題のリンクをコピー', race: '対戦', quit: 'やめる', result: '結果をコピー', startAt: '{t} に開始',
+      waitNote: '同じ難易度で|「対戦」を押した人と、|同じ問題で|同時に始まります。', raceOn: '対戦中は|ヒントと正解を|使えません。',
+      resultText: '2D へやわけ 対戦（{lv}・{at} 開始）{t}',
       tip: { undo: '1\u2005手戻す', reset: '盤面を空にする', hint: '次の\u20051\u2005手を理由つきで', check: '間違いを探す', answer: '答えを見る' } },
     en: { fresh: 'New puzzle', solved: 'Solved!', good: 'No rule broken|so far.', shown: 'Solution shown.',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
       confirm: 'Show the solution?\nYour board will be replaced.',
       undo: 'Undo', reset: 'Reset', hint: 'Hint', check: 'Check', answer: 'Solution',
+      lv: { easy: 'Easy', normal: 'Normal', hard: 'Hard' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
+      seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
+      link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit', result: 'Copy result', startAt: 'Starts at {t}',
+      waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.', raceOn: 'Hints and the solution|are off while competing.',
+      resultText: '2D Heyawake race ({lv}, started {at}): {t}',
       tip: { undo: 'Undo one move', reset: 'Clear the board', hint: 'Next step, with the reason', check: 'Find mistakes', answer: 'See the answer' } },
   };
   // a message as phrases that never break inside: lines break only between them
@@ -335,25 +455,68 @@
     answer: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   };
 
+  // the clock everyone races by: this device's clock, corrected by the server's when it is clearly off
+  let clockOffset = 0, clockChecked = false;
+  const now = () => Date.now() + clockOffset;
+  const syncClock = async () => {
+    if (clockChecked) return;
+    clockChecked = true;
+    try {
+      const t0 = Date.now();
+      const r = await fetch(location.pathname + '?clock=' + t0, { method: 'HEAD', cache: 'no-store' });
+      const t1 = Date.now(), d = Date.parse(r.headers.get('date'));
+      // the Date header counts whole seconds: only a clock more than 1.5 s off is corrected
+      if (!isNaN(d) && Math.abs(d + 500 - (t0 + t1) / 2) > 1500) clockOffset = d + 500 - (t0 + t1) / 2;
+    } catch (e) { /* offline: the device clock */ }
+  };
+  const fmt = (ms) => { const t = Math.max(0, Math.floor(ms / 100)); return `${Math.floor(t / 600)}:${String(Math.floor(t / 10) % 60).padStart(2, '0')}.${t % 10}`; };
+  const clockText = (ms) => new Date(ms - clockOffset).toTimeString().slice(0, 8);
+  const LINK = '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>';
+
   function run(el) {
-    let pz = null, st = null, undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
+    const page = el.dataset.heyawake2d === 'page';
+    const params = new URLSearchParams(location.search);
+    let level = page && LEVELS[params.get('d')] ? params.get('d') : 'easy';
+    let pz = null, st = null, W = 6, H = 6, N = 36, E = null, seedId = 0;
+    let undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
     let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
-    el.innerHTML = `<div class="hw-board"></div><div class="hw-bar">` +
-      `<button type="button" class="hw-text" data-act="fresh"></button>` +
+    let mode = 'solo', startAt = 0, endAt = 0, shown = false, raceStart = 0, raceReady = false, raceToken = 0, copiedAt = 0;
+    el.innerHTML =
+      (page ? '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + '</div>' +
+        `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-timer">0:00.0</span></div>` : '') +
+      '<div class="hw-stage"><div class="hw-board"></div>' +
+      (page ? '<div class="hw-cover" aria-live="polite"><b class="hw-count"></b><span class="hw-at"></span><span class="hw-note"></span></div>' : '') + '</div>' +
+      '<div class="hw-bar"><button type="button" class="hw-text" data-act="fresh"></button>' +
+      (page ? '<button type="button" class="hw-text hw-result" data-act="result" hidden></button>' : '') +
       Object.entries(ICONS).map(([k, svg]) => `<button type="button" class="hw-icon" data-act="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`).join('') + '</div>' +
       // the message opens under the buttons, so the buttons never move
-      '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>';
-    const board = el.querySelector('.hw-board'), msgEl = el.querySelector('.hw-msg');
+      '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>' +
+      (page ? '<div class="hw-row2"><button type="button" class="hw-text hw-race" data-act="race"></button><form class="hw-seedform"><svg class="hw-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5M14 9l2 2"/></svg><input type="text" name="seed" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></form></div>' : '');
+    const board = el.querySelector('.hw-board'), msgEl = el.querySelector('.hw-msg'), timerEl = el.querySelector('.hw-timer');
+    const q = (sel) => el.querySelector(sel);
 
     const label = () => {
-      const t = TEXT[lang()];
-      el.querySelectorAll('[data-act]').forEach((b) => {
-        if (b.classList.contains('hw-icon')) { b.dataset.tip = t.tip[b.dataset.act]; b.setAttribute('aria-label', `${t[b.dataset.act]}: ${t.tip[b.dataset.act]}`); }
-        else b.textContent = t[b.dataset.act];
+      const l = lang(), t = TEXT[l];
+      el.querySelectorAll('.hw-bar [data-act], .hw-race').forEach((b) => {
+        const a = b.dataset.act;
+        if (b.classList.contains('hw-icon')) { b.dataset.tip = t.tip[a]; b.setAttribute('aria-label', `${t[a]}: ${t.tip[a]}`); }
+        else b.textContent = a === 'race' && mode !== 'solo' ? t.quit : t[a];
       });
-      const h = HINT[lang()];
-      const text = !msg ? '' : msg.hint ? h[msg.hint].replace('{k}', msg.k) : Array.isArray(msg) ? msg.map((k) => t[k]).join(lang() === 'en' ? ' |' : '|') : t[msg];
-      msgEl.innerHTML = phrases(text, lang());
+      if (page) {
+        el.querySelectorAll('[data-lv]').forEach((b) => { b.textContent = t.lv[b.dataset.lv]; b.setAttribute('aria-pressed', b.dataset.lv === level); });
+        q('.hw-seed-k').textContent = Date.now() - copiedAt < 1500 ? t.copied : t.seedK;
+        q('.hw-seed b').textContent = seedText(seedId, l);
+        q('.hw-seed').title = t.link;
+        q('.hw-seedform input').placeholder = t.seedPh;
+        q('.hw-seedform button').setAttribute('aria-label', t.go);
+        q('.hw-seedform input').setAttribute('aria-label', t.seedK);
+        q('.hw-at').textContent = mode === 'wait' && raceReady ? t.startAt.replace('{t}', clockText(raceStart)) : '';
+        q('.hw-note').innerHTML = phrases(t.waitNote, l);
+      }
+      const h = HINT[l];
+      const text = !msg ? '' : msg.hint ? h[msg.hint].replace('{k}', msg.k) : msg.key ? t[msg.key].replace('{t}', msg.t)
+        : Array.isArray(msg) ? msg.map((k) => t[k]).join(l === 'en' ? ' |' : '|') : t[msg];
+      msgEl.innerHTML = phrases(text, l);
       msgEl.className = 'hw-msg ' + msgKind;
       const wrap = msgEl.parentElement;
       if (text && text !== wrap.dataset.text) { wrap.classList.remove('on'); void wrap.offsetWidth; } // a new message opens again
@@ -408,39 +571,112 @@
 
     const say = (m, kind = '') => { msg = m; msgKind = kind; label(); };
     const clearMarks = () => { marks = new Set(); badRooms = new Set(); why = new Set(); whyRoom = -1; trap = []; fresh = new Set(); clearTimeout(hintTimer); };
-    const solvedNow = () => st.every((v) => v !== UNK) && !check(pz, st).length;
+    const solvedNow = () => st.every((v) => v !== UNK) && !E.check(pz, st).length;
+    // the link to a puzzle carries its level and seed (in English words: plain letters in the address)
+    const urlFor = (full) => {
+      const p = new URLSearchParams(location.search);
+      p.set('d', level); p.set('s', seedText(seedId, 'en')); p.delete('clock');
+      return (full ? location.origin : '') + location.pathname + '?' + p.toString();
+    };
+    const setMode = (m) => {
+      mode = m;
+      el.classList.toggle('racing', m !== 'solo');
+      el.classList.toggle('waiting', m === 'wait');
+      if (page) q('.hw-result').hidden = true;
+    };
 
-    const newPuzzle = () => {
-      pz = generate();
-      st = new Int8Array(N).fill(UNK); undo = []; clearMarks(); say('');
+    const newPuzzle = (id = randomSeed()) => {
+      seedId = id;
+      pz = puzzleFor(id, level); ({ W, H, N } = pz); E = engineFor(W, H);
+      st = new Int8Array(N).fill(UNK); undo = []; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
+      if (page) {
+        el.style.setProperty('--hw-max', `${W === 6 ? 360 : 440}px`);
+        history.replaceState(null, '', urlFor(false));
+      }
       draw();
     };
+    // making a hard puzzle takes a moment: say so first
+    const load = (id, then) => {
+      if (LEVELS[level].trial) { say('making'); setTimeout(() => { newPuzzle(id); then?.(); }, 30); }
+      else { newPuzzle(id); then?.(); }
+    };
+    const finish = () => {
+      endAt = now();
+      if (!page) return say(shown ? 'shown' : 'solved', 'ok');
+      say(shown ? 'shown' : { key: 'solvedIn', t: fmt(endAt - startAt) }, 'ok');
+      if (mode === 'race') q('.hw-result').hidden = false;
+    };
+
+    // compete: everyone who presses it on the same level gets the same puzzle, starting together
+    // when the clock next shows 0 or 30 seconds
+    const startRace = async () => {
+      setMode('wait'); say(''); raceReady = false;
+      const token = ++raceToken;
+      await syncClock();
+      if (token !== raceToken || mode !== 'wait') return; // quit while the clock was checked
+      raceStart = Math.ceil((now() + 1) / 30000) * 30000;
+      load(hash(raceStart / 30000) % SEEDS, () => { setMode('wait'); startAt = raceStart; raceReady = true; label(); tick(); });
+    };
+    const tick = () => {
+      if (!page || !pz) return;
+      if (mode === 'wait' && !raceReady) q('.hw-count').textContent = '…';
+      else if (mode === 'wait') {
+        const left = raceStart - now();
+        q('.hw-count').textContent = Math.max(1, Math.ceil(left / 1000));
+        if (left <= 0) { setMode('race'); startAt = raceStart; say('raceOn'); label(); }
+      }
+      timerEl.textContent = mode === 'wait' ? '0:00.0' : fmt((endAt || now()) - startAt);
+      timerEl.classList.toggle('done', !!endAt);
+      if (copiedAt && Date.now() - copiedAt > 1500) { copiedAt = 0; label(); }
+    };
+    if (page) setInterval(tick, 100);
 
     board.addEventListener('click', (e) => {
       const g = e.target.closest('.hw-cell');
-      if (!g || !pz) return;
+      if (!g || !pz || mode === 'wait' || endAt) return;
       const i = Number(g.dataset.i);
       // tap: undecided -> black -> white -> undecided, as in 4D Heyawake
       const next = st[i] === UNK ? BLACK : st[i] === BLACK ? WHITE : UNK;
       undo.push([i, st[i]]);
       st[i] = next;
       clearMarks();
-      say(solvedNow() ? 'solved' : '', solvedNow() ? 'ok' : '');
+      say('');
+      if (solvedNow()) finish();
       draw();
     });
-    el.querySelector('.hw-bar').addEventListener('click', (e) => {
+    const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; } };
+    el.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => {
+      if (mode !== 'solo' || b.dataset.lv === level) return;
+      level = b.dataset.lv; load();
+    }));
+    q('.hw-seedform')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = e.target.seed, id = parseSeed(input.value);
+      if (id === null) return say('badSeed', 'err');
+      input.value = ''; input.blur(); load(id);
+    });
+    el.addEventListener('click', async (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
-      if (!act) return;
-      if (act === 'fresh') newPuzzle();
+      if (!act || mode === 'wait' && act !== 'race') return;
+      if (act === 'link') { if (await copy(urlFor(true))) { copiedAt = Date.now(); label(); } return; }
+      if (act === 'race') { if (mode === 'solo') startRace(); else { raceToken++; setMode('solo'); load(); } return; }
+      if (act === 'result') {
+        const t = TEXT[lang()];
+        const text = t.resultText.replace('{lv}', t.lv[level]).replace('{at}', clockText(raceStart).slice(0, 5)).replace('{t}', fmt(endAt - startAt)) + '\n' + urlFor(true);
+        if (await copy(text)) { e.target.textContent = t.copied; setTimeout(label, 1500); }
+        return;
+      }
+      if (act === 'fresh') load();
+      if (endAt && act !== 'fresh') return; // a solved board stays as it is
       if (act === 'undo' && undo.length) {
         const u = undo.pop();
         for (const [i, v] of (Array.isArray(u[0]) ? u : [u]).reverse()) st[i] = v;
         clearMarks(); say(''); draw();
       }
-      if (act === 'hint') {
+      if (act === 'hint' && mode === 'solo') {
         // first the reason (a dashed ring, a bold room outline, the flashing area), then the cells it decides
         clearMarks();
-        const h = findHint(pz, st);
+        const h = E.findHint(pz, st);
         why = new Set(h.why); whyRoom = h.room; trap = h.trap;
         say({ hint: h.kind, k: h.k }, h.kind === 'wrong' ? 'err' : 'hint');
         draw();
@@ -448,18 +684,20 @@
           undo.push(h.cells.map((i) => [i, st[i]]));
           for (const i of h.cells) st[i] = h.to;
           trap = []; fresh = new Set(h.cells);
-          if (solvedNow()) say('solved', 'ok');
+          if (solvedNow()) finish();
           draw();
         }, h.trap.length ? 1500 : 700);
       }
       if (act === 'reset') { undo = []; st.fill(UNK); clearMarks(); say(''); draw(); }
-      if (act === 'answer' && !confirm(TEXT[lang()].confirm)) return;
-      if (act === 'answer') { undo = []; st = Int8Array.from(pz.solution); clearMarks(); say('shown', 'ok'); draw(); }
+      if (act === 'answer' && mode === 'solo') {
+        if (!confirm(TEXT[lang()].confirm)) return;
+        undo = []; st = Int8Array.from(pz.solution); clearMarks(); shown = true; finish(); draw();
+      }
       if (act === 'check') {
         clearMarks();
         // only decided cells are judged: an undecided cell is never counted as a mistake
         const decided = Int8Array.from(st, (v) => (v === UNK ? WHITE : v));
-        const res = check(pz, decided).filter((r) => {
+        const res = E.check(pz, decided).filter((r) => {
           if (r.rule === 3) return pz.rooms[r.room].cells.filter((c) => st[c] === BLACK).length > pz.rooms[r.room].clue
             || pz.rooms[r.room].cells.every((c) => st[c] !== UNK);
           if (r.rule === 2 || r.rule === 4) return r.cells.every((c) => st[c] !== UNK);
@@ -467,13 +705,14 @@
         });
         for (const r of res) { r.cells.forEach((c) => marks.add(c)); if (r.rule === 3) badRooms.add(r.room); }
         const rules = [...new Set(res.map((r) => r.rule))].sort();
-        if (solvedNow()) say('solved', 'ok');
-        else say(rules.length ? rules.map((n) => 'r' + n) : 'good', rules.length ? 'err' : 'ok');
+        say(rules.length ? rules.map((n) => 'r' + n) : 'good', rules.length ? 'err' : 'ok');
         draw();
       }
     });
-    newPuzzle();
+    const first = page && params.get('s') !== null ? parseSeed(params.get('s')) : null;
+    if (page) load(first ?? undefined); else newPuzzle();
   }
 
+  globalThis.Heyawake2D = { LEVELS, puzzleFor, seedText, parseSeed, engineFor, SEEDS }; // for tests
   for (const el of document.querySelectorAll('[data-heyawake2d]')) run(el);
 })();

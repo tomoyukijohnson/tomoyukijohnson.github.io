@@ -6,7 +6,7 @@
 @media (prefers-color-scheme: dark) {
   .hw2d, .hw-rulefig, .assume-fig, .assume-legend { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
 }
-.hw-board svg { display: block; width: 100%; max-width: 326px; height: auto; margin: 0 auto; touch-action: manipulation; }
+.hw-board svg { display: block; width: 100%; max-width: var(--hw-max, 326px); height: auto; margin: 0 auto; touch-action: manipulation; }
 .hw-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }
 .hw-room { fill: var(--room); stroke: var(--room-edge); stroke-width: 1; }
 .hw-room.bad { stroke: var(--err); stroke-width: 2.5; }
@@ -76,3 +76,57 @@
   .hw-bar .hw-icon[data-tip]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.25s; }
 }
 @media (prefers-color-scheme: dark) { .hw-bar .hw-icon[data-tip]::after { background: #eee; color: #111; } }
+
+/* ---- the full game (heyawake2d/): levels, seed and timer, compete mode ---- */
+.hw-levels { display: flex; justify-content: center; gap: 0; margin: 0 auto 0.8rem; width: max-content; border: 1px solid var(--box); border-radius: 999px; padding: 2px; }
+.hw-levels button { font: inherit; font-size: 0.88rem; color: inherit; background: transparent; border: 0; border-radius: 999px; padding: 0.28rem 0.95rem; cursor: pointer; }
+.hw-levels button[aria-pressed='true'] { background: var(--room); color: inherit; font-weight: 700; }
+.hw-status { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; max-width: var(--hw-max, 326px); margin: 0 auto 0.3rem; font-size: 0.88rem; }
+.hw-seed { font: inherit; color: inherit; background: transparent; border: 0; padding: 0.2rem 0.1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
+.hw-seed-k { color: var(--muted, #6b6b6b); }
+.hw-seed b { white-space: nowrap; }
+.hw-seed svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; opacity: 0.6; }
+.hw-seed:hover svg { opacity: 1; }
+.hw-timer { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hw-timer.done { font-weight: 700; }
+.hw-stage { position: relative; }
+/* waiting for a race: the board is hidden behind a countdown */
+.hw-cover { display: none; }
+.waiting .hw-board { visibility: hidden; }
+.waiting .hw-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; position: absolute; inset: 0; text-align: center; }
+.hw-count { font-size: 3.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.hw-at { font-weight: 700; }
+.hw-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; text-wrap: balance; }
+.hw-note .ph { white-space: nowrap; }
+.racing .hw-bar [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-bar [data-act='answer'], .racing .hw-seedform { display: none; }
+.racing .hw-levels button { pointer-events: none; opacity: 0.55; }
+.waiting .hw-bar .hw-icon { display: none; }
+.hw-row2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+.hw-row2 .hw-race { font: inherit; font-size: 0.88rem; color: inherit; cursor: pointer; padding: 0.3rem 1rem; border-radius: 999px; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
+/* the seed field: one soft pill with a key icon and a round go button inside */
+.hw-seedform { position: relative; display: flex; align-items: center; width: 17.5rem; max-width: 100%; height: 2.4rem; padding: 0 0.3rem 0 0.75rem; gap: 0.45rem;
+  border-radius: 999px; background: rgba(127, 127, 127, 0.1); border: 1px solid transparent; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s; box-sizing: border-box; }
+.hw-seedform:focus-within { background: transparent; border-color: var(--room-edge); box-shadow: 0 0 0 3px color-mix(in srgb, var(--room-edge) 22%, transparent); }
+.hw-seedform .hw-key { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; opacity: 0.5; }
+.hw-seedform input { flex: 1; min-width: 0; height: 100%; font: inherit; font-size: 0.9rem; color: inherit; background: transparent; border: 0; outline: none; padding: 0; }
+.hw-seedform input::placeholder { color: var(--muted, #6b6b6b); opacity: 0.85; }
+.hw-seedform button { flex: none; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #111; color: #fff; cursor: pointer; transition: transform 0.15s; }
+.hw-seedform button:hover { transform: translateX(1px); }
+.hw-seedform button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-color-scheme: dark) { .hw-seedform button { background: #f2f2f2; color: #111; } }
+/* a chip under the article's game, to the full 2D page */
+.hw-more { text-align: center; margin-top: -1.4rem !important; }
+.hw-more a.hw-chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 1rem 0.4rem 0.55rem; border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 14px;
+  color: inherit; text-decoration: none; font-size: 0.9rem; line-height: 1.3; transition: border-color 0.15s; }
+.hw-more a.hw-chip:hover { border-color: #b0b0b0; }
+.hw-more a.hw-chip img { width: 22px; height: 22px; display: block; }
+.hw-more a.hw-chip .t { display: flex; flex-direction: column; align-items: flex-start; text-align: left; white-space: nowrap; }
+.hw-more a.hw-chip b { font-weight: 700; }
+.hw-more a.hw-chip small { color: var(--muted, #6b6b6b); font-size: 0.78rem; }
+.hw-more a.hw-chip .arr { margin-left: 0.3rem; }
+/* narrow phones (iPhone SE): the buttons stay on one line */
+@media (max-width: 380px) {
+  .hw-bar { gap: 0; }
+  .hw-bar .hw-icon { width: 33px; height: 36px; }
+  .hw-bar .hw-text { margin-right: 0.15rem; padding: 0.3rem 0.65rem; font-size: 0.84rem; }
+}
