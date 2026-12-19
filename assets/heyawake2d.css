@@ -1,10 +1,10 @@
 /* 2D Heyawake in the Heyawake article (assets/heyawake2d.js): the look of the home page preview */
-.hw2d {
+.hw2d, .hw-rulefig {
   --undecided: #cfe5f7; --box: #bfc6cc; --room: #FBE3D6; --room-edge: #B0603A; --err: #e01b1b;
   margin: 1.5rem 0 2.5rem; user-select: none; -webkit-user-select: none;
 }
 @media (prefers-color-scheme: dark) {
-  .hw2d { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
+  .hw2d, .hw-rulefig { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
 }
 .hw-board svg { display: block; width: 100%; max-width: 384px; height: auto; margin: 0 auto; touch-action: manipulation; }
 .hw-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }
@@ -34,3 +34,11 @@
 .hw-bar button:hover { border-color: currentColor; }
 .hw-bar button[data-act='fresh'] { background: #111; border-color: #111; color: #fff; } /* the main button: filled */
 @media (prefers-color-scheme: dark) { .hw-bar button[data-act='fresh'] { background: #f2f2f2; border-color: #f2f2f2; color: #111; } }
+
+/* the rule figures in the article: a wrong example (×) and a right one (✓), centered */
+.hw-rulefig { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem 2.2rem; margin: 0.6rem 0 0.9rem; }
+.hw-rulefig .hw-rf { display: block; max-width: 100%; height: auto; }
+.hw-rulefig .hw-cell { cursor: default; }
+.hw-rulefig .hw-cell:hover .hw-disc { stroke-width: 0.7; }
+.hw-rulefig .hw-cell.err .hw-disc, .hw-rulefig .hw-cell.err:hover .hw-disc { stroke-width: 2.5; }
+.hw-rf-mark { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }

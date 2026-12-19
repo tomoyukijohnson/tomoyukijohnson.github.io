@@ -61,7 +61,8 @@ footer a.back-home { color: #007acc; }
 .content ol.rules ul { margin: 0.3em 0; padding-left: 3.2em; list-style: circle; }
 /* English readers: "Only available in Japanese", the 4D link, then a squiggle above the Japanese text */
 .ja-only p { margin: 0 0 0.8rem; }
-.squiggle { display: block; width: 100%; height: 16px; margin: 1.6rem 0 2.2rem; }
+.ja-only-line { display: flex; align-items: center; gap: 1rem; margin: 1.8rem 0 2.4rem !important; color: var(--muted); white-space: nowrap; }
+.squiggle { display: block; flex: 1; min-width: 2rem; height: 16px; }
 .squiggle { overflow: visible; } /* so the round ends are not clipped at the edges */
 .squiggle path { fill: none; stroke: #6a6a6a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 @media (prefers-color-scheme: dark) { .squiggle path { stroke: #a8a8a8; } }
@@ -77,7 +78,7 @@ footer a.back-home { color: #007acc; }
 .assume-note.bad { color: #d11; }
 @media (prefers-color-scheme: dark) { .assume-note.bad { color: #ff6b6b; } }
 .assume-legend { list-style: none; padding: 0; margin: 0.4rem auto 1.2rem; max-width: 30rem; font-size: 0.85rem; color: var(--muted); }
-.assume-legend li { display: flex; align-items: center; gap: 0.25rem; margin: 0.2rem 0; }
+.assume-legend li { display: flex; align-items: center; gap: 0.25rem; margin: 0.2rem 0; } /* the text sits in one <span>, so the gap never splits it */
 .assume-legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid #b9b9b9; box-sizing: border-box; flex: none; }
 .assume-legend li i:last-of-type { margin-right: 0.4rem; }
 .assume-legend i.dot { background: #fff radial-gradient(circle, #8a8a8a 0 2px, transparent 2.5px); }
@@ -93,3 +94,9 @@ html, body { overscroll-behavior-y: none; }
 body { -webkit-user-select: none; user-select: none; }
 .container { -webkit-user-select: text; user-select: text; }
 .container footer, .toc, a.back-top { -webkit-user-select: none; user-select: none; }
+/* a cell named in the text (A, B), drawn like a cell of the example boards */
+.cellchip {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: -0.2em;
+  width: 1.3em; height: 1.3em; box-sizing: border-box; border: 1px solid #9a9a9a; background: #f4f4f4; color: #111;
+  font-family: 'LM Sans'; font-weight: 700; font-size: 0.95em; line-height: 1;
+}
