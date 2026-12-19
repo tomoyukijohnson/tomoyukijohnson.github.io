@@ -82,3 +82,7 @@ footer a.back-home { color: #007acc; }
 .assume-legend li i:last-of-type { margin-right: 0.4rem; }
 .assume-legend i.dot { background: #fff radial-gradient(circle, #8a8a8a 0 2px, transparent 2.5px); }
 .assume-legend i.red { border: 2px solid #e01b1b; background: #fff; }
+
+/* No rubber-band bounce at the top and bottom of articles: on iPhones the bounce
+   drags the whole page, the fixed back button (assets/site.css) included */
+html, body { overscroll-behavior-y: none; }
