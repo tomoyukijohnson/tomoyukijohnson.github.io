@@ -57,7 +57,7 @@
       try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('site:lang') || localStorage.getItem('heyawake4d:lang'); } catch (e) {}
       if (!lang) lang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en';
       if (lang !== 'ja') return;
-      for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=43981dbe35', '../fonts/harano-aji-subset/gothic.woff2?v=0e377b8c7c']) {
+      for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=c45648f80d', '../fonts/harano-aji-subset/gothic.woff2?v=14ec7d7a13']) {
         const l = document.createElement('link');
         Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
         document.head.appendChild(l);
@@ -65,7 +65,7 @@
     })();
   </script>
   <link rel="stylesheet" href="../fonts/latin-modern.css?v=ca1698eb">
-  <link rel="stylesheet" href="../fonts/japanese.css?v=69ba66d8">
+  <link rel="stylesheet" href="../fonts/japanese.css?v=4f140758">
   <link rel="stylesheet" href="../assets/site.css?v=66ec0a61">
   <script defer src="../assets/latex-spacing.js?v=5c58c8a6"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=061b95cb">
