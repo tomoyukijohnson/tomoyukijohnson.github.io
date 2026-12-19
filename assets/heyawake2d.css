@@ -155,7 +155,7 @@
 }
 /* a new puzzle is blurred behind a Start button until you press it */
 .hw-board svg { transition: filter 0.35s ease; }
-.paused .hw-board svg { filter: blur(7px); pointer-events: none; }
+.paused .hw-board svg { filter: blur(14px); pointer-events: none; }
 .hw-start { display: none; }
 .paused .hw-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.45rem;
   padding: 0.7rem 1.5rem 0.7rem 1.2rem; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
