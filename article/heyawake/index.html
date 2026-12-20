@@ -28,6 +28,15 @@
     <script defer src="../../assets/latex-spacing.js?v=3ad94971"></script>
     <script defer src="../../assets/copy-tex.js?v=cd4a2782"></script>
     <script src="../../assets/site-lang.js?v=3ac43051"></script>
+    <!-- the handwritten title: fetched first, for the language and color scheme in use -->
+    <script>
+        (function () {
+            var en = document.documentElement.lang === 'en', dark = matchMedia('(prefers-color-scheme: dark)').matches;
+            var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image';
+            l.href = 'title' + (en ? 'E' : 'J') + (dark ? 'D' : '') + '.svg';
+            document.head.appendChild(l);
+        })();
+    </script>
     <link rel="stylesheet" href="../../assets/heyawake2d.css?v=be318301">
     <script defer src="../../assets/heyawake2d.js?v=4598ba64"></script>
     <style>
@@ -125,11 +134,11 @@
             <h1 class="title-hand">
             <picture data-l="ja">
                 <source srcset="titleJD.svg" media="(prefers-color-scheme: dark)">
-                <img src="titleJ.svg" alt="へやわけについて" style="max-width: 80%; height: auto; display: block; margin-bottom: 0; margin-left: 0; padding-bottom: 10px;">
+                <img src="titleJ.svg" width="848" height="176" alt="へやわけについて" style="max-width: 80%; height: auto; display: block; margin-bottom: 0; margin-left: 0; padding-bottom: 10px;">
             </picture>
             <picture data-l="en">
                 <source srcset="titleED.svg" media="(prefers-color-scheme: dark)">
-                <img src="titleE.svg" alt="The “Heyawake” Game" lang="en" style="max-width: 80%; height: auto; display: block; margin-bottom: 0; margin-left: 0; padding-bottom: 10px;">
+                <img src="titleE.svg" width="1215" height="237" alt="The “Heyawake” Game" lang="en" style="max-width: 80%; height: auto; display: block; margin-bottom: 0; margin-left: 0; padding-bottom: 10px;">
             </picture>
             </h1>
             <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>

@@ -147,6 +147,21 @@
         .game-card .arr { margin-left: .15rem; }
         .game-cards { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
     </style>
+    <!-- while the list is open, fetch each article's handwritten title (in this language and color
+         scheme), so the article opens with its title already there -->
+    <script>
+        addEventListener('load', function () {
+            var go = function () {
+                var en = document.documentElement.lang === 'en', dark = matchMedia('(prefers-color-scheme: dark)').matches;
+                ['article/heyawake/', 'article/fish/'].forEach(function (a) {
+                    [a, a + 'title' + (en ? 'E' : 'J') + (dark ? 'D' : '') + '.svg'].forEach(function (href) {
+                        var l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l);
+                    });
+                });
+            };
+            if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 600);
+        });
+    </script>
 </head>
 <body>
     <main class="container">
