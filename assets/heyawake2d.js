@@ -734,7 +734,8 @@
       seedId = id;
       pz = puzzleFor(id, level); ({ W, H, N } = pz); E = engineFor(W, H);
       st = new Int8Array(N).fill(UNK); undo = []; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
-      paused = page && mode === 'solo'; pausedAt = startAt; counting = 0; resumed = false;
+      // solo play starts right away (no Start cover); only a race waits
+      paused = false; pausedAt = startAt; counting = 0; resumed = false;
       root.classList.toggle('paused', paused); root.classList.remove('counting');
       if (page) {
         el.style.setProperty('--hw-max', `${W === 6 ? 360 : 440}px`);
