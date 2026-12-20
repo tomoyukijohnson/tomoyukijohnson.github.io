@@ -713,7 +713,15 @@
           (showCur && cur === i ? `<circle class="hw-cur" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 4.5}"/>` : '') +
           (clue !== null ? `<text class="hw-clue" x="${cx(x)}" y="${cy(y) + 6}">${clue}</text>` : '') + '</g>';
       }
-      board.innerHTML = s + '</svg>';
+      // Replace only the parts that changed (usually one cell), so the board is not
+      // rebuilt on every move: rebuilding made the cells near the mouse flicker
+      const tpl = document.createElement('template');
+      tpl.innerHTML = s + '</svg>';
+      const next = tpl.content.firstElementChild, old = board.firstElementChild;
+      if (old && old.getAttribute('viewBox') === next.getAttribute('viewBox') && old.children.length === next.children.length) {
+        const a = [...old.children], b = [...next.children];
+        for (let k = 0; k < a.length; k++) if (a[k].outerHTML !== b[k].outerHTML) old.replaceChild(b[k], a[k]);
+      } else board.replaceChildren(next);
       label();
     };
 
