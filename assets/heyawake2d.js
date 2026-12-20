@@ -514,26 +514,26 @@
   const TEXT = {
     ja: { fresh: '新しい問題', solved: '正解です！', good: 'ここまで|ルール違反は|ありません。', shown: '正解を|表示しました。',
       r1: '黒マスが|隣り合っています。', r2: '白マスが|分断されています。', r3: '部屋の数字と|黒マスの数が|合いません。', r4: '白マスの列が|3 つの部屋に|またがっています。',
-      confirm: '正解を表示しますか？\n今の盤面は消えます。',
+      saved: 'この盤面を|一時保存しました。', loaded: '保存した盤面に|戻しました。', noSave: 'まだ保存した|盤面がありません。',
       // the icons: a name, and what the button does in a few words (shown on hover)
-      undo: '取り消し', reset: 'リセット', hint: 'ヒント', check: 'チェック', answer: '正解',
+      undo: '取り消し', reset: 'リセット', hint: 'ヒント', check: 'チェック', save: '一時保存', load: '保存に戻す',
       // the full game (heyawake/): levels, seeds, compete mode
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, making: '問題を|作っています…', solvedIn: '正解です！|{t}',
       seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ', badSeed: 'シードが|読み取れません。', copied: 'コピーしました',
       link: 'この問題のリンクをコピー', race: '対戦', quit: 'やめる', result: '結果をコピー', startAt: '{t} に開始',
       waitNote: '同じ難易度で|「対戦」を押した人と、|同じ問題で|同時に始まります。', raceOn: '対戦中は|ヒントと正解を|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
       resultText: 'へやわけ 対戦（{lv}・{at} 開始）{t}',
-      tip: { undo: '1\u2005手戻す', reset: '盤面を空にする', hint: '次の\u20051\u2005手を理由つきで', check: '間違いを探す', answer: '答えを見る' } },
+      tip: { undo: '1\u2005手戻す', reset: '盤面を空にする', hint: '次の\u20051\u2005手を理由つきで', check: '間違いを探す', save: '今の盤面を保存', load: '保存した盤面に戻す' } },
     en: { fresh: 'New puzzle', solved: 'Solved!', good: 'No rule broken|so far.', shown: 'Solution shown.',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
-      confirm: 'Show the solution?\nYour board will be replaced.',
-      undo: 'Undo', reset: 'Reset', hint: 'Hint', check: 'Check', answer: 'Solution',
+      saved: 'Board saved.', loaded: 'Back to the|saved board.', noSave: 'No board|saved yet.',
+      undo: 'Undo', reset: 'Reset', hint: 'Hint', check: 'Check', save: 'Save', load: 'Restore',
       lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
       seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit', result: 'Copy result', startAt: 'Starts at {t}',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.', raceOn: 'Hints and the solution|are off while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
       resultText: 'Heyawake race ({lv}, started {at}): {t}',
-      tip: { undo: 'Undo one move', reset: 'Clear the board', hint: 'Next step, with the reason', check: 'Find mistakes', answer: 'See the answer' } },
+      tip: { undo: 'Undo one move', reset: 'Clear the board', hint: 'Next step, with the reason', check: 'Find mistakes', save: 'Keep this board for later', load: 'Go back to the saved board' } },
   };
   // even out the lines of a message: the narrowest width that keeps the same number of lines.
   // Done here, not with CSS text-wrap: balance, because Safari's balance broke short
@@ -561,9 +561,10 @@
   const ICONS = {
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     reset: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    save: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
+    load: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.3l2.8 1.7"/>',
     hint: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
-    answer: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   };
 
   // the clock everyone races by: this device's clock, corrected by the server's when it is clearly off
@@ -592,6 +593,7 @@
     let pz = null, st = null, W = 6, H = 6, N = 36, E = null, seedId = 0;
     let undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
     let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
+    let saved = null; // the board kept by Save (in this tab only), for Restore
     let cur = -1, showCur = false; // keyboard / mouse cursor: the cell Space acts on, and whether its ring shows
     let paused = false, pausedAt = 0, counting = 0, resumed = false, mode = 'solo', startAt = 0, endAt = 0, shown = false, raceStart = 0, raceReady = false, raceToken = 0, copiedAt = 0;
     // on the game page the controls sit in the page's top bar and lower section, so look
@@ -736,7 +738,7 @@
       seedId = id;
       pz = puzzleFor(id, level); ({ W, H, N } = pz); E = engineFor(W, H);
       if (cur >= N) cur = N - 1;
-      st = new Int8Array(N).fill(UNK); undo = []; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
+      st = new Int8Array(N).fill(UNK); undo = []; saved = null; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
       // solo play starts right away (no Start cover); only a race waits
       paused = false; pausedAt = startAt; counting = 0; resumed = false;
       root.classList.toggle('paused', paused); root.classList.remove('counting');
@@ -964,9 +966,18 @@
         }, h.trap.length ? 1500 : 700);
       }
       if (act === 'reset') { undo = []; st.fill(UNK); clearMarks(); say(''); draw(); }
-      if (act === 'answer' && mode === 'solo') {
-        if (!confirm(TEXT[lang()].confirm)) return;
-        undo = []; st = Int8Array.from(pz.solution); clearMarks(); shown = true; finish(); draw();
+      if (act === 'save') { saved = Int8Array.from(st); clearMarks(); say('saved', 'ok'); draw(); }
+      if (act === 'load') {
+        clearMarks();
+        if (!saved) { say('noSave'); draw(); return; }
+        // one undo step brings back the board as it was before Restore
+        const diff = [];
+        for (let i = 0; i < N; i++) if (st[i] !== saved[i]) diff.push([i, st[i]]);
+        if (diff.length) undo.push(diff);
+        st = Int8Array.from(saved);
+        say('loaded', 'ok');
+        if (solvedNow()) finish();
+        draw();
       }
       if (act === 'check') {
         clearMarks();

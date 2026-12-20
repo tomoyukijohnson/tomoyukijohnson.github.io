@@ -106,7 +106,7 @@
 .hw-at { font-weight: 700; }
 .hw-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; }
 .hw-note .ph { white-space: nowrap; }
-.racing .hw-bar [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-bar [data-act='answer'], .racing .hw-code { display: none; }
+.racing .hw-bar [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-code { display: none; }
 .racing:not(.waiting) .hw-levels button { pointer-events: none; opacity: 0.55; } /* the level can change until the start */
 .waiting .hw-bar .hw-icon { display: none; }
 .hw-row2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1rem; }
