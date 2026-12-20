@@ -165,7 +165,9 @@
 .hw-start { display: none; }
 .paused .hw-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.45rem;
   padding: 0.7rem 1.5rem 0.7rem 1.2rem; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); animation: hw-pop 0.25s ease-out; }
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); animation: hw-pop-mid 0.25s ease-out; }
+/* the same pop, keeping the button centered (hw-pop's transform would drop the translate) */
+@keyframes hw-pop-mid { 0% { transform: translate(-50%, -50%) scale(0.92); } 100% { transform: translate(-50%, -50%); } }
 .paused .hw-start:hover { transform: translate(-50%, -50%) scale(1.04); }
 .hw-start svg { width: 18px; height: 18px; fill: currentColor; }
 /* the 3, 2, 1 after Start */
