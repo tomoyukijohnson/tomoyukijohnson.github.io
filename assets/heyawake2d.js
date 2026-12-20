@@ -576,6 +576,9 @@
     let undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
     let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
     let paused = false, pausedAt = 0, counting = 0, resumed = false, mode = 'solo', startAt = 0, endAt = 0, shown = false, raceStart = 0, raceReady = false, raceToken = 0, copiedAt = 0;
+    // on the game page the controls sit in the page's top bar and lower section, so look
+    // things up (and set state classes) on the whole page
+    const root = page ? document.body : el;
     el.innerHTML =
       (page ? '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + '</div>' +
         `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span></div>` : '') +
@@ -590,18 +593,39 @@
       // the message opens under the buttons, so the buttons never move
       '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>' +
       (page ? '<div class="hw-row2"><button type="button" class="hw-text hw-race" data-act="race"></button><form class="hw-code"><p class="hw-code-cap"></p><div class="hw-code-row"><div class="hw-code-boxes"><div class="w"></div><span class="sep"></span><div class="w"></div><span class="sep"></span><div class="d"></div><div class="d"></div><input type="text" name="seed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div><button type="submit" class="hw-code-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></div><div class="hw-code-sug"></div></form></div>' : '');
-    const board = el.querySelector('.hw-board'), msgEl = el.querySelector('.hw-msg'), timerEl = el.querySelector('.hw-timer');
-    const q = (sel) => el.querySelector(sel);
+    // page layout (like 4D Heyawake): level menu and clock in the top bar, the compete button by
+    // the seed, the seed boxes in the section below the game
+    if (page) {
+      const put = (sel, what) => { const slot = document.querySelector(sel); if (slot && what) slot.append(what); };
+      const lv = el.querySelector('.hw-levels');
+      if (document.querySelector('.hw-top-lv')) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'hw-lv-btn'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+        btn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
+        put('.hw-top-lv', btn); put('.hw-top-lv', lv);
+        const close = () => { lv.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+        btn.addEventListener('click', (e) => { e.stopPropagation(); const o = !lv.classList.contains('open'); lv.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); });
+        lv.addEventListener('click', close);
+        document.addEventListener('click', (e) => { if (!e.target.closest('.hw-top-lv')) close(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      }
+      put('.hw-top-clock', el.querySelector('.hw-clock'));
+      el.querySelector('.hw-status').append(el.querySelector('.hw-race'));
+      put('.hw-code-slot', el.querySelector('.hw-code'));
+    }
+    const board = el.querySelector('.hw-board'), msgEl = el.querySelector('.hw-msg'), timerEl = root.querySelector('.hw-timer');
+    const q = (sel) => root.querySelector(sel);
 
     const label = () => {
       const l = lang(), t = TEXT[l];
-      el.querySelectorAll('.hw-bar [data-act], .hw-race').forEach((b) => {
+      root.querySelectorAll('.hw-bar [data-act], .hw-race').forEach((b) => {
         const a = b.dataset.act;
         if (b.classList.contains('hw-icon')) { b.dataset.tip = t.tip[a]; b.setAttribute('aria-label', `${t[a]}: ${t.tip[a]}`); }
         else b.textContent = a === 'race' && mode !== 'solo' ? t.quit : t[a];
       });
       if (page) {
-        el.querySelectorAll('[data-lv]').forEach((b) => { b.textContent = t.lv[b.dataset.lv]; b.setAttribute('aria-pressed', b.dataset.lv === level); });
+        root.querySelectorAll('[data-lv]').forEach((b) => { b.textContent = t.lv[b.dataset.lv]; b.setAttribute('aria-pressed', b.dataset.lv === level); });
+        if (q('.hw-lv-btn b')) q('.hw-lv-btn b').textContent = t.lv[level];
         q('.hw-seed-k').textContent = Date.now() - copiedAt < 1500 ? t.copied : t.seedK;
         q('.hw-seed b').textContent = seedText(seedId, l);
         q('.hw-seed').title = t.link;
@@ -681,9 +705,9 @@
     };
     const setMode = (m) => {
       mode = m;
-      if (m !== 'solo') { paused = false; counting = 0; el.classList.remove('paused', 'counting'); }
-      el.classList.toggle('racing', m !== 'solo');
-      el.classList.toggle('waiting', m === 'wait');
+      if (m !== 'solo') { paused = false; counting = 0; root.classList.remove('paused', 'counting'); }
+      root.classList.toggle('racing', m !== 'solo');
+      root.classList.toggle('waiting', m === 'wait');
       if (page) q('.hw-result').hidden = true;
     };
 
@@ -692,7 +716,7 @@
       pz = puzzleFor(id, level); ({ W, H, N } = pz); E = engineFor(W, H);
       st = new Int8Array(N).fill(UNK); undo = []; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
       paused = page && mode === 'solo'; pausedAt = startAt; counting = 0; resumed = false;
-      el.classList.toggle('paused', paused); el.classList.remove('counting');
+      root.classList.toggle('paused', paused); root.classList.remove('counting');
       if (page) {
         el.style.setProperty('--hw-max', `${W === 6 ? 360 : 440}px`);
         history.replaceState(null, '', urlFor(false));
@@ -724,19 +748,19 @@
     // Start (or Resume): 3, 2, 1 over the still-blurred board, then the clock runs on
     const beginCount = () => {
       if (counting) return;
-      counting = now() + 3000; el.classList.add('counting'); shownCount = 0; tick();
+      counting = now() + 3000; root.classList.add('counting'); shownCount = 0; tick();
     };
     let shownCount = 0;
     const pause = () => {
       if (!page || paused || mode !== 'solo' || endAt) return;
-      paused = true; pausedAt = now(); resumed = true; el.classList.add('paused'); label(); tick();
+      paused = true; pausedAt = now(); resumed = true; root.classList.add('paused'); label(); tick();
     };
     const tick = () => {
       if (!page || !pz) return;
       if (counting) {
         const left = counting - now();
         if (left <= 0) {
-          startAt += now() - pausedAt; counting = 0; paused = false; el.classList.remove('counting', 'paused');
+          startAt += now() - pausedAt; counting = 0; paused = false; root.classList.remove('counting', 'paused');
         } else {
           const n = Math.ceil(left / 1000), cd = q('.hw-cd');
           if (n !== shownCount) { shownCount = n; cd.textContent = n; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); }
@@ -758,7 +782,7 @@
       // leaving the tab pauses the clock
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) return;
-        if (counting) { counting = 0; el.classList.remove('counting'); }
+        if (counting) { counting = 0; root.classList.remove('counting'); }
         pause();
       });
     }
@@ -777,7 +801,7 @@
       draw();
     });
     const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; } };
-    el.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => {
+    root.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => {
       if (mode !== 'solo' || b.dataset.lv === level) return;
       level = b.dataset.lv; load();
     }));
@@ -788,7 +812,7 @@
       if (!codeIn) return;
       const r = readSeed(codeIn.value), on = document.activeElement === codeIn, t = TEXT[lang()];
       const caret = '<span class="caret"></span>';
-      const boxes = el.querySelectorAll('.hw-code .w, .hw-code .d');
+      const boxes = root.querySelectorAll('.hw-code .w, .hw-code .d');
       r.words.forEach((w, k) => {
         const b = boxes[k], here = on && r.active === k;
         b.className = 'w' + (w.done ? ' done' : '') + (here ? ' on' : '') + (here && r.bad ? ' bad' : '');
@@ -839,7 +863,7 @@
         drawCode();
       });
     }
-    el.addEventListener('click', async (e) => {
+    root.addEventListener('click', async (e) => {
       const act = e.target.closest('[data-act]')?.dataset.act;
       if (!act || mode === 'wait' && act !== 'race') return;
       if (act === 'start') { beginCount(); return; }

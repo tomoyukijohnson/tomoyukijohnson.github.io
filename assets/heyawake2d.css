@@ -1,10 +1,10 @@
 /* 2D Heyawake in the Heyawake article (assets/heyawake2d.js): the look of the home page preview */
-.hw2d, .hw-rulefig, .assume-fig, .assume-legend {
+.hw2d, .hw-rulefig, .assume-fig, .assume-legend, .hw-app, .hw-code-slot {
   --undecided: #cfe5f7; --box: #bfc6cc; --room: #FBE3D6; --room-edge: #B0603A; --err: #e01b1b;
   margin: 1.5rem 0 2.5rem; user-select: none; -webkit-user-select: none;
 }
 @media (prefers-color-scheme: dark) {
-  .hw2d, .hw-rulefig, .assume-fig, .assume-legend { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
+  .hw2d, .hw-rulefig, .assume-fig, .assume-legend, .hw-app, .hw-code-slot { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
 }
 .hw-board svg { display: block; width: 100%; max-width: var(--hw-max, 326px); height: auto; margin: 0 auto; touch-action: manipulation; }
 .hw-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }
@@ -171,3 +171,37 @@
 @media (prefers-color-scheme: dark) { .counting .hw-cd { text-shadow: 0 0 18px rgba(0, 0, 0, 0.9); } }
 @media (prefers-color-scheme: dark) { .paused .hw-start { background: #f2f2f2; color: #111; } }
 .paused .hw-bar .hw-icon { opacity: 0.3; pointer-events: none; }
+
+/* ---- the game page (heyawake2d/): the first screen is the game, laid out like 4D Heyawake ---- */
+.hw-app { height: 100vh; height: 100svh; display: flex; flex-direction: column; margin: 0; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); }
+.hw-top { margin: 0; display: flex; align-items: center; gap: 2px; padding: calc(env(safe-area-inset-top) + 8px) 10px 0; flex: none; }
+.hw-top-gap { flex: 1; }
+.hw-ib { width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: inherit; text-decoration: none; }
+.hw-ib:hover { background: rgba(127, 127, 127, 0.12); }
+.hw-ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* level menu: the current level with a chevron, the three levels drop down under it */
+.hw-top-lv { position: relative; }
+.hw-lv-btn { font: inherit; font-size: 0.95rem; color: inherit; background: transparent; border: 0; border-radius: 999px; height: 40px; padding: 0 0.55rem 0 0.7rem; display: inline-flex; align-items: center; gap: 0.2rem; cursor: pointer; }
+.hw-lv-btn:hover, .hw-lv-btn[aria-expanded='true'] { background: rgba(127, 127, 127, 0.12); }
+.hw-lv-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.hw-lv-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
+.hw-top-lv .hw-levels { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; flex-direction: column; width: max-content; min-width: 8.5rem; margin: 0; padding: 4px; border-radius: 14px; background: var(--bg, #f9f9f9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); display: none; }
+.hw-top-lv .hw-levels.open { display: flex; animation: hw-pop 0.18s ease-out; }
+.hw-top-lv .hw-levels button { text-align: left; border-radius: 10px; padding: 0.45rem 0.8rem; font-size: 0.95rem; }
+.hw-top-clock .hw-clock { font-size: 0.95rem; margin-right: 2px; }
+.hw-top .site-lang-btn { width: 40px; height: 40px; }
+/* the game: seed and compete on one line, the board as large as fits, the buttons at the bottom */
+.hw-app .hw2d { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0 12px; }
+.hw-app .hw-status { flex: none; justify-content: center; gap: 0.9rem; max-width: none; margin: 0.35rem auto 0.4rem; }
+.hw-app .hw-status .hw-race { font: inherit; font-size: 0.85rem; color: inherit; cursor: pointer; padding: 0.22rem 0.9rem; border-radius: 999px; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
+.hw-app .hw-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.hw-app .hw-board { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.hw-app .hw-board svg { width: 100%; height: 100%; max-width: 560px; }
+.hw-app .hw-bar { flex: none; margin-top: 0.5rem; }
+.hw-app .hw-msgwrap { flex: none; }
+.hw-app .hw-row2 { display: none; }
+.hw-down { flex: none; align-self: center; width: 40px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted, #6b6b6b); opacity: 0.7; margin-bottom: 2px; }
+.hw-down svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hw-down:hover { opacity: 1; }
+.hw-code-slot .hw-code { margin: 0.6rem 0 1.4rem; }
+#rules { scroll-margin-top: 0; }
