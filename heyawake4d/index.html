@@ -57,7 +57,7 @@
       try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('site:lang') || localStorage.getItem('heyawake4d:lang'); } catch (e) {}
       if (!lang) lang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en';
       if (lang !== 'ja') return;
-      for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=34250a4e57', '../fonts/harano-aji-subset/gothic.woff2?v=9ad486a0e9']) {
+      for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=85a8a628cb', '../fonts/harano-aji-subset/gothic.woff2?v=8b75806dcd']) {
         const l = document.createElement('link');
         Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
         document.head.appendChild(l);
@@ -65,7 +65,7 @@
     })();
   </script>
   <link rel="stylesheet" href="../fonts/latin-modern.css?v=ca1698eb">
-  <link rel="stylesheet" href="../fonts/japanese.css?v=99f8e1bf">
+  <link rel="stylesheet" href="../fonts/japanese.css?v=7bd43a84">
   <link rel="stylesheet" href="../fonts/japanese-full.css?v=0cee2388" media="print" onload="this.media='all'"> <!-- backup Japanese fonts: loads without holding up the page -->
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=3ad94971"></script>
