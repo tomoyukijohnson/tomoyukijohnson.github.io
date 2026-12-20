@@ -113,6 +113,7 @@ a.play-card img { width: 44px; height: 44px; flex: none; }
 a.play-card b { display: block; font-weight: 700; font-size: 1.05rem; }
 a.play-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 0.85rem; }
 a.play-card .ph { white-space: nowrap; } /* the subtitle breaks only between phrases */
+.content h2 .ph { white-space: nowrap; } /* a heading breaks only between its phrases */
 a.play-card .arr { margin-left: auto; padding-left: 8px; font-size: 1.3rem; }
 
 /* a cell's state in the text: undecided (light blue), black, white */

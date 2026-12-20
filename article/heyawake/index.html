@@ -22,13 +22,13 @@
     <link rel="preload" href="../../fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../fonts/latin-modern.css?v=ca1698eb">
-    <link rel="stylesheet" href="../../fonts/japanese.css?v=000947a3">
+    <link rel="stylesheet" href="../../fonts/japanese.css?v=2bdb4ded">
     <link data-jp-full data-href="../../fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
     <script src="../../assets/jp-fallback.js?v=d06c56ff" defer></script>
     <link rel="stylesheet" href="../../assets/site.css?v=bd4201a1">
     <script defer src="../../assets/latex-spacing.js?v=3ad94971"></script>
     <script defer src="../../assets/copy-tex.js?v=cd4a2782"></script>
-    <script src="../../assets/site-lang.js?v=b72a5ea8"></script>
+    <script src="../../assets/site-lang.js?v=6b004a13"></script>
     <!-- start the handwritten title first (added by tools/stamp_assets.py) -->
     <script data-title-preload>(function(){var en=document.documentElement.lang==='en',dark=matchMedia('(prefers-color-scheme: dark)').matches,f='title'+(en?'E':'J')+(dark?'D':'')+'.svg';if(' titleE.svg titleED.svg titleJ.svg titleJD.svg '.indexOf(' '+f+' ')<0)return;var l=document.createElement('link');l.rel='preload';l.as='image';l.href=f;document.head.appendChild(l);})();</script>
     <link rel="stylesheet" href="../../assets/heyawake2d.css?v=5be81548">
@@ -118,7 +118,7 @@
         }
     </style>
     <!-- shared article layout (spacing like the fish article) and the table of contents -->
-    <link rel="stylesheet" href="../../assets/article.css?v=d262cbfb">
+    <link rel="stylesheet" href="../../assets/article.css?v=972630fd">
     <script defer src="../../assets/toc.js?v=043370ed"></script>
 </head>
 <body>
@@ -168,7 +168,9 @@
         <div class="hw2d" data-heyawake2d></div>
         <a class="play-card" href="../../heyawake/"><img src="../../heyawake/icon.svg" alt="" width="44" height="44"><span><b><span data-l="ja">へやわけで遊ぶ</span><span data-l="en" lang="en">Play Heyawake</span></b><small><span data-l="ja"><span class="ph">難易度・シード・対戦</span></span><span data-l="en" lang="en"><span class="ph">Levels, seeds</span> <span class="ph">and a compete mode</span></span></small></span><span class="arr" aria-hidden="true">→</span></a>
 
-        <p>易しいへやわけのレベルはこれらのルールを直接使っていけば次々とマス目が埋まり、最終的には解き切れる。しかし、レベルによっては仮定を置かなければ解けないレベルがあり、これが難しい。ものによっては二重仮定（入れ子）も可能。以下のものが一つの例。</p>
+        <h2>仮定をおくへやわけ</h2>
+        <p>易しいへやわけのレベルはこれらのルールを直接使っていけば次々とマス目が埋まり、最終的には解き切れる。しかし、レベルによっては仮定を置かなければ解けないレベルがあり、これが難しい。</p>
+        <p>さらに、ものによっては二重仮定（入れ子）も可能。以下のものが一つの例。</p>
         <p>まず、ここまでわかっている状態がこれだ。</p>
         <div class="assume-fig">
             <figure class="assume-step">
@@ -203,6 +205,17 @@
         <h2>高次元へやわけ</h2>
         <p>二次元のものはしばらくすると慣れてパターン化される。やはり人間には直感的な感覚がある 2、3 次元のパズルは得意である。それもあって四次元のものを作った。感覚的には純粋にルールに則ってロジカルにやっている感じが強まったと思う。</p>
         <a class="play-card" href="../../heyawake4d/"><img src="../../heyawake4d/icon.svg" alt="" width="44" height="44"><span><b><span data-l="ja">4次元へやわけで遊ぶ</span><span data-l="en" lang="en">Play 4D Heyawake</span></b><small><span data-l="ja"><span class="ph"><var>x</var>, <var>y</var>, <var>z</var>, <var>w</var> の</span> <span class="ph">4 次元盤面で</span><span class="ph">解くへやわけ</span></span><span data-l="en" lang="en"><span class="ph">Heyawake on a board</span> <span class="ph">with four coordinates</span> <span class="ph"><var>x</var>, <var>y</var>, <var>z</var>, <var>w</var></span></span></small></span><span class="arr" aria-hidden="true">→</span></a>
+
+        <h2><span class="ph">考えてみても面白いこと</span> <span class="ph">(Open questions)</span></h2>
+        <ul>
+            <li><var>n</var> 重仮定が必要な盤面を作るアルゴリズムはあるか。</li>
+            <li><var>n</var> 重仮定のある最小の盤面は何か。</li>
+            <li>結び目理論との繋がりはあるか。
+                <ul>
+                    <li>実際、白が全て他の白と繋がっている条件はまさに<strong>ハミルトン路</strong>に対応する。</li>
+                </ul>
+            </li>
+        </ul>
         </div>
         </section>
         <footer>
