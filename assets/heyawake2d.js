@@ -548,7 +548,8 @@
     for (let k = 0; k < 10; k++) {
       const mid = (lo + hi) / 2;
       m.style.maxWidth = mid + 'px';
-      if (lines() > h) lo = mid; else hi = mid;
+      // too narrow: one more line, or a phrase that cannot break sticking out (and clipped)
+      if (lines() > h || m.scrollWidth > m.clientWidth + 1) lo = mid; else hi = mid;
     }
     m.style.maxWidth = Math.ceil(hi) + 1 + 'px';
   };
