@@ -154,7 +154,10 @@
   .hw-bar .hw-text { margin-right: 0.15rem; padding: 0.3rem 0.65rem; font-size: 0.84rem; }
 }
 /* a new puzzle is blurred behind a Start button until you press it */
-.hw-board svg { transition: filter 0.35s ease; }
+/* the blur gets its own layer, clipped to the board: Safari otherwise left copies of the
+   board's edge below it after the blur faded away */
+.hw-board { contain: paint; }
+.hw-board svg { transition: filter 0.35s ease; will-change: filter; transform: translateZ(0); }
 .paused .hw-board svg { filter: blur(14px); pointer-events: none; }
 .hw-start { display: none; }
 .paused .hw-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.45rem;
