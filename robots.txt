@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tomoyukijohnson.github.io/sitemap.xml
+Sitemap: https://tomowj.com/sitemap.xml
