@@ -56,7 +56,7 @@ def main():
             if 'index.html' not in m.group(1):
                 problems.append(f'{rel}: link to {m.group(1)}: drop the .html (GitHub Pages finds the page without it)')
         for css in ('latin-modern', 'japanese', 'japanese-full'):
-            if not re.search(rf'href="[./]*fonts/{css}\.css(\?v=\w+)?"', html):
+            if not re.search(rf'(?:data-)?href="/?[./]*fonts/{css}\.css(\?v=\w+)?"', html):
                 problems.append(f'{rel}: does not link fonts/{css}.css')
         if not re.search(r'src="[./]*assets/latex-spacing\.js(\?v=\w+)?"', html):
             problems.append(f'{rel}: does not load assets/latex-spacing.js')

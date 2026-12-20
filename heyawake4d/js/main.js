@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612200747';
-import { View3D } from './view3d.js?v=202612200747';
-import { SlicesView } from './slices.js?v=202612200747';
-import { t } from './i18n.js?v=202612200747';
-import { FIGURES } from './figures.js?v=202612200747';
+} from './engine.js?v=202612200803';
+import { View3D } from './view3d.js?v=202612200803';
+import { SlicesView } from './slices.js?v=202612200803';
+import { t } from './i18n.js?v=202612200803';
+import { FIGURES } from './figures.js?v=202612200803';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -62,7 +62,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612200747');
+      const { generate } = await import('./generate.js?v=202612200803');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,

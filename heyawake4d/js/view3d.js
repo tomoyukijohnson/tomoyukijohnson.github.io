@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612200747';
+import { BLACK, WHITE } from './engine.js?v=202612200803';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -109,6 +109,7 @@ export class View3D {
       this.cellGroup.add(s);
     }
 
+    this.warming = true; // no frame until the GPU work below is done
     this.legendEl = null;
     this.layout();
     this.updateCells();
@@ -121,6 +122,21 @@ export class View3D {
     this.resizeObserver.observe(container);
     this.resize();
     this.resetView();
+    // Before the first frame, send the cell images to the GPU a few at a time and
+    // build the shaders, each in its own short task, so opening the page does not
+    // freeze in one long block (taps and scrolling get a turn in between).
+    const list = [...this.texCache.values()];
+    const step = () => {
+      const t0 = performance.now();
+      while (list.length && performance.now() - t0 < 30) this.renderer.initTexture(list.shift());
+      if (list.length) return setTimeout(step, 0);
+      setTimeout(() => {
+        try { this.renderer.compile(this.scene, this.camera); } catch { /* the first frame builds them */ }
+        this.warming = false;
+        this.requestRender();
+      }, 0);
+    };
+    setTimeout(step, 0);
   }
 
   // ---- public API ---------------------------------------------------------
@@ -779,7 +795,7 @@ export class View3D {
   }
 
   requestRender() {
-    if (this.frame) return;
+    if (this.frame || this.warming) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
       this.controls.update(); // keeps damping going; emits 'change' while moving

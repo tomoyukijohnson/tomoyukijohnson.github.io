@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'node_modules', '.git', 'fonts'}
-LINK = re.compile(r'((?:href|src)=")(/?(?:\.\./)*(?:assets/[^"?#]+\.(?:css|js)|fonts/[^"?#/]+\.css))(?:\?v=[0-9a-f]*)?(")')
+LINK = re.compile(r'((?:href|src|data-href)=")(/?(?:\.\./)*(?:assets/[^"?#]+\.(?:css|js)|fonts/[^"?#/]+\.css))(?:\?v=[0-9a-f]*)?(")')
 
 
 def pages():

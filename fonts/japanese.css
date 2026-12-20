@@ -9,7 +9,7 @@
 /* The site's own characters, trimmed from the full fonts (see the tool's docstring). */
 @font-face {
   font-family: 'LaTeX JP';
-  src: url('harano-aji-subset/mincho.woff2?v=1973d5eca6') format('woff2');
+  src: url('harano-aji-subset/mincho.woff2?v=1a662bbb22') format('woff2');
   font-weight: 100 500;
   font-style: normal;
   font-display: block;
@@ -18,7 +18,7 @@
 }
 @font-face {
   font-family: 'LaTeX JP';
-  src: url('harano-aji-subset/gothic.woff2?v=fa857242c3') format('woff2');
+  src: url('harano-aji-subset/gothic.woff2?v=6956183cd0') format('woff2');
   font-weight: 600 900;
   font-style: normal;
   font-display: block;
