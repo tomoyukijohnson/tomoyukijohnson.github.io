@@ -595,6 +595,23 @@
     let undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
     let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
     let saved = null; // the board kept by Save (in this tab only), for Restore
+    // The board is kept in this browser (localStorage, never sent anywhere), so a reload or a
+    // closed tab carries on where it was: level, seed, cells, undo, Save, and the clock.
+    const KEY = page ? 'heyawake:game' : 'heyawake:article';
+    const keep = {
+      get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
+      set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage full or blocked */ } },
+    };
+    const enc = (a) => Array.from(a, (v) => v + 1).join(''); // -1 0 1 -> '012'
+    const dec = (x, n) => (typeof x === 'string' && x.length === n && /^[012]+$/.test(x) ? Int8Array.from(x, (c) => Number(c) - 1) : null);
+    let restoring = false;
+    function persist() {
+      if (!pz || restoring || mode !== 'solo') return; // a race is never kept
+      keep.set({
+        v: 1, level, seed: seedId, s: enc(st), saved: saved ? enc(saved) : null, u: undo.slice(-300),
+        t: page ? Math.max(0, (paused ? pausedAt : endAt || now()) - startAt) : 0, done: !!endAt,
+      });
+    }
     let cur = -1, showCur = false; // keyboard / mouse cursor: the cell Space acts on, and whether its ring shows
     let paused = false, pausedAt = 0, counting = 0, resumed = false, mode = 'solo', startAt = 0, endAt = 0, shown = false, raceStart = 0, raceReady = false, raceToken = 0, copiedAt = 0;
     // on the game page the controls sit in the page's top bar and lower section, so look
@@ -724,6 +741,7 @@
         for (let k = 0; k < a.length; k++) if (a[k].outerHTML !== b[k].outerHTML) old.replaceChild(b[k], a[k]);
       } else board.replaceChildren(next);
       label();
+      persist();
     };
 
     const say = (m, kind = '') => { msg = m; msgKind = kind; label(); };
@@ -815,6 +833,7 @@
     if (page) {
       setInterval(tick, 100);
       // leaving the tab pauses the clock
+      window.addEventListener('pagehide', persist);
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) return;
         if (counting) { counting = 0; root.classList.remove('counting'); }
@@ -1013,7 +1032,27 @@
       }
     });
     const first = page && params.get('s') !== null ? parseSeed(params.get('s')) : null;
-    if (page) load(first ?? undefined); else newPuzzle();
+    const old = keep.get();
+    // the kept board comes back unless the address asks for another puzzle (a shared link, a race)
+    const fits = old && old.v === 1 && LEVELS[old.level] && Number.isInteger(old.seed) && !params.get('race') &&
+      (first === null ? !(page && params.get('d') && dParam !== old.level) : first === old.seed && (!params.get('d') || dParam === old.level));
+    if (fits) {
+      level = old.level;
+      restoring = true;
+      load(old.seed, () => {
+        const cells = dec(old.s, N);
+        if (cells) {
+          st = cells;
+          saved = dec(old.saved, N);
+          undo = Array.isArray(old.u) ? old.u : [];
+          const t = Math.max(0, Number(old.t) || 0);
+          startAt = now() - t; pausedAt = startAt;
+          if (old.done && solvedNow()) finish(); // solved: the time stays as it was
+        }
+        restoring = false;
+        draw(); tick();
+      });
+    } else if (page) load(first ?? undefined); else newPuzzle();
   }
 
   globalThis.Heyawake2D = { LEVELS, puzzleFor, seedText, parseSeed, engineFor, SEEDS }; // for tests
