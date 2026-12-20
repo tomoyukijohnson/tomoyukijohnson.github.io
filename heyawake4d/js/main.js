@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612191659';
-import { View3D } from './view3d.js?v=202612191659';
-import { SlicesView } from './slices.js?v=202612191659';
-import { t } from './i18n.js?v=202612191659';
-import { FIGURES } from './figures.js?v=202612191659';
+} from './engine.js?v=202612200710';
+import { View3D } from './view3d.js?v=202612200710';
+import { SlicesView } from './slices.js?v=202612200710';
+import { t } from './i18n.js?v=202612200710';
+import { FIGURES } from './figures.js?v=202612200710';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -53,14 +53,100 @@ async function main() {
     const entry = list.find((e) => e.id === params.get('p')) ||
       list.find((e) => e.id === store.get('heyawake4d:puzzle')) || list[0];
     store.set('heyawake4d:puzzle', entry.id);
-    setupLevels(list, entry);
-    const puzzle = await fetchJSON('puzzles/' + entry.file);
-    await loadFonts();
-    start(puzzle);
+    // ?race=<slot>: a race. Everyone who presses Compete on this level in the same half
+    // minute gets the same puzzle (made from the slot) and starts at slot × 30 s.
+    const slot = /^\d{6,}$/.test(params.get('race') || '') ? Number(params.get('race')) : null;
+    const race = slot !== null && entry.gen ? { slot, start: slot * 30000, entry, level: () => levelName(entry) } : null;
+    setupLevels(list, entry, race);
+    if (race) {
+      const cover = raceCover(race);
+      checkClock();
+      await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
+      const { generate } = await import('./generate.js?v=202612200710');
+      const size = entry.size.split(/[×x]/).map(Number);
+      const puzzle = generate({
+        id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
+        seed: hash(slot * 7 + list.indexOf(entry) + 1), title: { ja: '対戦', en: 'Race' },
+      });
+      await loadFonts();
+      start(puzzle, race);
+      cover.ready();
+    } else {
+      const puzzle = await fetchJSON('puzzles/' + entry.file);
+      await loadFonts();
+      start(puzzle);
+    }
   } catch (e) {
     console.error(e);
     setMessage('loadError', { e: e.message }, 'err');
   }
+}
+
+// ---- races ------------------------------------------------------------------
+// a 32-bit integer hash, so neighboring slots give unrelated puzzles
+function hash(n) {
+  let x = (n ^ 0x9E3779B9) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x85EBCA6B) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 0xC2B2AE35) >>> 0;
+  return (x ^ (x >>> 16)) >>> 0;
+}
+// the start is set by each device's clock; a clock more than 1.5 s off is corrected from
+// the server's Date header (which counts whole seconds)
+let clockOffset = 0;
+const now = () => Date.now() + clockOffset;
+async function checkClock() {
+  try {
+    const t0 = Date.now();
+    const r = await fetch(location.pathname + '?clock=' + t0, { method: 'HEAD', cache: 'no-store' });
+    const t1 = Date.now(), d = Date.parse(r.headers.get('date'));
+    if (!isNaN(d) && Math.abs(d + 500 - (t0 + t1) / 2) > 1500) clockOffset = d + 500 - (t0 + t1) / 2;
+  } catch { /* offline: keep the device's clock */ }
+}
+const clockText = (ms) => new Date(ms - clockOffset).toTimeString().slice(0, 8);
+let levelName = (e) => e.id;
+// keep: this page's ?lang= stays (moving between pages here); a shared link leaves it out,
+// so the friend sees their own language
+function raceURL(slot, entry, keep = false) {
+  const u = new URL(location.href);
+  const l = u.searchParams.get('lang');
+  u.search = '';
+  if (keep && l) u.searchParams.set('lang', l);
+  u.searchParams.set('p', entry.id);
+  if (slot !== null) u.searchParams.set('race', String(slot));
+  return u.toString();
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+// before the start: the board stays hidden behind a blurred cover with a countdown
+function raceCover(race) {
+  const el = document.createElement('div');
+  el.className = 'race-cover';
+  el.innerHTML = '<div class="race-card"><p class="race-lv"></p><p class="race-cd"></p><p class="race-at"></p>' +
+    '<p class="race-note"></p><div class="race-btns"><button type="button" class="race-btn race-invite"></button>' +
+    '<button type="button" class="race-btn race-quit"></button></div></div>';
+  document.body.appendChild(el);
+  let ready = false, copied = 0, timer = 0;
+  const q = (c) => el.querySelector(c);
+  const draw = () => {
+    const left = race.start - now();
+    q('.race-lv').textContent = t(lang, 'raceLevel', { lv: race.level() });
+    const sec = Math.max(1, Math.ceil(left / 1000));
+    // minutes and seconds, then a big 3, 2, 1
+    q('.race-cd').textContent = !ready ? '' : left > 3000 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : String(sec);
+    q('.race-cd').classList.toggle('big', ready && left <= 3000);
+    q('.race-at').textContent = ready ? t(lang, 'raceAt', { t: clockText(race.start) }) : t(lang, 'racePrep');
+    q('.race-note').textContent = t(lang, 'raceNote');
+    q('.race-invite').textContent = Date.now() - copied < 1500 ? t(lang, 'raceCopied') : t(lang, 'raceInvite');
+    q('.race-quit').textContent = t(lang, 'raceQuit');
+    window.latexSpacing?.(el);
+    if (ready && left <= 0) { clearInterval(timer); el.classList.add('out'); setTimeout(() => el.remove(), 450); race.onStart?.(); }
+  };
+  q('.race-invite').onclick = async () => { if (await copyText(raceURL(race.slot, race.entry))) { copied = Date.now(); draw(); } };
+  q('.race-quit').onclick = () => { location.href = raceURL(null, race.entry, true); };
+  timer = setInterval(draw, 100);
+  draw();
+  return { ready() { ready = true; draw(); }, redraw: draw };
 }
 
 // ---------------------------------------------------------------------------
@@ -108,17 +194,29 @@ function renderMessage() {
     } else line.textContent = t(lang, k, v);
     return line;
   }));
+  message.after?.(el); // e.g. the race result's copy button
   window.latexSpacing?.(el);
 }
 
 // ---- level switch (top left): one entry per puzzle in puzzles/index.json ----
 let renderLevels = () => {};
-function setupLevels(list, current) {
+function setupLevels(list, current, race) {
   const btn = $('#level-btn'), menu = $('#level-menu');
   const name = (e) => (e.level && (e.level[lang] || e.level.ja)) || e.id;
+  levelName = name;
   renderLevels = () => {
-    btn.textContent = name(current);
+    btn.textContent = race ? t(lang, 'raceLevel', { lv: name(current) }) : name(current);
     menu.innerHTML = '';
+    if (race) {
+      // in a race: only a way out
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.textContent = t(lang, 'raceQuit');
+      b.onclick = () => { location.href = raceURL(null, current, true); };
+      menu.append(b);
+      return;
+    }
     for (const e of list) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -136,6 +234,19 @@ function setupLevels(list, current) {
         u.searchParams.set('p', e.id);
         location.href = u.toString();
       };
+      menu.append(b);
+    }
+    if (current.gen) {
+      // compete: everyone who presses this in the same half minute starts together at
+      // the next :00 or :30 (at least 8 s away, so the puzzle is ready in time)
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.className = 'race-item';
+      b.innerHTML = `<span><strong></strong><small></small></span>`;
+      b.querySelector('strong').textContent = t(lang, 'raceMenu');
+      b.querySelector('small').textContent = t(lang, 'raceMenuNote');
+      b.onclick = () => { location.href = raceURL(Math.ceil((now() + 8000) / 30000), current, true); };
       menu.append(b);
     }
   };
@@ -271,7 +382,7 @@ function fillHelp() {
   }
 }
 
-function start(puzzle) {
+function start(puzzle, race = null) {
   const board = createBoard(puzzle);
   const key = `heyawake4d:${board.id}`;
 
@@ -308,16 +419,20 @@ function start(puzzle) {
   };
 
   // ---- clock ----
-  const elapsedNow = () => game.elapsed + (game.runStart ? performance.now() - game.runStart : 0);
+  // in a race the clock runs from the common start, whatever the player does
+  const elapsedNow = () => race ? (game.solved ? game.elapsed : Math.max(0, now() - race.start))
+    : game.elapsed + (game.runStart ? performance.now() - game.runStart : 0);
   const fmtTime = (ms) => {
     const s = Math.floor(ms / 1000);
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, '0');
     return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
   };
   const clockRun = () => {
+    if (race) return;
     if (game.active && !game.runStart && !document.hidden) game.runStart = performance.now();
   };
   const clockStop = () => {
+    if (race) return;
     if (game.runStart) {
       game.elapsed += performance.now() - game.runStart;
       game.runStart = null;
@@ -456,9 +571,11 @@ function start(puzzle) {
         setMessages([['revealed', {}]], 'ok');
       } else {
         clockStop();
+        if (race && !game.solved) game.elapsed = Math.max(0, now() - race.start);
         game.solved = true;
         game.active = false;
         setMessages([['solved', { t: fmtTime(game.elapsed) }]], 'ok solved');
+        if (race) showRaceResult();
       }
       save();
       return;
@@ -484,6 +601,26 @@ function start(puzzle) {
     game.checkMarks = marks;
     setMessages(parts, 'err');
     if (!auto) refresh(false);
+  }
+
+  // a race solved: the time plus a button that copies it with a link to the same puzzle
+  function showRaceResult() {
+    clearTimeout(messageTimer);
+    if (!message) return;
+    message.after = (el) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'race-btn race-copy';
+    b.textContent = t(lang, 'raceCopy');
+    b.onclick = async () => {
+      const text = t(lang, 'raceText', { lv: race.level(), at: clockText(race.start).slice(0, 5), t: fmtTime(game.elapsed) }) + '\n' + raceURL(race.slot, race.entry);
+      if (await copyText(text)) { b.textContent = t(lang, 'raceCopied'); setTimeout(() => { b.textContent = t(lang, 'raceCopy'); }, 1500); }
+    };
+    const line = document.createElement('div');
+    line.append(b);
+    el.append(line);
+    };
+    renderMessage();
   }
 
   // bottom-right: coordinates in Computer Modern and the room as the same
@@ -532,7 +669,7 @@ function start(puzzle) {
     if (!opts.hidden && !opts.contains(e.target) && !optsBtn.contains(e.target)) setOpts(false);
   });
   $('#front-view').onclick = () => view.frontView();
-  if (puzzle.solution) {
+  if (puzzle.solution && !race) {
     $('#show-solution').onclick = () => {
       if (!window.confirm(t(lang, 'confirmSolution'))) return;
       game.revealed = true;
@@ -681,7 +818,7 @@ function start(puzzle) {
   document.fonts.ready.then(() => view.refreshTextures());
 
   // first visit: open the explanation straight away (once; the ? button opens it later)
-  if (!store.get('heyawake4d:helpSeen')) {
+  if (!race && !store.get('heyawake4d:helpSeen')) {
     store.set('heyawake4d:helpSeen', '1');
     $('#help').showModal();
   }
@@ -690,8 +827,14 @@ function start(puzzle) {
   if ($('#help').open) $('#help').addEventListener('close', maybeTouchTip, { once: true });
   else maybeTouchTip();
 
+  if (race) {
+    document.body.classList.add('racing');
+    if (race.start <= now() && !game.solved && !game.active) setMessage('raceReplay', {}, 'ok');
+    if (game.solved) showRaceResult();
+  }
+
   // for debugging in the console
-  window.heyawake = { board, game, view };
+  window.heyawake = { board, game, view, setAll, puzzle };
 }
 
 main();
