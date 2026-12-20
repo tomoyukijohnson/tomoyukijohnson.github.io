@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f9f9f9">
-    <title>へやわけについて</title>
-    <meta name="description" content="へやわけのルールと解き方、仮定を置いて解く推理、そして 4 次元への拡張について。ブラウザで遊べる 2D・4D のへやわけつき。">
+    <title>へやわけ（部屋分け）について</title>
+    <meta name="description" content="へやわけ（部屋分け、Heyawake）のルールと解き方、仮定を置いて解く推理、そして 4 次元への拡張（4次元へやわけ）について。ブラウザで遊べる 2D・4D のへやわけつき。">
     <link rel="canonical" href="https://tomowj.com/article/heyawake/">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://tomowj.com/article/heyawake/">
-    <meta property="og:title" content="へやわけについて">
-    <meta property="og:description" content="へやわけのルールと解き方、仮定を置いて解く推理、そして 4 次元への拡張について。ブラウザで遊べる 2D・4D のへやわけつき。">
+    <meta property="og:title" content="へやわけ（部屋分け）について">
+    <meta property="og:description" content="へやわけ（部屋分け、Heyawake）のルールと解き方、仮定を置いて解く推理、そして 4 次元への拡張（4次元へやわけ）について。ブラウザで遊べる 2D・4D のへやわけつき。">
     <meta property="og:image" content="https://tomowj.com/heyawake4d/icon-512.png">
     <meta property="og:site_name" content="Tomoyuki Johnson">
     <meta name="twitter:card" content="summary">
-    <meta name="title-ja" content="へやわけについて">
+    <meta name="title-ja" content="へやわけ（部屋分け）について">
     <meta name="title-en" content="The “Heyawake” Game">
     <link rel="icon" type="image/svg+xml" href="../../heyawake4d/icon.svg?v=766456fe">
     <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
@@ -22,13 +22,13 @@
     <link rel="preload" href="../../fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../../fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../../fonts/latin-modern.css?v=ca1698eb">
-    <link rel="stylesheet" href="../../fonts/japanese.css?v=66e09f1a">
+    <link rel="stylesheet" href="../../fonts/japanese.css?v=4729fe53">
     <link data-jp-full data-href="../../fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
     <script src="../../assets/jp-fallback.js?v=d06c56ff" defer></script>
     <link rel="stylesheet" href="../../assets/site.css?v=bd4201a1">
     <script defer src="../../assets/latex-spacing.js?v=3ad94971"></script>
     <script defer src="../../assets/copy-tex.js?v=cd4a2782"></script>
-    <script src="../../assets/site-lang.js?v=a5be63b0"></script>
+    <script src="../../assets/site-lang.js?v=f1fec89f"></script>
     <!-- start the handwritten title first (added by tools/stamp_assets.py) -->
     <script data-title-preload>(function(){var en=document.documentElement.lang==='en',dark=matchMedia('(prefers-color-scheme: dark)').matches,f='title'+(en?'E':'J')+(dark?'D':'')+'.svg';if(' titleE.svg titleED.svg titleJ.svg titleJD.svg '.indexOf(' '+f+' ')<0)return;var l=document.createElement('link');l.rel='preload';l.as='image';l.href=f;document.head.appendChild(l);})();</script>
     <link rel="stylesheet" href="../../assets/heyawake2d.css?v=5be81548">
@@ -148,7 +148,7 @@
         <p>へやわけというゲームを同級生に紹介してもらってから、重度のへやわけ中毒となってしまい、拡張されたものも考え始める者になってしまった。</p>
 
         <h2>へやわけとは</h2>
-        <p>へやわけは、マス目を黒と白に塗り分ける論理パズルで、正しい塗り方は一通りに定まる。盤面は格子状のマス目でできていて、オレンジ色の四角で囲まれた「部屋」に区切られている。ルールは以下の 4 つ。</p>
+        <p>へやわけ（部屋分け）は、マス目を黒と白に塗り分ける論理パズルで、正しい塗り方は一通りに定まる。盤面は格子状のマス目でできていて、オレンジ色の四角で囲まれた「部屋」に区切られている。ルールは以下の 4 つ。</p>
         <ol class="rules">
             <li>(R1) 黒マス同士は隣り合わない。<span class="hw-rulefig"><svg class="hw-rf" viewBox="-46 0 212 40" width="166" height="31" aria-hidden="true"><rect class="hw-room" x="1.0" y="1.0" width="78.0" height="38.0" rx="8"/><rect class="hw-room" x="81.0" y="1.0" width="38.0" height="38.0" rx="8"/><line class="hw-edge" x1="20.0" y1="20.0" x2="60.0" y2="20.0"/><line class="hw-edge-x" x1="60.0" y1="20.0" x2="100.0" y2="20.0"/><g class="hw-cell black err"><circle class="hw-disc" cx="20.0" cy="20.0" r="14"/></g><g class="hw-cell black err"><circle class="hw-disc" cx="60.0" cy="20.0" r="14"/></g><g class="hw-cell white"><circle class="hw-disc" cx="100.0" cy="20.0" r="14"/></g><path class="hw-rf-mark ng" d="M134 12.0 l16 16 M150 12.0 l-16 16"/></svg><svg class="hw-rf" viewBox="-46 0 212 40" width="166" height="31" aria-hidden="true"><rect class="hw-room" x="1.0" y="1.0" width="78.0" height="38.0" rx="8"/><rect class="hw-room" x="81.0" y="1.0" width="38.0" height="38.0" rx="8"/><line class="hw-edge" x1="20.0" y1="20.0" x2="60.0" y2="20.0"/><line class="hw-edge-x" x1="60.0" y1="20.0" x2="100.0" y2="20.0"/><g class="hw-cell black"><circle class="hw-disc" cx="20.0" cy="20.0" r="14"/></g><g class="hw-cell white"><circle class="hw-disc" cx="60.0" cy="20.0" r="14"/></g><g class="hw-cell black"><circle class="hw-disc" cx="100.0" cy="20.0" r="14"/></g><path class="hw-rf-mark" d="M133 20.0 l6 6 l12 -13"/></svg></span></li>
             <li>(R2) 黒でないマス（白マス）は、すべてひとつながりになっていなければならない。

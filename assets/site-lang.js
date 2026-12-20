@@ -16,13 +16,17 @@
   };
   const valid = (v) => v === 'ja' || v === 'en';
   const q = new URLSearchParams(location.search).get('lang');
-  let lang = valid(q) ? q : valid(store.get()) ? store.get() : (((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en'); // the device language
+  // Search engines' crawlers report English, but the site is first of all Japanese:
+  // they get the page's own language (<html lang>), so searches in Japanese find it
+  const bot = /bot\b|crawl|spider|slurp|Google-InspectionTool|Mediapartners/i.test(navigator.userAgent);
+  const device = bot ? document.documentElement.lang : ((navigator.languages && navigator.languages[0]) || navigator.language || '');
+  let lang = valid(q) ? q : valid(store.get()) ? store.get() : (device.startsWith('ja') ? 'ja' : 'en'); // the device language
   document.documentElement.lang = lang;
 
   // Japanese readers get the Japanese fonts early; English readers skip them.
   // (The ?v= part is kept in step with fonts/japanese.css by tools/subset_fonts.py.)
   if (lang === 'ja' && document.currentScript) {
-    for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=bb06092572', '../fonts/harano-aji-subset/gothic.woff2?v=7c281c8262']) {
+    for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=2a7885c0ea', '../fonts/harano-aji-subset/gothic.woff2?v=3890cbf174']) {
       const l = document.createElement('link');
       Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href: new URL(href, document.currentScript.src).href });
       document.head.appendChild(l);

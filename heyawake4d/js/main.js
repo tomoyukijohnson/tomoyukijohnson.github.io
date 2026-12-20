@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612200803';
-import { View3D } from './view3d.js?v=202612200803';
-import { SlicesView } from './slices.js?v=202612200803';
-import { t } from './i18n.js?v=202612200803';
-import { FIGURES } from './figures.js?v=202612200803';
+} from './engine.js?v=202612201304';
+import { View3D } from './view3d.js?v=202612201304';
+import { SlicesView } from './slices.js?v=202612201304';
+import { t } from './i18n.js?v=202612201304';
+import { FIGURES } from './figures.js?v=202612201304';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -16,7 +16,9 @@ const $ = (sel) => document.querySelector(sel);
 const params = new URLSearchParams(location.search);
 // the language is shared with the rest of the site (assets/site-lang.js uses the same key)
 let lang = params.get('lang') || store.get('site:lang') || store.get('heyawake4d:lang') ||
-  (((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en'); // the device language
+  // the device language; search engines' crawlers (which report English) get Japanese, the page's own
+  ((/bot\b|crawl|spider|slurp|Google-InspectionTool|Mediapartners/i.test(navigator.userAgent) ? 'ja'
+    : (navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en');
 if (!['ja', 'en'].includes(lang)) lang = 'en';
 
 const GROUP_COLORS = ['#ff7f0e', '#9467bd', '#17becf', '#e377c2', '#8c564b', '#bcbd22'];
@@ -62,7 +64,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612200803');
+      const { generate } = await import('./generate.js?v=202612201304');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
