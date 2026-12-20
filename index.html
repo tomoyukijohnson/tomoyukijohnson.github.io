@@ -146,7 +146,6 @@
         .game-card img { width: 20px; height: 20px; display: block; }
         .game-card .arr { margin-left: .15rem; }
         .game-cards { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
-        .visits { text-align: center; color: var(--muted); font-size: .85rem; margin: 2.5rem 0 2rem; }
     </style>
     <!-- while the list is open, fetch every article in it ahead of time, plus the handwritten title
          it shows in this language and color scheme, so a tapped article opens with its title there.
@@ -178,7 +177,6 @@
             if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 600);
         });
     </script>
-    <script defer src="assets/count.js?v=84531685"></script> <!-- visitor counts (GoatCounter, no cookies) -->
 </head>
 <body>
     <main class="container">
@@ -205,8 +203,6 @@
             </li>
         </ol>
     </main>
-    <!-- total visits, filled in by assets/count.js once GoatCounter is set up -->
-    <p class="visits" hidden><span data-l="ja">これまでの訪問 <span class="visits-n"></span> 回</span><span data-l="en" lang="en"><span class="visits-n"></span> visits so far</span></p>
     <!-- live previews in the article cards -->
     <script defer src="assets/previews/heyawake.js?v=b57d2194"></script>
     <script defer src="assets/previews/fish.js?v=b08065f4"></script>
