@@ -43,8 +43,22 @@
 <a class="back-top" href="../../" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <div class="container">
         <header>
-            <!-- TODO: title and date in both languages (or a title image, see article/fish) -->
+            <!-- TODO: title and date in both languages. Either a text title (the <h1>), or a handwritten
+                 title image: put titleJ.svg, titleE.svg (and dark-mode titleJD.svg, titleED.svg) in this
+                 folder, delete the <h1> and uncomment the two <picture> blocks. Leave out width and height:
+                 tools/stamp_assets.py fills them in from the SVG and adds the script that loads the title
+                 first, so the page doesn't jump while it loads. -->
             <h1><span data-l="ja">記事のタイトル</span><span data-l="en" lang="en">Article title</span></h1>
+            <!--
+            <picture data-l="ja">
+                <source srcset="titleJD.svg" media="(prefers-color-scheme: dark)">
+                <img src="titleJ.svg" alt="記事のタイトル" style="max-width: 80%; height: auto; display: block; margin-left: 0; padding-bottom: 10px;">
+            </picture>
+            <picture data-l="en">
+                <source srcset="titleED.svg" media="(prefers-color-scheme: dark)">
+                <img src="titleE.svg" alt="Article title" style="max-width: 80%; height: auto; display: block; margin-left: 0; padding-bottom: 10px;">
+            </picture>
+            -->
             <p class="meta"><span data-l="ja">2026年1月1日</span><span data-l="en" lang="en">January 1, 2026</span></p>
         </header>
 

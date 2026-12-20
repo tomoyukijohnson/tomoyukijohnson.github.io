@@ -65,13 +65,14 @@ def main():
                 v = m.group(1).strip()
                 if not OK_FONT.match(v) and not CODE_OK.search(v):
                     problems.append(f'{src.relative_to(ROOT)}: font-family: {v}')
-    # links to the site's CSS / JS carry a stamp of the file's content (tools/stamp_assets.py)
+    # links to the site's CSS / JS carry a stamp of the file's content, and title images carry
+    # their size plus a preload script (all three kept up to date by tools/stamp_assets.py)
     sys.path.insert(0, str(ROOT / 'tools'))
     import stamp_assets
     for page in pages():
         html = page.read_text(encoding='utf-8')
         if stamp_assets.stamped(page, html) != html:
-            problems.append(f'{page.relative_to(ROOT)}: CSS/JS version stamps are out of date: run tools/stamp_assets.py')
+            problems.append(f'{page.relative_to(ROOT)}: CSS/JS version stamps or title image sizes are out of date: run tools/stamp_assets.py')
     for p in problems:
         print('  ' + p)
     print(f'{checked} pages checked, {len(problems)} problem(s)')

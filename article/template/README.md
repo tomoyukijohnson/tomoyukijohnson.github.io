@@ -8,10 +8,16 @@ For an AI assistant: read this whole file before changing anything.
 1. Copy this folder to `article/<name>/` and keep the page as `index.html`, so its address is `/article/<name>/`. Link to it as `article/<name>/`.
 2. Replace every `TODO`: the title (both languages, in `<title>`, the two
    `<meta name="title-…">` tags and the `<h1>`), the date, and the text.
+   For a handwritten title, add `titleJ.svg` and `titleE.svg` (plus `titleJD.svg`
+   and `titleED.svg` for dark mode) and use the commented `<picture>` blocks.
+   Don't type sizes or a preload script: step 5 adds them.
 3. Add the article to the list in `index.html` (newest first). Copy an
-   existing `<li>`: title and date in both languages, plus the icon.
-4. If the article has maths, run `python3 tools/prerender_math.py article/<name>/<name>.html`.
-5. Run `python3 tools/check_site.py`. It must report 0 problems.
+   existing `<li>`: title and date in both languages. The home page fetches
+   every listed article (and its title) ahead of time on its own.
+4. If the article has maths, run `python3 tools/prerender_math.py article/<name>/index.html`.
+5. Run `python3 tools/stamp_assets.py` (version stamps, title sizes and title
+   preload), then `python3 tools/check_site.py`. It must report 0 problems. The
+   fonts workflow also runs `stamp_assets.py` on every push to `main`.
 
 ## The site's rules
 

@@ -5,6 +5,16 @@ phone can show the new page with the old site.css (and a broken layout). Each
 link to assets/... or fonts/*.css gets ?v=<first 8 hex digits of the file's
 SHA-1>: when a file changes, its address changes, and browsers fetch it fresh.
 
+It also keeps the handwritten article titles (title*.svg) from making the page
+jump while they load:
+  - each <img src="title….svg"> gets width and height from the SVG itself, so the
+    browser keeps the right space before the image arrives;
+  - a page with title images gets a small <script data-title-preload> in its
+    <head>, which starts downloading the one title the reader will see
+    (language: titleJ / titleE, dark mode: …D) before anything else.
+Nothing to do by hand: name the files titleJ.svg, titleE.svg, titleJD.svg,
+titleED.svg (any subset) next to the article.
+
 Run it before every push (check_site.py flags stale stamps, and the fonts
 workflow runs it on every push to main as a safety net):
     python3 tools/stamp_assets.py
@@ -33,7 +43,52 @@ def stamped(page, html):
             return m.group(0)
         v = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
         return f'{m.group(1)}{m.group(2)}?v={v}{m.group(3)}'
-    return LINK.sub(fix, html)
+    return titled(page, LINK.sub(fix, html))
+
+
+TITLE_IMG = re.compile(r'<img\b[^>]*\bsrc="(title[^"/]*\.svg)"[^>]*>')
+PRELOAD = re.compile(r'(?:\n[ \t]*<!-- start the handwritten title first[^\n]*-->)?\n?[ \t]*<script data-title-preload>.*?</script>', re.S)
+LANG_SCRIPT = re.compile(r'<script[^>]*src="[^"]*assets/site-lang\.js[^"]*"[^>]*></script>')
+
+
+def svg_size(f):
+    head = re.search(r'<svg\b[^>]*>', f.read_text(encoding='utf-8', errors='replace'), re.S)
+    if not head:
+        return None
+    tag = head.group(0)
+    vb = re.search(r'viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)', tag)
+    if vb:
+        return round(float(vb.group(1))), round(float(vb.group(2)))
+    w, h = re.search(r'\bwidth="([\d.]+)', tag), re.search(r'\bheight="([\d.]+)', tag)
+    return (round(float(w.group(1))), round(float(h.group(1)))) if w and h else None
+
+
+def titled(page, html):
+    """width/height on title images, and the preload script for them"""
+    def size(m):
+        f = page.parent / m.group(1)
+        wh = svg_size(f) if f.exists() else None
+        if not wh:
+            return m.group(0)
+        tag = re.sub(r'\s(?:width|height)="[^"]*"', '', m.group(0))
+        return tag.replace(f'src="{m.group(1)}"', f'src="{m.group(1)}" width="{wh[0]}" height="{wh[1]}"', 1)
+    html = TITLE_IMG.sub(size, html)
+    names = sorted({n for n in TITLE_IMG.findall(html) if (page.parent / n).exists()}
+                   | {n.replace('.svg', 'D.svg') for n in TITLE_IMG.findall(html)
+                      if (page.parent / n.replace('.svg', 'D.svg')).exists()})
+    html = PRELOAD.sub('', html)
+    lang = LANG_SCRIPT.search(html)
+    if names and lang:
+        js = ("(function(){var en=document.documentElement.lang==='en',"
+              "dark=matchMedia('(prefers-color-scheme: dark)').matches,"
+              "f='title'+(en?'E':'J')+(dark?'D':'')+'.svg';"
+              f"if(' {' '.join(names)} '.indexOf(' '+f+' ')<0)return;"
+              "var l=document.createElement('link');l.rel='preload';l.as='image';l.href=f;"
+              "document.head.appendChild(l);})();")
+        indent = re.search(r'[ \t]*$', html[:lang.start()]).group(0)
+        html = (html[:lang.end()] + f'\n{indent}<!-- start the handwritten title first (added by tools/stamp_assets.py) -->'
+                f'\n{indent}<script data-title-preload>{js}</script>' + html[lang.end():])
+    return html
 
 
 def main():
