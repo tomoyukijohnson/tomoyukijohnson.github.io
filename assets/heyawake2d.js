@@ -1000,7 +1000,10 @@
         const res = E.check(pz, decided).filter((r) => {
           if (r.rule === 3) return pz.rooms[r.room].cells.filter((c) => st[c] === BLACK).length > pz.rooms[r.room].clue
             || pz.rooms[r.room].cells.every((c) => st[c] !== UNK);
-          if (r.rule === 2 || r.rule === 4) return r.cells.every((c) => st[c] !== UNK);
+          // (R2) is always a real mistake: black cells never move, so an area they wall off
+          // stays apart; filling it in cannot help either (a lone cell beside a black cell
+          // cannot be black, and two neighbors cannot both be). So it counts even when undecided.
+          if (r.rule === 4) return r.cells.every((c) => st[c] !== UNK);
           return true;
         });
         for (const r of res) { r.cells.forEach((c) => marks.add(c)); if (r.rule === 3) badRooms.add(r.room); }
