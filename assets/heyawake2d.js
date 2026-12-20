@@ -538,20 +538,58 @@
   // even out the lines of a message: the narrowest width that keeps the same number of lines.
   // Done here, not with CSS text-wrap: balance, because Safari's balance broke short
   // messages into too many narrow lines.
-  const balance = (m) => {
+  // Line breaks for a message made of phrases (spans that never break inside).
+  // The widest a line may be is 80% of the board (or the message box, if narrower).
+  // 1. use as few lines as fit in that width;
+  // 2. with that many lines, pick the breaks that make the lines most even,
+  //    preferring breaks after 、。,.!? (the ends of clauses) to breaks inside a clause.
+  const balance = (m, small) => {
     m.style.maxWidth = '';
-    if (!m.textContent) return;
-    const lines = () => m.getClientRects().length && m.scrollHeight;
-    const full = m.getBoundingClientRect().width, h = lines();
-    if (!full || !h) return;
-    let lo = full / 4, hi = full;
-    for (let k = 0; k < 10; k++) {
-      const mid = (lo + hi) / 2;
-      m.style.maxWidth = mid + 'px';
-      // too narrow: one more line, or a phrase that cannot break sticking out (and clipped)
-      if (lines() > h || m.scrollWidth > m.clientWidth + 1) lo = mid; else hi = mid;
+    if (!small) m.classList.remove('hw-small');
+    m.querySelectorAll('br').forEach((b) => b.remove());
+    const ps = [...m.children];
+    if (!ps.length || ps.some((x) => !x.classList.contains('ph'))) return;
+    const svg = m.closest('.hw2d')?.querySelector('.hw-board svg');
+    // the room the message has: its box's width limit (max-width), within its parent
+    const cs = getComputedStyle(m), par = m.parentElement, pcs = getComputedStyle(par);
+    let box = par.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+    if (cs.maxWidth.endsWith('px')) box = Math.min(box, parseFloat(cs.maxWidth));
+    let W = Math.min(box, svg ? svg.getBoundingClientRect().width * 0.8 : box);
+    if (!W) return;
+    const w = ps.map((x) => x.getBoundingClientRect().width);
+    const en = m.textContent.includes(' ');
+    const sp = en ? parseFloat(getComputedStyle(m).fontSize) * 0.33 : 0;
+    const strong = ps.map((x) => /[、。，．,.!?！？:;]$/.test(x.textContent.trim()));
+    const n = ps.length;
+    // width of phrases a..b-1 on one line
+    const lw = (a, b) => { let t = 0; for (let k = a; k < b; k++) t += w[k]; return t + sp * (b - a - 1); };
+    const fits = (a, b) => b - a === 1 || lw(a, b) <= W + 0.5;
+    // fewest lines: greedy fill is optimal for this
+    const count = () => { let c = 0; for (let a = 0; a < n; c++) { let b = a + 1; while (b < n && fits(a, b + 1)) b++; a = b; } return c; };
+    let lines = count();
+    // more than the 3 lines the message area holds: let lines use the whole box
+    if (lines > 3 && W < box) { W = box; lines = count(); }
+    // still more: a slightly smaller font, once
+    if (lines > 3 && !small) { m.classList.add('hw-small'); return balance(m, true); }
+    // best breaks with exactly that many lines (dynamic programming over break points)
+    const total = lw(0, n), target = total / lines, weak = (W * 0.18) ** 2;
+    const best = Array.from({ length: lines + 1 }, () => new Array(n + 1).fill(Infinity));
+    const from = Array.from({ length: lines + 1 }, () => new Array(n + 1).fill(-1));
+    best[0][0] = 0;
+    for (let L = 1; L <= lines; L++) {
+      for (let b = 1; b <= n; b++) {
+        for (let a = L - 1; a < b; a++) {
+          if (best[L - 1][a] === Infinity || !fits(a, b)) continue;
+          let c = best[L - 1][a] + (lw(a, b) - target) ** 2;
+          if (b < n && !strong[b - 1]) c += weak;
+          if (c < best[L][b]) { best[L][b] = c; from[L][b] = a; }
+        }
+      }
     }
-    m.style.maxWidth = Math.ceil(hi) + 1 + 'px';
+    if (best[lines][n] === Infinity) return;
+    const cuts = [];
+    for (let L = lines, b = n; L > 1; L--) { b = from[L][b]; cuts.push(b); }
+    for (const c of cuts) ps[c].before(document.createElement('br'));
   };
   // a message as phrases that never break inside: lines break only between them
   const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');

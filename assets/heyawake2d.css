@@ -68,6 +68,7 @@
 
 /* a message breaks only between its phrases */
 .hw-msg .ph { white-space: nowrap; }
+.hw-msg.hw-small { font-size: 0.86rem; }
 /* what each icon does, shown on hover (computers) */
 .hw-bar .hw-icon { position: relative; }
 @media (hover: hover) {
@@ -202,7 +203,10 @@
 .hw-top-lv .hw-levels { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; flex-direction: column; width: max-content; min-width: 8.5rem; margin: 0; padding: 4px; border-radius: 14px; background: var(--bg, #f9f9f9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); display: none; }
 .hw-top-lv .hw-levels.open { display: flex; animation: hw-pop 0.18s ease-out; }
 .hw-top-lv .hw-levels button { text-align: left; border-radius: 10px; padding: 0.45rem 0.8rem; font-size: 0.95rem; }
-.hw-top-clock .hw-clock { font-size: 0.95rem; margin-right: 2px; }
+/* timer, pause, globe and ? sit the same distance apart (about 14px between what you see):
+   the icons are 16.5px drawings inside 40px buttons, so the buttons pull together */
+.hw-top-clock .hw-clock { font-size: 0.95rem; gap: 14px; margin-right: 0; }
+.hw-top #site-lang + .hw-ib { margin-left: -11.5px; }
 .hw-top .site-lang-btn { width: 40px; height: 40px; }
 /* the game: seed and compete on one line, the board as large as fits, the buttons at the bottom */
 .hw-app .hw2d { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0 12px; }
