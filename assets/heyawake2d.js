@@ -1,5 +1,5 @@
 // A playable 2D Heyawake, drawn like the home page preview: the small game in the Heyawake
-// article, and the full game on heyawake2d/ (levels, seeds, compete mode).
+// article, and the full game on heyawake/ (levels, seeds, compete mode).
 // Every puzzle is generated here in the browser, from a seed:
 //   1. split the board into rectangular rooms,
 //   2. place black cells (never touching, white cells all connected, no white run across 3 rooms),
@@ -517,12 +517,12 @@
       confirm: '正解を表示しますか？\n今の盤面は消えます。',
       // the icons: a name, and what the button does in a few words (shown on hover)
       undo: '取り消し', reset: 'リセット', hint: 'ヒント', check: 'チェック', answer: '正解',
-      // the full game (heyawake2d/): levels, seeds, compete mode
+      // the full game (heyawake/): levels, seeds, compete mode
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, making: '問題を|作っています…', solvedIn: '正解です！|{t}',
       seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ', badSeed: 'シードが|読み取れません。', copied: 'コピーしました',
       link: 'この問題のリンクをコピー', race: '対戦', quit: 'やめる', result: '結果をコピー', startAt: '{t} に開始',
       waitNote: '同じ難易度で|「対戦」を押した人と、|同じ問題で|同時に始まります。', raceOn: '対戦中は|ヒントと正解を|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
-      resultText: '2D へやわけ 対戦（{lv}・{at} 開始）{t}',
+      resultText: 'へやわけ 対戦（{lv}・{at} 開始）{t}',
       tip: { undo: '1\u2005手戻す', reset: '盤面を空にする', hint: '次の\u20051\u2005手を理由つきで', check: '間違いを探す', answer: '答えを見る' } },
     en: { fresh: 'New puzzle', solved: 'Solved!', good: 'No rule broken|so far.', shown: 'Solution shown.',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
@@ -532,7 +532,7 @@
       seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit', result: 'Copy result', startAt: 'Starts at {t}',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.', raceOn: 'Hints and the solution|are off while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
-      resultText: '2D Heyawake race ({lv}, started {at}): {t}',
+      resultText: 'Heyawake race ({lv}, started {at}): {t}',
       tip: { undo: 'Undo one move', reset: 'Clear the board', hint: 'Next step, with the reason', check: 'Find mistakes', answer: 'See the answer' } },
   };
   // even out the lines of a message: the narrowest width that keeps the same number of lines.

@@ -8,7 +8,7 @@
     <title>ページが見つかりません</title>
     <meta name="title-ja" content="ページが見つかりません">
     <meta name="title-en" content="Page not found">
-    <link rel="icon" type="image/svg+xml" href="/heyawake2d/icon.svg">
+    <link rel="icon" type="image/svg+xml" href="/heyawake/icon.svg">
     <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
     <link rel="preload" href="/fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -69,9 +69,9 @@
         // show the missing address, and the closest real page when it is only a typo away
         (() => {
             const PAGES = [
-                ['/article/heyawake/', 'へやわけについて', 'The “Heyawake” Game', ['heyawake', 'heya', 'hayawake', 'heyawake2d']],
+                ['/article/heyawake/', 'へやわけについて', 'The “Heyawake” Game', ['heya', 'hayawake']],
                 ['/article/fish/', '魚の群れを考える', 'Fish Herd Simulation', ['fish', 'fishes', 'boid', 'boids', 'koi']],
-                ['/heyawake2d/', '2D へやわけ', '2D Heyawake', ['heyawake2d', '2d']],
+                ['/heyawake/', 'へやわけ', 'Heyawake', ['heyawake', 'heyawake2d', '2d']],
                 ['/heyawake4d/', '4次元へやわけ', '4D Heyawake', ['heyawake4d', '4d']],
             ];
             const path = decodeURIComponent(location.pathname);

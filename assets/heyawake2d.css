@@ -77,7 +77,7 @@
 }
 @media (prefers-color-scheme: dark) { .hw-bar .hw-icon[data-tip]::after { background: #eee; color: #111; } }
 
-/* ---- the full game (heyawake2d/): levels, seed and timer, compete mode ---- */
+/* ---- the full game (heyawake/): levels, seed and timer, compete mode ---- */
 .hw-levels { display: flex; justify-content: center; gap: 0; margin: 0 auto 0.8rem; width: max-content; border: 1px solid var(--box); border-radius: 999px; padding: 2px; }
 .hw-levels button { font: inherit; font-size: 0.88rem; color: inherit; background: transparent; border: 0; border-radius: 999px; padding: 0.28rem 0.95rem; cursor: pointer; }
 .hw-levels button[aria-pressed='true'] { background: var(--room); color: inherit; font-weight: 700; }
@@ -175,7 +175,7 @@
 @media (prefers-color-scheme: dark) { .paused .hw-start { background: #f2f2f2; color: #111; } }
 .paused .hw-bar .hw-icon { opacity: 0.3; pointer-events: none; }
 
-/* ---- the game page (heyawake2d/): the first screen is the game, laid out like 4D Heyawake ---- */
+/* ---- the game page (heyawake/): the first screen is the game, laid out like 4D Heyawake ---- */
 .hw-app { height: 100vh; height: 100svh; display: flex; flex-direction: column; margin: 0; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); }
 .hw-top { margin: 0; display: flex; align-items: center; gap: 2px; padding: calc(env(safe-area-inset-top) + 8px) 10px 0; flex: none; }
 .hw-top-gap { flex: 1; }
