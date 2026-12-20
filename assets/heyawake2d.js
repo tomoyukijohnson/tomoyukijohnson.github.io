@@ -535,6 +535,23 @@
       resultText: '2D Heyawake race ({lv}, started {at}): {t}',
       tip: { undo: 'Undo one move', reset: 'Clear the board', hint: 'Next step, with the reason', check: 'Find mistakes', answer: 'See the answer' } },
   };
+  // even out the lines of a message: the narrowest width that keeps the same number of lines.
+  // Done here, not with CSS text-wrap: balance, because Safari's balance broke short
+  // messages into too many narrow lines.
+  const balance = (m) => {
+    m.style.maxWidth = '';
+    if (!m.textContent) return;
+    const lines = () => m.getClientRects().length && m.scrollHeight;
+    const full = m.getBoundingClientRect().width, h = lines();
+    if (!full || !h) return;
+    let lo = full / 4, hi = full;
+    for (let k = 0; k < 10; k++) {
+      const mid = (lo + hi) / 2;
+      m.style.maxWidth = mid + 'px';
+      if (lines() > h) lo = mid; else hi = mid;
+    }
+    m.style.maxWidth = Math.ceil(hi) + 1 + 'px';
+  };
   // a message as phrases that never break inside: lines break only between them
   const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const phrases = (str, l) => str.split('|').map((x) => `<span class="ph">${esc(x)}</span>`).join(l === 'en' ? ' ' : '');
@@ -637,12 +654,14 @@
         drawCode();
         q('.hw-at').textContent = mode === 'wait' && raceReady ? t.startAt.replace('{t}', clockText(raceStart)) : '';
         q('.hw-note').innerHTML = phrases(t.waitNote, l);
+        balance(q('.hw-note'));
       }
       const h = HINT[l];
       const text = !msg ? '' : msg.hint ? h[msg.hint].replace('{k}', msg.k) : msg.key ? t[msg.key].replace('{t}', msg.t)
         : Array.isArray(msg) ? msg.map((k) => t[k]).join(l === 'en' ? ' |' : '|') : t[msg];
       msgEl.innerHTML = phrases(text, l);
       msgEl.className = 'hw-msg ' + msgKind;
+      balance(msgEl);
       const wrap = msgEl.parentElement;
       if (text && text !== wrap.dataset.text) { wrap.classList.remove('on'); void wrap.offsetWidth; } // a new message opens again
       wrap.dataset.text = text;

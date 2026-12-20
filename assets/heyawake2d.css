@@ -32,7 +32,7 @@
 .hw-msg { margin: 0 !important; padding: 0.55rem 0 0; text-align: center; font-size: 0.95rem; }
 .hw-msg.err { color: var(--err); }
 .hw-msg.ok { font-weight: 700; }
-.hw-msg { max-width: 30em; margin-left: auto !important; margin-right: auto !important; text-wrap: balance; }
+.hw-msg { max-width: 30em; margin-left: auto !important; margin-right: auto !important; }
 
 /* hints: the reason first (as on the home page preview), then the cells it decides, in the highlight yellow */
 .hw-why { fill: none; stroke: #1f6feb; stroke-width: 1.7; stroke-dasharray: 3 2; pointer-events: none; }
@@ -101,7 +101,7 @@
 .waiting .hw-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; position: absolute; inset: 0; text-align: center; }
 .hw-count { font-size: 3.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .hw-at { font-weight: 700; }
-.hw-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; text-wrap: balance; }
+.hw-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; }
 .hw-note .ph { white-space: nowrap; }
 .racing .hw-bar [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-bar [data-act='answer'], .racing .hw-code { display: none; }
 .racing .hw-levels button { pointer-events: none; opacity: 0.55; }
