@@ -14,9 +14,10 @@
   </style>
   <rect class="frame" x="1.5" y="1.5" width="29" height="29" rx="7" stroke-width="2"/>
   <g stroke-width="0.7">
-    <rect class="room" x="4.6" y="4.6" width="8.8" height="22.8" rx="3"/>
-    <rect class="room" x="11.6" y="4.6" width="15.8" height="8.8" rx="3" transform="translate(0.0 0)"/>
-    <rect class="room" x="11.6" y="11.6" width="15.8" height="15.8" rx="3"/>
+    <!-- three rooms that meet along the cell borders (x, y = 12.5) without overlapping -->
+    <rect class="room" x="5.1" y="5.1" width="7.4" height="21.8" rx="2.6"/>
+    <rect class="room" x="12.5" y="5.1" width="14.4" height="7.4" rx="2.6"/>
+    <rect class="room" x="12.5" y="12.5" width="14.4" height="14.4" rx="2.6"/>
   </g>
   <g stroke-width="0.8">
     <circle class="b" cx="9" cy="9" r="3.6"/>
