@@ -150,11 +150,17 @@
 .hw-more a.hw-chip b { font-weight: 700; }
 .hw-more a.hw-chip small { color: var(--muted, #6b6b6b); font-size: 0.78rem; }
 .hw-more a.hw-chip .arr { margin-left: 0.3rem; }
-/* narrow phones (iPhone SE): the buttons stay on one line */
+/* phones: the seven buttons stay on one line */
+@media (max-width: 480px) {
+  .hw-bar { gap: 0; }
+  .hw-bar .hw-icon { width: 36px; }
+  .hw-bar .hw-text { margin-right: 0.3rem; }
+}
+/* narrow phones (iPhone SE) */
 @media (max-width: 380px) {
   .hw-bar { gap: 0; }
-  .hw-bar .hw-icon { width: 33px; height: 36px; }
-  .hw-bar .hw-text { margin-right: 0.15rem; padding: 0.3rem 0.65rem; font-size: 0.84rem; }
+  .hw-bar .hw-icon { width: 31px; height: 36px; }
+  .hw-bar .hw-text { margin-right: 0.15rem; padding: 0.3rem 0.6rem; font-size: 0.84rem; }
 }
 /* a new puzzle is blurred behind a Start button until you press it */
 /* the blur gets its own layer, clipped to the board: Safari otherwise left copies of the
@@ -206,7 +212,9 @@
 .hw-app .hw-board { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
 .hw-app .hw-board svg { width: 100%; height: 100%; max-width: 560px; }
 .hw-app .hw-bar { flex: none; margin-top: 0.5rem; }
-.hw-app .hw-msgwrap { flex: none; }
+.hw-app .hw-msgwrap { flex: none; height: 5.4rem; align-content: start; } /* a fixed slot (three lines): a message never moves the board */
+.hw-app .hw-stage { align-items: flex-end; } /* the board sits just above the buttons */
+.hw-app .hw-board { align-items: flex-end; }
 .hw-app .hw-row2 { display: none; }
 .hw-down { flex: none; align-self: center; width: 40px; height: 30px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted, #6b6b6b); opacity: 0.7; margin-bottom: 2px; }
 .hw-down svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
