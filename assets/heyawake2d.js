@@ -592,6 +592,7 @@
     let pz = null, st = null, W = 6, H = 6, N = 36, E = null, seedId = 0;
     let undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
     let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
+    let cur = -1, showCur = false; // keyboard / mouse cursor: the cell Space acts on, and whether its ring shows
     let paused = false, pausedAt = 0, counting = 0, resumed = false, mode = 'solo', startAt = 0, endAt = 0, shown = false, raceStart = 0, raceReady = false, raceToken = 0, copiedAt = 0;
     // on the game page the controls sit in the page's top bar and lower section, so look
     // things up (and set state classes) on the whole page
@@ -707,6 +708,7 @@
           (fresh.has(i) ? `<circle class="hw-halo" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 3}"/>` : '') +
           `<circle class="hw-disc" cx="${cx(x)}" cy="${cy(y)}" r="${CR}"/>` +
           (why.has(i) ? `<circle class="hw-why" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 3}"/>` : '') +
+          (showCur && cur === i ? `<circle class="hw-cur" cx="${cx(x)}" cy="${cy(y)}" r="${CR + 4.5}"/>` : '') +
           (clue !== null ? `<text class="hw-clue" x="${cx(x)}" y="${cy(y) + 6}">${clue}</text>` : '') + '</g>';
       }
       board.innerHTML = s + '</svg>';
@@ -733,6 +735,7 @@
     const newPuzzle = (id = randomSeed()) => {
       seedId = id;
       pz = puzzleFor(id, level); ({ W, H, N } = pz); E = engineFor(W, H);
+      if (cur >= N) cur = N - 1;
       st = new Int8Array(N).fill(UNK); undo = []; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
       // solo play starts right away (no Start cover); only a race waits
       paused = false; pausedAt = startAt; counting = 0; resumed = false;
@@ -808,11 +811,9 @@
       });
     }
 
-    board.addEventListener('click', (e) => {
-      const g = e.target.closest('.hw-cell');
-      if (!g || !pz || mode === 'wait' || endAt) return;
-      const i = Number(g.dataset.i);
-      // tap: undecided -> black -> white -> undecided, as in 4D Heyawake
+    // tap, click or Space: undecided -> black -> white -> undecided, as in 4D Heyawake
+    const act = (i) => {
+      if (!pz || i < 0 || i >= N || mode === 'wait' || endAt || paused) return;
       const next = st[i] === UNK ? BLACK : st[i] === BLACK ? WHITE : UNK;
       undo.push([i, st[i]]);
       st[i] = next;
@@ -820,6 +821,46 @@
       say('');
       if (solvedNow()) finish();
       draw();
+    };
+    board.addEventListener('click', (e) => {
+      const g = e.target.closest('.hw-cell');
+      if (g) { cur = Number(g.dataset.i); act(cur); }
+    });
+    // the mouse: the cell under it is the one Space acts on
+    board.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const g = e.target.closest('.hw-cell');
+      if (!g || Number(g.dataset.i) === cur) return;
+      cur = Number(g.dataset.i);
+      if (showCur) draw();
+    });
+    board.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && showCur) { showCur = false; } });
+    // the keyboard: arrows move the ring, Space or Enter changes the cell
+    const MOVES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    document.addEventListener('keydown', (e) => {
+      if (!pz || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+      const over = board.matches(':hover'), inside = el.contains(document.activeElement);
+      // the full game listens everywhere; the small one in the article only when in use
+      if (!page && !over && !inside) return;
+      const mv = MOVES[e.key];
+      if (mv) {
+        e.preventDefault();
+        if (cur < 0) cur = 0;
+        else if (showCur) {
+          const x = Math.min(W - 1, Math.max(0, (cur % W) + mv[0])), y = Math.min(H - 1, Math.max(0, ((cur / W) | 0) + mv[1]));
+          cur = y * W + x;
+        }
+        showCur = true;
+        draw();
+      } else if (e.key === ' ' || e.key === 'Spacebar' || (e.key === 'Enter' && (showCur || over))) {
+        // Space on a focused button presses that button, unless the mouse is over the board
+        if (t.closest && t.closest('button, a') && !over) return;
+        if (cur < 0) return;
+        e.preventDefault();
+        act(cur);
+      } else if (e.key === 'Escape' && showCur) { showCur = false; draw(); }
     });
     const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; } };
     root.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => {

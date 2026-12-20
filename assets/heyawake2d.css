@@ -22,6 +22,9 @@
 .hw-clue { font-family: 'LaTeX Latin', serif; font-size: 17px; text-anchor: middle; fill: #000; pointer-events: none; }
 .hw-cell.black .hw-clue { fill: #fff; }
 @media (hover: hover) { .hw-cell:hover .hw-disc { stroke-width: 1.6; } }
+/* the keyboard cursor (arrow keys): a ring around the cell Space will change */
+.hw-cur { fill: none; stroke: #2563eb; stroke-width: 2.4; pointer-events: none; }
+@media (prefers-color-scheme: dark) { .hw-cur { stroke: #7fb2ff; } }
 
 .hw-bar { margin-top: 0.7rem; }
 /* the message under the buttons: closed while empty, then it opens downward and fades in */
