@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612200710';
-import { View3D } from './view3d.js?v=202612200710';
-import { SlicesView } from './slices.js?v=202612200710';
-import { t } from './i18n.js?v=202612200710';
-import { FIGURES } from './figures.js?v=202612200710';
+} from './engine.js?v=202612200747';
+import { View3D } from './view3d.js?v=202612200747';
+import { SlicesView } from './slices.js?v=202612200747';
+import { t } from './i18n.js?v=202612200747';
+import { FIGURES } from './figures.js?v=202612200747';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -62,7 +62,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612200710');
+      const { generate } = await import('./generate.js?v=202612200747');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -208,8 +208,31 @@ function setupLevels(list, current, race) {
     btn.textContent = race ? t(lang, 'raceLevel', { lv: name(current) }) : name(current);
     menu.innerHTML = '';
     if (race) {
-      // in a race: only a way out
+      // before the start, another level can still be picked: it joins the same start time
+      // (or the next one, when too little time is left to get the puzzle ready)
+      if (race.start - now() > 0) {
+        for (const e of list.filter((x) => x.gen)) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.setAttribute('role', 'menuitemradio');
+          b.setAttribute('aria-checked', String(e.id === current.id));
+          b.append(name(e));
+          const size = document.createElement('span');
+          size.className = 'size';
+          size.textContent = e.size || '';
+          b.append(size);
+          b.onclick = () => {
+            if (e.id === current.id) { open(false); return; }
+            const slot = race.start - now() > 4000 ? race.slot : Math.ceil((now() + 8000) / 30000);
+            store.set('heyawake4d:puzzle', e.id);
+            location.href = raceURL(slot, e, true);
+          };
+          menu.append(b);
+        }
+      }
+      // and always a way out
       const b = document.createElement('button');
+      if (race.start - now() > 0) b.className = 'race-item';
       b.type = 'button';
       b.setAttribute('role', 'menuitem');
       b.textContent = t(lang, 'raceQuit');
@@ -251,7 +274,7 @@ function setupLevels(list, current, race) {
     }
   };
   const open = (o) => { menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
-  btn.onclick = (ev) => { ev.stopPropagation(); open(menu.hidden); };
+  btn.onclick = (ev) => { ev.stopPropagation(); if (menu.hidden) renderLevels(); open(menu.hidden); };
   document.addEventListener('pointerdown', (ev) => { if (!menu.hidden && !menu.contains(ev.target) && !btn.contains(ev.target)) open(false); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') open(false); });
   renderLevels();

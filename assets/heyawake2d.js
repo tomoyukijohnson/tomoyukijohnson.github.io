@@ -755,13 +755,14 @@
     };
 
     // compete: everyone who presses it on the same level gets the same puzzle, starting together
-    // when the clock next shows 0 or 30 seconds
-    const startRace = async () => {
+    // when the clock next shows 0 or 30 seconds, at least 8 s away so a slow phone has the
+    // puzzle ready in time. keep: a level picked while waiting keeps the same start time.
+    const startRace = async (keep) => {
       setMode('wait'); say(''); raceReady = false;
       const token = ++raceToken;
       await syncClock();
       if (token !== raceToken || mode !== 'wait') return; // quit while the clock was checked
-      raceStart = Math.ceil((now() + 1) / 30000) * 30000;
+      raceStart = keep && raceStart - now() > 4000 ? raceStart : Math.ceil((now() + 8000) / 30000) * 30000;
       load(hash(raceStart / 30000) % SEEDS, () => { setMode('wait'); startAt = raceStart; raceReady = true; label(); tick(); });
     };
     // Start (or Resume): 3, 2, 1 over the still-blurred board, then the clock runs on
@@ -821,8 +822,10 @@
     });
     const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; } };
     root.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => {
-      if (mode !== 'solo' || b.dataset.lv === level) return;
-      level = b.dataset.lv; load();
+      if (b.dataset.lv === level || mode === 'race') return;
+      level = b.dataset.lv;
+      if (mode === 'wait') startRace(true); // still waiting for the start: same race, this level
+      else load();
     }));
     // the seed boxes: one hidden input behind them; each word becomes a chip and the next box lights up
     const codeIn = q('.hw-code input');
