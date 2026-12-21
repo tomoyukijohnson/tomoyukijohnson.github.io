@@ -76,8 +76,7 @@ footer a.back-home { color: #007acc; }
 .assume-step .assume-cap { display: block; margin-top: 0.5rem; text-align: center; font-size: 0.9rem; line-height: 1.45; }
 .assume-n, .assume-note { display: block; }
 .assume-note { color: var(--muted); }
-.assume-note.bad { color: #d11; }
-@media (prefers-color-scheme: dark) { .assume-note.bad { color: #ff6b6b; } }
+.assume-note.bad { color: var(--fg); }
 .assume-legend { list-style: none; padding: 0; margin: 0.4rem auto 1.2rem; max-width: 30rem; font-size: 0.85rem; color: var(--muted); }
 .assume-legend li { display: flex; align-items: center; gap: 0.25rem; margin: 0.2rem 0; } /* the text sits in one <span>, so the gap never splits it */
 .assume-legend i { display: inline-block; width: 14px; height: 14px; border: 1px solid #595959; border-radius: 50%; box-sizing: border-box; flex: none; } /* like the cells of the boards */
