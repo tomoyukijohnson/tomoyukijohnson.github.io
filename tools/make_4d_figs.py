@@ -91,8 +91,10 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
     # ---------- 3D view: one cube per w, cells projected obliquely ----------
     used = {'FgSans': set(), 'FgRoman': set(), 'FgIt': set()}
     els = []
-    EX, EY, EZ = (50, 8), (0, 50), (34, -30)
-    mx, my, mz = 0.45, 0.45, 0.6           # cube margins, in cells
+    # same view as the LaTeX board figure: x across, y down, z back at 45 degrees, half depth
+    EX, EY, EZ = (56, 0), (0, 56), (19.8, -19.8)
+    # box edges run midway between the cells' lines, so no edge sits on a link
+    mx, my, mz = 0.35, 0.35, 0.5
     GAPC = 36
     def raw(a, b, c):
         return (a * EX[0] + b * EY[0] + c * EZ[0], a * EX[1] + b * EY[1] + c * EZ[1])
@@ -121,7 +123,7 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
         els.append(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>')
     for c in sorted(board.cells, key=lambda c: (c[3], -c[2], c[1], c[0])):
         x, y = P3(*c)
-        r = 13 * (1 - 0.08 * c[2])
+        r = 9.4
         k = board.room_of[c]
         els += cell_svg(c, x, y, r, state, clues, err, focus, near, used, ring_cls=f'd3 {rcls(k)}' + (' clue3' if c in clues else ''),
                         letter=letters[k] if c not in clues and state.get(c) != 'b' else None)
@@ -238,7 +240,8 @@ def cell_svg(c, x, y, r, state, clues, err, focus, near, used, ring_cls, letter=
         out.append(f'<text class="cl{" clb" if st == "b" else ""}" x="{x:.1f}" y="{y + r * 0.42:.1f}" font-size="{r * 1.35:.1f}">{t}</text>')
     elif letter:
         used['FgSans'].add(letter)
-        out.append(f'<text class="lt {ring_cls.split()[1]}" x="{x:.1f}" y="{y + r * 0.36:.1f}" font-size="{r * 0.95:.1f}">{letter}</text>')
+        fs = r * (1.2 if ring_cls.startswith('d3') else 0.95)
+        out.append(f'<text class="lt {ring_cls.split()[1]}" x="{x:.1f}" y="{y + fs * 0.38:.1f}" font-size="{fs:.1f}">{letter}</text>')
     return out
 
 
