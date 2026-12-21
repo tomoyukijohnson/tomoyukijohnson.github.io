@@ -16,7 +16,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 OUT = 'article/heyawake/fig4d/'
-SCALE = 0.9  # css px per svg unit
+SCALE = 0.82  # css px per svg unit
 
 # ---- colors (as in the game) ----
 PALETTE = [('#FFB2FF', '#9E189E'), ('#B2FFCC', '#189E45'), ('#B2E5FF', '#18719E'), ('#FFE6B2', '#9E7118'),
@@ -100,9 +100,10 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
     minx = min(p[0] for p in corners); maxx = max(p[0] for p in corners)
     miny = min(p[1] for p in corners); maxy = max(p[1] for p in corners)
     cw = maxx - minx
+    LEG = 66  # room on the left for the axis legend
     def P3(a, b, c, w):
         x, y = raw(a, b, c)
-        return (8 - minx + w * (cw + GAPC) + x, 8 - miny + y)
+        return (LEG + 8 - minx + w * (cw + GAPC) + x, 8 - miny + y)
     for w in range(sw):
         xs, ys, zs = (-mx, sx - 1 + mx), (-my, sy - 1 + my), (-mz, sz - 1 + mz)
         V = {(i, j, k): P3(xs[i], ys[j], zs[k], w) for i in (0, 1) for j in (0, 1) for k in (0, 1)}
@@ -126,8 +127,17 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
                         letter=letters[k] if c not in clues and state.get(c) != 'b' else None)
     lab_y = 8 + (maxy - miny) + 24
     for w in range(sw):
-        els.append(math_label(8 + w * (cw + GAPC) + cw / 2, lab_y, 'w', w + 1, used))
-    W3, H3 = 16 + sw * cw + (sw - 1) * GAPC, lab_y + 8
+        els.append(math_label(LEG + 8 + w * (cw + GAPC) + cw / 2, lab_y, 'w', w + 1, used))
+    # axis legend, as in the game: w to the right on top, then x, y, z from one point
+    gy = 8 + (maxy - miny) / 2 - 22
+    # (no w arrow: the cubes are already labeled w = 1, w = 2)
+    ox, oy = 16, gy + 30
+    for ax, (dx, dy), lab in ((2, EZ, 'z'), (0, EX, 'x'), (1, EY, 'y')):
+        n = (dx * dx + dy * dy) ** 0.5
+        ex, ey = ox + dx / n * 28, oy + dy / n * 28
+        lx, ly = ex + dx / n * 11, ey + dy / n * 11 + 5
+        els.append(arrow(ox, oy, ex, ey, ax, used, lab, (lx, ly)))
+    W3, H3 = LEG + 16 + sw * cw + (sw - 1) * GAPC, lab_y + 8
     open(OUT + name + '-3d.svg', 'w').write(assemble(els, W3, H3, board, used))
     sizes.append((name + '-3d', round(W3 * SCALE), round(H3 * SCALE)))
 
@@ -185,6 +195,24 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
                    f'<text x="{x}" y="{y + 4}">{letters[k]}</text></g>')
     W2 = SX0 + sz * (PW + GAP) - GAP + 4
     H2 = SY0 + sw * (PH + GAP) - GAP + 4
+    # axis legend, as in the game: x right and y down, then z right and w down
+    lx0 = W2 + 14
+    def ell(y0, a, b):
+        els.append(f'<path class="ax" d="M{lx0} {y0 + 30} V{y0} H{lx0 + 30}"/>'
+                   f'<path class="ah" d="M{lx0 + 30} {y0 - 4} l7 4 l-7 4z M{lx0 - 4} {y0 + 30} l4 7 l4 -7z"/>')
+        for t, x, y in ((a, lx0 + 46, y0 + 5), (b, lx0, y0 + 50)):
+            used['FgIt'].add(t)
+            els.append(f'<text class="ml it2" x="{x}" y="{y}">{t}</text>')
+    if sw > 1:
+        ell(SY0 + 8, 'x', 'y'); ell(SY0 + 8 + 62, 'z', 'w')
+        H2 = max(H2, SY0 + 8 + 62 + 56)
+    else:
+        ell(SY0 + 8, 'x', 'y')
+        els.append(f'<path class="ax" d="M{lx0 + 62} {SY0 + 8} H{lx0 + 92}"/><path class="ah" d="M{lx0 + 92} {SY0 + 4} l7 4 l-7 4z"/>')
+        used['FgIt'].add('z')
+        els.append(f'<text class="ml it2" x="{lx0 + 108}" y="{SY0 + 13}">z</text>')
+        lx0 += 70
+    W2 = lx0 + (48 if sw == 1 else 56)
     if mark:
         mxp, myp = W2 + 24, SY0 + (H2 - SY0) / 2
         els.append(f'<path class="mk" d="M{mxp - 9} {myp - 9} l18 18 M{mxp + 9} {myp - 9} l-18 18"/>' if mark == 'ng'
@@ -214,6 +242,20 @@ def cell_svg(c, x, y, r, state, clues, err, focus, near, used, ring_cls, letter=
     return out
 
 
+AXC = ['#0000b3', '#b30000', '#008000', '#d96c00']          # x, y, z, w (heyawake4d/js/view3d.js)
+AXC_D = ['#7f9cff', '#ff7a7a', '#5fd35f', '#ffa64d']
+
+
+def arrow(x1, y1, x2, y2, ax, used, label, at):
+    import math
+    a = math.atan2(y2 - y1, x2 - x1); h = 7
+    p1 = (x2 - h * math.cos(a - 0.45), y2 - h * math.sin(a - 0.45)); p2 = (x2 - h * math.cos(a + 0.45), y2 - h * math.sin(a + 0.45))
+    used['FgIt'].add(label)
+    return (f'<line class="a{ax}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2 - 4 * math.cos(a):.1f}" y2="{y2 - 4 * math.sin(a):.1f}"/>'
+            f'<path class="h{ax}" d="M{x2:.1f} {y2:.1f} L{p1[0]:.1f} {p1[1]:.1f} L{p2[0]:.1f} {p2[1]:.1f}z"/>'
+            f'<text class="ml it2 t{ax}" x="{at[0]:.1f}" y="{at[1]:.1f}">{label}</text>')
+
+
 def math_label(x, y, var, val, used, rotate=False):
     used['FgIt'].add(var); used['FgRoman'].update(f'= {val}')
     t = f'<text class="ml" x="{x:.1f}" y="{y:.1f}"><tspan class="it">{var}</tspan> = {val}</text>'
@@ -238,7 +280,7 @@ def assemble(els, width, height, board, used):
                 f'.pn{{fill:none;stroke:{p["box"]};stroke-width:1.2}}'
                 f'.d2{{stroke:{p["disc"]};stroke-width:1}}'
                 f'.cu_{{fill:{p["und"]}}}.cw_{{fill:#fff}}.cb_{{fill:{p["blk"]}}}.d2.cb_{{stroke:{p["blke"]}}}'
-                f'.ml,.cl{{fill:{p["fg"]}}}.mk{{stroke:{p["fg"]}}}.sep{{stroke:{p["box"]}}}.tg rect{{fill:{p["tagbg"]}}}')
+                f'.ax{{stroke:{p["fg"]}}}.ah{{fill:{p["fg"]}}}.ml,.cl{{fill:{p["fg"]}}}.mk{{stroke:{p["fg"]}}}.sep{{stroke:{p["box"]}}}.tg rect{{fill:{p["tagbg"]}}}')
     css = (font_css(used) +
            '.rm{stroke-width:1.4}.e2{stroke-width:3.2;stroke-linecap:round}.e3{stroke-width:2.6;stroke-linecap:round}'
            '.d3{stroke-width:1.6}.clue3{stroke-width:3.2}'
@@ -249,9 +291,11 @@ def assemble(els, width, height, board, used):
            '.cl{font-family:FgRoman;text-anchor:middle}.clb{fill:#fff!important}'
            '.lt,.tg text{font-family:FgSans;text-anchor:middle;font-weight:700}.tg text{font-size:10px}.tg rect{stroke-width:1}'
            '.mk{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sep{stroke-width:1;stroke-dasharray:2 4}'
+           '.it2{font-family:FgIt;font-size:16px}.ax{fill:none;stroke-width:2.4}'
+           + ''.join(f'.a{i}{{stroke:{c};stroke-width:2}}.h{i},.t{i}{{fill:{c}}}' for i, c in enumerate(AXC))
            + base(LIGHT) + ''.join(rooms_css) +
            '@media (prefers-color-scheme:dark){' + base(DARK) + ''.join(rooms_dark) +
-           f'.d3.cb_{{fill:#000;stroke:#a0a0a0}}.er{{stroke:{ERR_D}!important}}.rm.bad{{stroke:{ERR_D}!important}}}}')
+           ''.join(f'.a{i}{{stroke:{c}}}.h{i},.t{i}{{fill:{c}}}' for i, c in enumerate(AXC_D)) + f'.d3.cb_{{fill:#000;stroke:#a0a0a0}}.er{{stroke:{ERR_D}!important}}.rm.bad{{stroke:{ERR_D}!important}}}}')
     body = els
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" width="{width * SCALE:.0f}" height="{height * SCALE:.0f}">'
             f'<style>{css}</style>' + ''.join(body) + '</svg>')
