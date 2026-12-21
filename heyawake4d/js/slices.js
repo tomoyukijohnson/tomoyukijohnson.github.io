@@ -1,7 +1,7 @@
 // 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
 // z across and w down. Rooms are rounded rectangles, cells are small circles,
 // thick room-colored edges inside a room and thin dashed gray edges between rooms.
-import { BLACK, WHITE } from './engine.js?v=202612210138';
+import { BLACK, WHITE } from './engine.js?v=202612210146';
 
 const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
 const PAD = 14.17; // panel padding around the outer cells
@@ -171,6 +171,13 @@ export class SlicesView {
     this.h.onZoom?.(zoomed);
   }
 
+  // where a Safari pinch is: the fingers' midpoint, or the middle of the diagram
+  gPoint(e) {
+    if (Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) return [e.clientX, e.clientY];
+    const r = this.svg.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  }
+
   resetZoom() { this.setVB({ ...this.base }); }
 
   // zoom in or out around the middle of what is on screen (the + and - buttons)
@@ -220,6 +227,7 @@ export class SlicesView {
       if (!start.moved && !start.multi) return;
       this.gesture = true;
       const p = [...pts.values()];
+      if (this.gZoom) return; // Safari: its own pinch events below do the zooming
       if (p.length > 1) {
         const mid = { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 };
         const dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
@@ -244,6 +252,26 @@ export class SlicesView {
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
+
+    // Safari on iPhone and iPad: pinch with its own gesture events (scale and the
+    // fingers' midpoint), which it sends even where two-finger pointer events fall short
+    let g0 = null;
+    svg.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+      this.gZoom = true; this.gesture = true;
+      g0 = { z: this.zoom, P: this.toSvg(...this.gPoint(e)) };
+    }, { passive: false });
+    svg.addEventListener('gesturechange', (e) => {
+      e.preventDefault();
+      if (!g0) return;
+      this.place(g0.P, ...this.gPoint(e), g0.z * e.scale);
+    }, { passive: false });
+    svg.addEventListener('gestureend', (e) => {
+      e.preventDefault();
+      g0 = null; this.gZoom = false;
+      if (start) start.multi = true; // not a tap
+      if (!pts.size) this.gesture = false;
+    }, { passive: false });
 
     svg.addEventListener('wheel', (e) => {
       e.preventDefault();
