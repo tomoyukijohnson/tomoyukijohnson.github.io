@@ -3,7 +3,7 @@
 drawn in LaTeX/TikZ from tools/tex/board4d.tex. Needs latex (with TikZ) and dvisvgm.
 Run from the repo root:
     python3 tools/make_4d_board.py
-Writes article/heyawake/fig4d/board-3d.svg and board-sl.svg (text as outlines, dark mode by media query)
+Writes article/heyawake/fig4d/board-3d.svg (cubes side by side), board-3d-v.svg (stacked, for phones) and board-sl.svg (text as outlines, dark mode by media query)
 and prints the <img> sizes. The other 4D figures come from tools/make_4d_figs.py."""
 import os, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
@@ -27,12 +27,13 @@ def full(c):
     return ''.join(ch * 2 for ch in c) if len(c) == 3 else c
 
 
-def build(view, name, tmp):
+def build(view, name, tmp, stack=False):
     src = os.path.abspath('tools/tex/board4d.tex')
-    subprocess.run(['latex', '-interaction=nonstopmode', '-halt-on-error', f'-jobname=b{view}',
-                    r'\def\view{%d}\input{%s}' % (view, src)], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
-    out = os.path.join(tmp, f'b{view}.svg')
-    subprocess.run(['dvisvgm', '--no-fonts', '--exact-bbox', '--optimize', '-o', out, f'b{view}.dvi'],
+    subprocess.run(['latex', '-interaction=nonstopmode', '-halt-on-error', f'-jobname=b{view}{"s" if stack else ""}',
+                    (r'\def\stack{1}' if stack else '') + r'\def\view{%d}\input{%s}' % (view, src)], cwd=tmp, check=True, stdout=subprocess.DEVNULL)
+    job = f'b{view}{"s" if stack else ""}'
+    out = os.path.join(tmp, job + '.svg')
+    subprocess.run(['dvisvgm', '--no-fonts', '--exact-bbox', '--optimize', '-o', out, job + '.dvi'],
                    cwd=tmp, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     svg = open(out).read()
     svg = re.sub(r'<\?xml[^>]*>\s*|<!--.*?-->\s*', '', svg, flags=re.S)
@@ -56,6 +57,7 @@ if __name__ == '__main__':
     tmp = tempfile.mkdtemp()
     try:
         build(1, 'board-3d', tmp)
+        build(1, 'board-3d-v', tmp, stack=True)   # phones: the cubes stacked
         build(2, 'board-sl', tmp)
     finally:
         shutil.rmtree(tmp)

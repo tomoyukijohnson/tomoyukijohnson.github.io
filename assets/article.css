@@ -132,6 +132,7 @@ a.play-card .arr { margin-left: auto; padding-left: 8px; font-size: 1.3rem; }
 /* 4D figures: the 3D view and the slices view side by side; stacked on narrow screens */
 .f4 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem 1.8rem; margin: 0.9rem 0 1.3rem; }
 .f4 img { max-width: 100%; height: auto; }
+.f4 picture { display: contents; }
 .f4.f4-board { row-gap: 1.6rem; }
 .content ol.rules .f4 + .f4 { margin-top: 0.4rem; padding-top: 0.9rem; border-top: 1px dashed rgba(127, 127, 127, 0.35); }
 /* the × and ✓ of the figures, inline in the text */
