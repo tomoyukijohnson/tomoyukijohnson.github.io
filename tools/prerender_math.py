@@ -13,8 +13,15 @@ the browser may wrap between pieces but never inside one.
 The output keeps the TeX source in data-tex, so running the script again
 re-renders everything (e.g. after editing a formula in data-tex).
 
+Glyph sharing: each formula's SVG would carry its own copy of every glyph it
+uses, so the same letter is stored many times. After rendering, identical glyph
+shapes are kept once, in one hidden SVG right after <body> (class="tex-glyphs"),
+and every formula points to that copy. The page looks the same, and is much smaller.
+
 Usage: python3 tools/prerender_math.py article/fish/index.html
-Needs: lualatex, dvisvgm and Ghostscript (TeX Live).
+       python3 tools/prerender_math.py --share-only article/fish/index.html
+         (only the glyph sharing, on formulas already rendered; needs no TeX)
+Needs: uplatex, dvisvgm and Ghostscript (TeX Live), except for --share-only.
 """
 import html
 import re
@@ -107,6 +114,47 @@ def clean_svg(svg, prefix, h, d, w):
     return svg.strip().replace('\n', '')
 
 
+GLYPHS_RE = re.compile(r'<svg class="tex-glyphs".*?</svg><!--/tex-glyphs-->\n?', re.S)
+
+
+def share_glyphs(src):
+    """Keep each glyph shape once, in a hidden SVG after <body>; formulas point to it."""
+    shared = {}  # glyph outline -> shared id
+    old = {}  # glyph id -> outline, from the hidden SVG of an earlier run
+    m = GLYPHS_RE.search(src)
+    if m:
+        for gid, d in re.findall(r"<path id='([^']+)' d='([^']*)'/>", m.group(0)):
+            old[gid] = d
+        src = GLYPHS_RE.sub('', src)
+
+    def one_svg(m):
+        svg = m.group(0)
+        ids = {}
+        for defs in re.findall(r'<defs>(.*?)</defs>', svg, flags=re.S):
+            for gid, d in re.findall(r"<path id='([^']+)' d='([^']*)'/>", defs):
+                ids[gid] = shared.setdefault(d, f'tg{len(shared)}')
+        svg = re.sub(r'<defs>.*?</defs>', '', svg, flags=re.S)
+
+        def ref(m):
+            gid = m.group(1)
+            if gid in ids:
+                return f"href='#{ids[gid]}'"
+            if gid in old:  # already shared by an earlier run: renumber
+                return f"href='#{shared.setdefault(old[gid], f'tg{len(shared)}')}'"
+            return m.group(0)
+        return re.sub(r"href='#([^']+)'", ref, svg)
+
+    src = re.sub(r'(?<=<span class="tex-math")[^>]*>.*?</span><!--/tex-math-->',
+                 lambda m: re.sub(r'<svg.*?</svg>', one_svg, m.group(0), flags=re.S), src, flags=re.S)
+    if shared:
+        paths = ''.join(f"<path id='{gid}' d='{d}'/>" for d, gid in shared.items())
+        sprite = ('<svg class="tex-glyphs" xmlns="http://www.w3.org/2000/svg" width="0" height="0" '
+                  'style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">'
+                  f'<defs>{paths}</defs></svg><!--/tex-glyphs-->\n')
+        src = re.sub(r'(<body\b[^>]*>\n?)', lambda m: m.group(1) + sprite, src, count=1)
+    return src, len(shared)
+
+
 def main(path):
     page = Path(path)
     src = page.read_text(encoding='utf-8')
@@ -137,9 +185,20 @@ def main(path):
     it = iter(spans)
     for k in range(0, len(parts), 2):
         parts[k] = re.sub(r'\\\((.+?)\\\)', lambda m: next(it), parts[k], flags=re.S)
-    page.write_text(''.join(parts), encoding='utf-8')
-    print(f'rendered {len(formulas)} formulas ({len(flat)} pieces)')
+    out, n_glyphs = share_glyphs(''.join(parts))
+    page.write_text(out, encoding='utf-8')
+    print(f'rendered {len(formulas)} formulas ({len(flat)} pieces), {n_glyphs} shared glyphs')
+
+
+def share_only(path):
+    page = Path(path)
+    out, n_glyphs = share_glyphs(page.read_text(encoding='utf-8'))
+    page.write_text(out, encoding='utf-8')
+    print(f'{n_glyphs} shared glyphs')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    if sys.argv[1] == '--share-only':
+        share_only(sys.argv[2])
+    else:
+        main(sys.argv[1])
