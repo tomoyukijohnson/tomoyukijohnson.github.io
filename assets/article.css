@@ -104,6 +104,15 @@ body { -webkit-user-select: none; user-select: none; }
   font-family: 'LM Sans'; font-weight: 700; font-size: 0.92em; line-height: 1;
 }
 @media (prefers-color-scheme: dark) { .cellchip { background: #b7d2ea; } }
+/* a room named in the text (A, B, C): the same tag as in the figures' room corners */
+.nobr { white-space: nowrap; }
+.roomchip {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: 0.12em; padding: 0 0 0.12em;
+  width: 1.45em; height: 1.25em; box-sizing: border-box; border-radius: 0.24em; margin: 0 0.05em;
+  border: 1px solid #B0603A; background: #fff; color: #B0603A;
+  font-family: 'LM Sans'; font-weight: 700; font-size: 0.75em; line-height: 1;
+}
+@media (prefers-color-scheme: dark) { .roomchip { border-color: #E0956B; background: #2b1d16; color: #E0956B; } }
 
 /* a link to a game, as a card with its icon */
 a.play-card, a.play-card:visited { display: flex; align-items: center; gap: 14px; max-width: 460px; margin: 1.8rem auto; padding: 14px 18px;
