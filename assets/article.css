@@ -108,7 +108,7 @@ body { -webkit-user-select: none; user-select: none; }
 .nobr { white-space: nowrap; }
 .roomchip {
   display: inline-flex; align-items: center; justify-content: center; vertical-align: 0.12em; padding: 0 0 0.12em;
-  width: 1.45em; height: 1.25em; box-sizing: border-box; border-radius: 0.24em; margin: 0 0.05em;
+  width: 1.45em; height: 1.25em; box-sizing: border-box; border-radius: 0.24em; margin: 0;
   border: 1px solid #B0603A; background: #fff; color: #B0603A;
   font-family: 'LM Sans'; font-weight: 700; font-size: 0.75em; line-height: 1;
 }

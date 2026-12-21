@@ -13,7 +13,7 @@
   const JP = /[\u3005-\u3007\u303B\u3041-\u3096\u309D-\u309F\u30A1-\u30FA\u30FC-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/;
   const LATIN = /[A-Za-z0-9\u00C0-\u024F]/;
   const SKIP = new Set(['SCRIPT', 'STYLE', 'CODE', 'PRE', 'KBD', 'SAMP', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION', 'SVG', 'MATH', 'CANVAS', 'NOSCRIPT', 'IFRAME', 'TEMPLATE']);
-  const ATOM = '.tex-math, .katex, var, .tex, .math-inline, .cellchip, .mark-i';
+  const ATOM = '.tex-math, .katex, var, .tex, .math-inline, .cellchip, .roomchip, .mark-i';
   const BLOCK = new Set(['P', 'DIV', 'LI', 'UL', 'OL', 'DL', 'DT', 'DD', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BR', 'HR', 'TABLE', 'TR', 'TD', 'TH', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'NAV', 'MAIN', 'ASIDE', 'FIGURE', 'FIGCAPTION', 'BLOCKQUOTE', 'BUTTON', 'LABEL', 'DIALOG', 'IMG', 'PICTURE', 'VIDEO']);
 
   function tokens(root) {
