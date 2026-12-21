@@ -60,7 +60,7 @@
   cell/.style={circle,draw=lead,fill=und,line width=0.6pt,minimum size=0.5cm,inner sep=0pt},
   room/.style={draw=e#1,fill=f#1,line width=0.8pt,rounded corners=4pt},
   tag/.style={draw=e#1,fill=white,text=e#1,line width=0.5pt,rounded corners=1.5pt,inner sep=1.2pt,minimum size=0.3cm,font=\sffamily\bfseries\scriptsize}]
-\def\D{1.85}\def\P{0.45}\def\R{0.33}\def\GX{1.15}\def\GY{1.85}
+\def\D{1.85}\def\P{0.6}\def\R{0.45}\def\GX{1.15}\def\GY{1.85}
 \pgfmathsetmacro\PW{\D+2*\P}
 % panel (z, w) has its cell (x, y) at (z*(PW+GX) + P + x*D, w*(PW+GY) + P + y*D), all 0-based
 \newcommand\panel[3]{% #1 = z, #2 = w, #3 = rooms: "rows" for one room per row, or a letter for one room
