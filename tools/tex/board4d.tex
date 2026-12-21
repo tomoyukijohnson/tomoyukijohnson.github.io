@@ -24,8 +24,9 @@
 \begin{tikzpicture}[x={(1.7cm,0cm)},y={(0cm,-1.7cm)},z={(0.6cm,0.6cm)},
   cell/.style={circle,draw=e#1,fill=und,line width=1.2pt,minimum size=0.56cm,inner sep=0pt,text=e#1,font=\sffamily\bfseries\normalsize}]
 % a cabinet projection: x across, y down, z back at 45 degrees and half length, so the cube looks like a cube
+\newcommand\cubegap{8.9cm}% the two cubes side by side, w = 1 on the left
 \newcommand\cube[5]{% #1 = w, #2..#5 = rooms: front row y = 1, front row y = 2, back (z = 2) top, back bottom
-  \begin{scope}[yshift=-#1*6.9cm+6.9cm]
+  \begin{scope}[xshift=#1*\cubegap-\cubegap]
   % a snug box: each edge of the box runs midway between two lines of cells, never on one
   % (x, y from -0.35 to 1.35; z from -0.5 to 1.5)
   \def\a{-0.35}\def\b{1.35}\def\c{-0.5}\def\d{1.5}
@@ -48,7 +49,7 @@
 \cube1ABDD
 \cube2ACEE
 % axis legend
-\begin{scope}[shift={(2.25,2.45,0)},-{Stealth[length=5pt,width=4pt]},line width=0.9pt]
+\begin{scope}[shift={(2.55,1.55,0)},-{Stealth[length=5pt,width=4pt]},line width=0.9pt]
   \draw[az] (0,0,0)--(0,0,0.55) node[anchor=south west,inner sep=1pt,text=az] {$z$};
   \draw[ax] (0,0,0)--(0.4,0,0) node[anchor=west,inner sep=2pt,text=ax] {$x$};
   \draw[ay] (0,0,0)--(0,0.4,0) node[anchor=north,inner sep=2pt,text=ay] {$y$};
