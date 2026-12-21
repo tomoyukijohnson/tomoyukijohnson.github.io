@@ -1,7 +1,7 @@
 // 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
 // z across and w down. Rooms are rounded rectangles, cells are small circles,
 // thick room-colored edges inside a room and thin dashed gray edges between rooms.
-import { BLACK, WHITE } from './engine.js?v=202612210147';
+import { BLACK, WHITE } from './engine.js?v=202612210152';
 
 const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
 const PAD = 14.17; // panel padding around the outer cells
@@ -56,7 +56,7 @@ export class SlicesView {
         const a = index([r.min[0], r.min[1], z, w]), b = index([r.max[0], r.max[1], z, w]);
         const x0 = this.cx(a) - RPAD, y0 = this.cy(a) - RPAD;
         const x1 = this.cx(b) + RPAD, y1 = this.cy(b) + RPAD;
-        svg += `<rect class="room" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="5" style="${roomStyle(r)}"/>`;
+        svg += `<rect class="room" data-r="${rooms.indexOf(r)}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="5" style="${roomStyle(r)}"/>`;
         tags.push({ x: x0 + 2.2, y: y0 + 2.2, r });
       }
     });
@@ -110,6 +110,7 @@ export class SlicesView {
     container.appendChild(wrap);
     this.svg = wrap.firstChild;
     this.cells = [...this.svg.querySelectorAll('.cell')];
+    this.roomRects = [...this.svg.querySelectorAll('.room')];
 
     this.wrapEl = container;
     this.base = { x: 0, y: 0, w: width, h: height };
@@ -282,6 +283,7 @@ export class SlicesView {
   }
 
   render(states, feedback, target, selected) {
+    for (const r of this.roomRects) r.classList.toggle('bad', feedback.overRooms.has(Number(r.dataset.r)));
     const nb = new Set(target === null ? [] : this.board.neighbors[target]);
     const { roomOf } = this.board;
     this.cells.forEach((g, i) => {

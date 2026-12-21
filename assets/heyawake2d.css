@@ -9,7 +9,8 @@
 .hw-board svg { display: block; width: 100%; max-width: var(--hw-max, 326px); height: auto; margin: 0 auto; touch-action: manipulation; }
 .hw-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }
 .hw-room { fill: var(--room); stroke: var(--room-edge); stroke-width: 1; }
-.hw-room.bad { stroke: var(--err); stroke-width: 2.5; }
+/* a room with the wrong number of black cells: the whole room is tinted red, with a red outline */
+.hw-room.bad { stroke: var(--err); stroke-width: 2.5; fill: color-mix(in srgb, var(--err) 22%, var(--room)); }
 .hw-edge { stroke: var(--room-edge); stroke-width: 2; }
 .hw-edge-x { stroke: #8c8c8c; stroke-width: 0.7; stroke-dasharray: 2 2; }
 .hw-cell { cursor: pointer; }

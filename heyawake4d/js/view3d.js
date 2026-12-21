@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612210147';
+import { BLACK, WHITE } from './engine.js?v=202612210152';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -324,9 +324,12 @@ export class View3D {
         cross[w].push(p.x, p.y, p.z, q.x, q.y, q.z);
       }
     }
+    this.roomMats = new Map(); // room -> its line materials (red when its count is wrong)
     for (const [key, pts] of same) {
       const [ri, w] = key.split(':').map(Number);
       const m = this.lineMat({ color: this.colors.dark ? rooms[ri].dark.edge : rooms[ri].edge, width: 3 });
+      if (!this.roomMats.has(ri)) this.roomMats.set(ri, []);
+      this.roomMats.get(ri).push(m);
       this.frameGroup.add(this.segments(pts, m));
       this.cubeParts[w].push([m, 1]);
     }
@@ -425,6 +428,14 @@ export class View3D {
       this.cellScale[i] = (xray ? 0.7 : 1) * (i === target ? 1.25 : nb.has(i) ? 1.1 : 1);
     }
 
+    // a room with the wrong number of black cells: its lines in red (thicker)
+    for (const [ri, mats] of this.roomMats || []) {
+      const bad = this.feedback.overRooms.has(ri);
+      for (const m of mats) {
+        m.color.set(bad ? ERROR : this.colors.dark ? rooms[ri].dark.edge : rooms[ri].edge);
+        m.linewidth = bad ? 5 : 3;
+      }
+    }
     for (let w = 0; w < this.cubeParts.length; w++) {
       const f = focusW !== null && w !== focusW ? 0.15 : 1;
       for (const [mat, base] of this.cubeParts[w]) mat.opacity = base * f * (xray ? 0.6 : 1);

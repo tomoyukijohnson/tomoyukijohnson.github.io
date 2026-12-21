@@ -197,6 +197,10 @@ body:not([data-view='slices']) .only-slices { display: none; }
   .slices-svg .room { fill: var(--fill-d); stroke: var(--edge-d); }
   .slices-svg .edge { stroke: var(--edge-d); }
 }
+/* a room with the wrong number of black cells: tinted red, with a red outline */
+.slices-svg .room { transition: fill 0.4s, stroke 0.4s; }
+.slices-svg .room.bad { fill: color-mix(in srgb, #e01b1b 16%, var(--fill)); stroke: #e01b1b; stroke-width: 1.6; }
+@media (prefers-color-scheme: dark) { .slices-svg .room.bad { fill: color-mix(in srgb, #e01b1b 22%, var(--fill-d)); stroke: #ff5a5a; } }
 .slices-svg .edge-x { stroke: #8c8c8c; stroke-width: 0.5; stroke-dasharray: 1.5 1.5; }
 .slices-svg .cell { cursor: pointer; }
 .slices-svg .hit { fill: transparent; }
