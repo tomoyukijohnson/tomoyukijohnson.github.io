@@ -3,7 +3,7 @@
 // Internally coordinates are 0-indexed [x, y, z, w]; the puzzle JSON is 1-indexed.
 // Cell index: i = x + sx*(y + sy*(z + sz*w)).
 
-import { darkRoomColors } from './palette.js?v=202612212341';
+import { darkRoomColors } from './palette.js?v=202612212346';
 
 export const UNKNOWN = 0;
 export const BLACK = 1;
@@ -167,6 +167,30 @@ export function checkSolution(board, isBlack) {
     .filter((x) => x.clue !== null && x.count !== x.clue);
   const r4 = longRuns(board, (i) => !isBlack(i));
   return { ok: !r1.length && !r2.length && !r3.length && !r4.length, r1, r2, r3, r4 };
+}
+
+// The Check button: only mistakes that are already certain. Undecided cells are not
+// counted as white:
+//  R1  two black cells side by side.
+//  R2  the not-black cells (white and undecided) fall apart: no filling-in can join them.
+//  R3  a room with more black cells than its number, or too few black and undecided
+//      cells left to reach it (so a finished room with the wrong count is caught too).
+//  R4  a run of cells already marked white across 3 or more rooms.
+// done: no undecided cell is left (then this is the same as checkSolution).
+export function checkProgress(board, states) {
+  const isBlack = (i) => states[i] === BLACK;
+  const r1 = adjacentBlackPairs(board, isBlack);
+  const groups = whiteComponents(board, isBlack);
+  const r2 = groups.length > 1 ? groups : [];
+  const counts = roomBlackCounts(board, isBlack);
+  const open = new Array(board.rooms.length).fill(0);
+  for (let i = 0; i < board.n; i++) if (states[i] === UNKNOWN) open[board.roomOf[i]]++;
+  const r3 = board.rooms
+    .map((r, ri) => ({ room: ri, count: counts[ri], clue: r.clue }))
+    .filter((x) => x.clue !== null && (x.count > x.clue || x.count + open[x.room] < x.clue));
+  const r4 = longRuns(board, (i) => states[i] === WHITE);
+  const done = open.every((k) => k === 0);
+  return { ok: !r1.length && !r2.length && !r3.length && !r4.length, done, r1, r2, r3, r4 };
 }
 
 // Live feedback while playing: only definite mistakes.

@@ -1,11 +1,11 @@
 import {
-  createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612212341';
-import { View3D } from './view3d.js?v=202612212341';
-import { SlicesView } from './slices.js?v=202612212341';
-import { t } from './i18n.js?v=202612212341';
-import { FIGURES } from './figures.js?v=202612212341';
-import { seedText, parseSeed, randomSeed } from './seeds.js?v=202612212341';
+  createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
+} from './engine.js?v=202612212346';
+import { View3D } from './view3d.js?v=202612212346';
+import { SlicesView } from './slices.js?v=202612212346';
+import { t } from './i18n.js?v=202612212346';
+import { FIGURES } from './figures.js?v=202612212346';
+import { seedText, parseSeed, randomSeed } from './seeds.js?v=202612212346';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -89,7 +89,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612212341');
+      const { generate } = await import('./generate.js?v=202612212346');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -113,9 +113,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612212341').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612212346').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612212341', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612212346', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -696,8 +696,15 @@ function start(puzzle, race = null) {
   // auto: the board was just filled in. A correct board is announced as solved;
   // a wrong one is not revealed (the player can press check).
   function fullCheck(auto) {
-    const res = checkSolution(board, (i) => game.states[i] === BLACK);
+    // the button: only certain mistakes (undecided cells are not taken as white)
+    const res = auto ? checkSolution(board, (i) => game.states[i] === BLACK) : checkProgress(board, game.states);
     if (!res.ok && auto) { setMessages([], ''); return; }
+    if (res.ok && !auto && !res.done) {
+      game.checkMarks = null;
+      setMessages([['soFar', {}]], 'ok');
+      refresh(false);
+      return;
+    }
     if (res.ok) {
       game.checkMarks = null;
       if (game.revealed) {

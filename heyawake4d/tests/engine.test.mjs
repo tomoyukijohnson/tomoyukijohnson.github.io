@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  createBoard, checkSolution, liveCheck, statesFromSolution, longRuns, whiteComponents,
+  createBoard, checkSolution, checkProgress, liveCheck, statesFromSolution, longRuns, whiteComponents,
   BLACK, WHITE, UNKNOWN,
 } from '../js/engine.js';
 import { countSolutions } from '../js/solver.js';
@@ -148,4 +148,21 @@ test('solver: removing every number from a puzzle leaves more than one solution'
   const p = load('nyumon-2222.json');
   const b = createBoard({ ...p, rooms: p.rooms.map(({ clue, ...r }) => r) });
   assert.ok(countSolutions(b, 2).count > 1);
+});
+
+test('Check button: undecided cells are not white, and room counts are caught when certain', () => {
+  const p = load('nyumon-2222.json');
+  const b = createBoard(p);
+  const st = new Uint8Array(b.n); // all undecided
+  let res = checkProgress(b, st);
+  assert.ok(res.ok && !res.done, 'an empty board breaks no rule yet');
+  // a numbered room with every cell white: too few black cells, certain
+  const ri = b.rooms.findIndex((r) => r.clue > 0);
+  for (let i = 0; i < b.n; i++) if (b.roomOf[i] === ri) st[i] = 2;
+  res = checkProgress(b, st);
+  assert.ok(res.r3.some((x) => x.room === ri), 'a finished room with too few black cells is flagged');
+  // the solved board passes and is done
+  const sol = statesFromSolution(b, p.solution);
+  res = checkProgress(b, sol);
+  assert.ok(res.ok && res.done);
 });
