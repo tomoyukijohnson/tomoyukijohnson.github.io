@@ -134,3 +134,5 @@ a.play-card .arr { margin-left: auto; padding-left: 8px; font-size: 1.3rem; }
 .f4 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem 1.8rem; margin: 0.9rem 0 1.3rem; }
 .f4 img { max-width: 100%; height: auto; }
 .content ol.rules .f4 + .f4 { margin-top: 0.4rem; padding-top: 0.9rem; border-top: 1px dashed rgba(127, 127, 127, 0.35); }
+/* the × and ✓ of the figures, inline in the text */
+.mark-i { display: inline-block; width: 0.85em; height: 0.85em; vertical-align: -0.08em; margin: 0 0.1em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
