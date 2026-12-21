@@ -1,0 +1,109 @@
+% The 2x2x2x2 board of the 4D Heyawake rules, with every cell's coordinates.
+% Built by tools/make_4d_board.py: latex, then dvisvgm, then dark-mode colors.
+% \view is set on the command line: 1 = the 3D view, 2 = the slices view.
+\documentclass{article}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage{tikz}\usetikzlibrary{arrows.meta}
+\pagestyle{empty}
+\definecolor{fg}{HTML}{111111}\definecolor{cube}{HTML}{C2C2C2}\definecolor{und}{HTML}{CFE5F7}
+\definecolor{lead}{HTML}{555555}\definecolor{ex}{HTML}{8C8C8C}\definecolor{pn}{HTML}{BFC6CC}
+\definecolor{eA}{HTML}{9E189E}\definecolor{eB}{HTML}{189E45}\definecolor{eC}{HTML}{18719E}
+\definecolor{eD}{HTML}{9E7118}\definecolor{eE}{HTML}{45189E}
+\definecolor{fA}{HTML}{FFB2FF}\definecolor{fB}{HTML}{B2FFCC}\definecolor{fC}{HTML}{B2E5FF}
+\definecolor{fD}{HTML}{FFE6B2}\definecolor{fE}{HTML}{CCB2FF}
+\definecolor{ax}{HTML}{0000B3}\definecolor{ay}{HTML}{B30000}\definecolor{az}{HTML}{008000}
+\tikzset{
+  every pin/.style={font=\normalsize,text=fg},
+  every pin edge/.style={draw=lead,line width=0.6pt,{Stealth[length=6pt,width=4.2pt]}-},
+  lk/.style={line width=2pt,draw=#1,line cap=round},
+  xl/.style={draw=ex,dash pattern=on 2.5pt off 2pt,line width=0.5pt}}
+\newcommand\co[4]{$(#1,\,#2,\,#3,\,#4)$}
+\begin{document}\color{fg}
+\ifcase\view\or
+% ======================= 3D view =======================
+\begin{tikzpicture}[x={(1.7cm,0cm)},y={(0cm,-1.7cm)},z={(0.85cm,0.85cm)},
+  cell/.style={circle,draw=e#1,fill=und,line width=1.2pt,minimum size=0.8cm,inner sep=0pt,text=e#1,font=\sffamily\bfseries\large}]
+% a cabinet projection: x across, y down, z back at 45 degrees and half length, so the cube looks like a cube
+\newcommand\cube[5]{% #1 = w, #2..#5 = rooms: front row y = 1, front row y = 2, back (z = 2) top, back bottom
+  \begin{scope}[yshift=-#1*7.4cm+7.4cm]
+  \def\a{-0.5}\def\b{1.5}
+  \draw[cube,line width=0.5pt] (\a,\a,\a)--(\b,\a,\a)--(\b,\b,\a)--(\a,\b,\a)--cycle
+    (\a,\a,\a)--(\a,\a,\b)--(\b,\a,\b)--(\b,\a,\a) (\b,\a,\b)--(\b,\b,\b)--(\b,\b,\a);
+  \draw[cube,dash pattern=on 2.5pt off 2pt,line width=0.5pt] (\a,\b,\b)--(\a,\a,\b) (\a,\b,\b)--(\b,\b,\b) (\a,\b,\b)--(\a,\b,\a);
+  \node[font=\large,anchor=west] at (-1.85,-1.35,0) {$w=#1$};
+  \draw[xl] (0,0,0)--(0,1,0) (1,0,0)--(1,1,0) (0,0,0)--(0,0,1) (1,0,0)--(1,0,1) (0,1,0)--(0,1,1) (1,1,0)--(1,1,1);
+  \draw[lk=e#4] (0,0,1)--(1,0,1)--(1,1,1)--(0,1,1)--cycle;
+  \node[cell=#4,pin={[pin distance=0.9cm]100:\co11{2}{#1}}] at (0,0,1) {#4};
+  \node[cell=#4,pin={[pin distance=1.15cm]45:\co21{2}{#1}}] at (1,0,1) {#4};
+  \node[cell=#5,pin={[pin distance=1.75cm]180:\co12{2}{#1}}] at (0,1,1) {#5};
+  \node[cell=#5,pin={[pin distance=1.0cm]-20:\co22{2}{#1}}] at (1,1,1) {#5};
+  \draw[lk=e#2] (0,0,0)--(1,0,0); \draw[lk=e#3] (0,1,0)--(1,1,0);
+  \node[cell=#2,pin={[pin distance=0.9cm]150:\co11{1}{#1}}] at (0,0,0) {#2};
+  \node[cell=#2,pin={[pin distance=1.75cm]0:\co21{1}{#1}}] at (1,0,0) {#2};
+  \node[cell=#3,pin={[pin distance=1.15cm]235:\co12{1}{#1}}] at (0,1,0) {#3};
+  \node[cell=#3,pin={[pin distance=0.8cm]-75:\co22{1}{#1}}] at (1,1,0) {#3};
+  \end{scope}}
+\cube1ABDD
+\cube2ACEE
+% axis legend
+\begin{scope}[shift={(-1.7,5.45,0)},-{Stealth[length=5pt,width=4pt]},line width=0.9pt]
+  \draw[az] (0,0,0)--(0,0,0.55) node[anchor=south west,inner sep=1pt,text=az] {$z$};
+  \draw[ax] (0,0,0)--(0.4,0,0) node[anchor=west,inner sep=2pt,text=ax] {$x$};
+  \draw[ay] (0,0,0)--(0,0.4,0) node[anchor=north,inner sep=2pt,text=ay] {$y$};
+\end{scope}
+\end{tikzpicture}
+\or
+% ======================= slices view =======================
+\begin{tikzpicture}[
+  cell/.style={circle,draw=lead,fill=und,line width=0.6pt,minimum size=0.5cm,inner sep=0pt},
+  every pin/.style={font=\normalsize,text=fg},
+  room/.style={draw=e#1,fill=f#1,line width=0.8pt,rounded corners=4pt},
+  tag/.style={draw=e#1,fill=white,text=e#1,line width=0.5pt,rounded corners=1.5pt,inner sep=1.2pt,minimum size=0.3cm,font=\sffamily\bfseries\scriptsize}]
+\def\D{2.5}\def\P{0.6}\def\R{0.4}\def\GX{1.7}\def\GY{2.6}
+\pgfmathsetmacro\PW{\D+2*\P}
+% panel (z, w) has its cell (x, y) at (z*(PW+GX) + P + x*D, w*(PW+GY) + P + y*D), all 0-based
+\newcommand\panel[3]{% #1 = z, #2 = w, #3 = rooms: "rows" for one room per row, or a letter for one room
+  \begin{scope}[shift={({#1*(\PW+\GX)},{-#2*(\PW+\GY)})},yscale=-1]
+  \draw[pn,line width=0.6pt,rounded corners=5pt] (0,0) rectangle (\PW,\PW);
+  \end{scope}}
+\newcommand\rowroom[4]{% z, w, y, letter
+  \begin{scope}[shift={({#1*(\PW+\GX)},{-#2*(\PW+\GY)})},yscale=-1]
+  \draw[room=#4] (\P-\R,\P+#3*\D-\R) rectangle (\P+\D+\R,\P+#3*\D+\R);
+  \draw[lk=e#4] (\P,\P+#3*\D)--(\P+\D,\P+#3*\D);
+  \node[tag=#4] at (\P-\R+0.08,\P+#3*\D-\R+0.08) {#4};
+  \end{scope}}
+\newcommand\fullroom[3]{% z, w, letter
+  \begin{scope}[shift={({#1*(\PW+\GX)},{-#2*(\PW+\GY)})},yscale=-1]
+  \draw[room=#3] (\P-\R,\P-\R) rectangle (\P+\D+\R,\P+\D+\R);
+  \draw[lk=e#3] (\P,\P)--(\P+\D,\P)--(\P+\D,\P+\D)--(\P,\P+\D)--cycle;
+  \node[tag=#3] at (\P-\R+0.08,\P-\R+0.08) {#3};
+  \end{scope}}
+\newcommand\cells[4]{% z, w (0-based), then z + 1, w + 1: four cells, each with its coordinates above or below the panel
+  \begin{scope}[shift={({#1*(\PW+\GX)},{-#2*(\PW+\GY)})},yscale=-1]
+  \foreach \x/\y/\a/\b in {0/0/1/1, 1/0/2/1, 0/1/1/2, 1/1/2/2}{
+    \node[cell] (c) at (\P+\x*\D,\P+\y*\D) {};
+    \ifnum\y=0 \node[anchor=south,inner sep=1pt] (t) at (\P+\x*\D,-0.55) {\co\a\b{#3}{#4}};
+    \else \node[anchor=north,inner sep=1pt] (t) at (\P+\x*\D,\PW+0.55) {\co\a\b{#3}{#4}}; \fi
+    \draw[lead,line width=0.6pt,-{Stealth[length=6pt,width=4.2pt]},shorten >=1.5pt] (t) -- (c);}
+  \end{scope}}
+\foreach \z in {0,1}{\foreach \w in {0,1}{\panel\z\w{}}}
+\begin{scope}[yscale=-1]
+\draw[xl] (\P,\P)--(\P,\P+\D) (\P+\D,\P)--(\P+\D,\P+\D);
+\draw[xl] (\P,\PW+\GY+\P)--(\P,\PW+\GY+\P+\D) (\P+\D,\PW+\GY+\P)--(\P+\D,\PW+\GY+\P+\D);
+\end{scope}
+\rowroom000A \rowroom001B \fullroom10D
+\rowroom010A \rowroom011C \fullroom11E
+\cells0011 \cells1021 \cells0112 \cells1122
+% z and w headings
+\begin{scope}[yscale=-1]
+\node[font=\large] at ({\PW/2},-1.75) {$z=1$}; \node[font=\large] at ({\PW+\GX+\PW/2},-1.75) {$z=2$};
+\node[font=\large,rotate=90] at (-0.55,{\PW/2}) {$w=1$}; \node[font=\large,rotate=90] at (-0.55,{\PW+\GY+\PW/2}) {$w=2$};
+\end{scope}
+% axis legend: x right, y down; z right, w down
+\begin{scope}[shift={({2*\PW+\GX+0.7},-0.3)},yscale=-1,-{Stealth[length=5pt,width=4pt]},line width=0.9pt,draw=fg]
+  \draw (0,0)--(0.75,0) node[right] {$x$}; \draw (0,0)--(0,0.75) node[below] {$y$};
+  \draw (0,1.7)--(0.75,1.7) node[right] {$z$}; \draw (0,1.7)--(0,2.45) node[below] {$w$};
+\end{scope}
+\end{tikzpicture}
+\fi
+\end{document}
