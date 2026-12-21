@@ -32,9 +32,9 @@ def dark_room(fill):
 
 
 LIGHT = dict(und='#cfe5f7', box='#bfc6cc', disc='#595959', blk='#1b1b1b', blke='#000000', fg='#111111',
-             cube='#c2c2c2', ex='#8c8c8c', tagbg='#ffffff', lead='#555555')
+             cube='#c2c2c2', ex='#8c8c8c', tagbg='#ffffff', lead='#555555', bg='#f9f9f9')
 DARK = dict(und='#b7d2ea', box='#46505a', disc='#888888', blk='#1b1b1b', blke='#a0a0a0', fg='#f2f2f2',
-            cube='#5a5a5a', ex='#8c8c8c', tagbg='#1e1e1e', lead='#b8b8b8')
+            cube='#5a5a5a', ex='#8c8c8c', tagbg='#1e1e1e', lead='#b8b8b8', bg='#1e1e1e')
 ERR, ERR_D, HL, NB = '#e01b1b', '#ff5a5a', '#f2b705', '#1f6feb'
 
 # ---- fonts: embedded subsets of the site's Latin Modern ----
@@ -244,7 +244,7 @@ def cell_svg(c, x, y, r, state, clues, err, focus, near, used, ring_cls, letter=
 
 
 # ---------------- every cell labeled with its coordinates (the board figure) ----------------
-LW, LH = 94, 17   # label box (svg units)
+LW, LH = 114, 19   # label box (svg units)
 
 
 def coord_text(c):
@@ -269,10 +269,10 @@ def box_edge(L, toward):
     return (L[0] + dx * t, L[1] + dy * t)
 
 
-def leader(L, C, r, pull):
+def leader(L, C, r, pull, start=None):
     """A smooth arrow from the label at L to the cell at C (radius r): it leaves the label along `pull`
     (a unit vector) and arrives along the line to the cell's center, so the head points at the center."""
-    S = box_edge(L, (L[0] + pull[0] * 100, L[1] + pull[1] * 100))
+    S = start or box_edge(L, (L[0] + pull[0] * 100, L[1] + pull[1] * 100))
     ux, uy = S[0] - C[0], S[1] - C[1]
     n = math.hypot(ux, uy); ux, uy = ux / n, uy / n
     # the last stretch heads straight at the center: tangent at the end = toward C
@@ -292,7 +292,7 @@ def leader(L, C, r, pull):
 
 def label_svg(L, c, used):
     t = coord_text(c); used['FgRoman'].update(t)
-    return f'<text class="co" x="{L[0]:.1f}" y="{L[1] + 4.6:.1f}">{t}</text>'
+    return f'<text class="co" x="{L[0]:.1f}" y="{L[1] + 5.4:.1f}">{t}</text>'
 
 
 def place(cells_xy, slots, avoid):
@@ -332,7 +332,7 @@ def fig_coords(name, board):
     miny = min(p[1] for p in corners); maxy = max(p[1] for p in corners)
     cw, chh = maxx - minx, maxy - miny
     LEG, PADL, PADT = 66, 92, 40           # legend column, room for labels left and above
-    RX, RY = cw / 2 + 64, chh / 2 + 28      # label ellipse around each cube
+    RX, RY = cw / 2 + 74, chh / 2 + 30      # label ellipse around each cube
     CUBE_H = chh + 2 * 26 + 2 * LH + 10
     ox0 = LEG + PADL
     def P3(a, b, c, w):
@@ -359,7 +359,18 @@ def fig_coords(name, board):
         where = min(tries)[1]
         for (c, p), L in zip(pts, where):
             pull = (cx - L[0], cy - L[1]); n = math.hypot(*pull); pull = (pull[0] / n, pull[1] / n)
-            leaders.append(leader(L, p, rr(c), pull)); labels.append(label_svg(L, c, used)); Ls.append(L)
+            start = None
+            dx, dy = L[0] - p[0], L[1] - p[1]
+            if abs(dx) > 1.5 * abs(dy):
+                # a label beside the cube: the arrow starts at its corner that faces the cell,
+                # and the label comes in close, so the arrow stays short
+                sgx, sgy = (-1 if dx > 0 else 1), (1 if dy < 0 else -1)
+                n = math.hypot(dx, dy); u = (dx / n, dy / n)
+                d = rr(c) + 2.5 + 7.5 + 50
+                start = (p[0] + u[0] * d, p[1] + u[1] * d)
+                L = (start[0] - sgx * LW / 2, start[1] - sgy * LH / 2)
+                pull = (-u[0], -u[1])
+            leaders.append(leader(L, p, rr(c), pull, start)); labels.append(label_svg(L, c, used)); Ls.append(L)
         els.append(math_label(34, cy - RY + 6, 'w', w + 1, used))
     for c, n, same in board.links():
         if c[3] != n[3]:
@@ -385,8 +396,8 @@ def fig_coords(name, board):
     # ---------- slices ----------
     used = {'FgSans': set(), 'FgRoman': set(), 'FgIt': set()}
     els, leaders, labels = [], [], []
-    D, PADC, RP = 84, 25, 16
-    GX = 56
+    D, PADC, RP = 104, 25, 16
+    GX = 60
     GY = 2 * (LH + 30)                         # gap down w: two rows of labels
     PW, PH = (sx - 1) * D + 2 * PADC, (sy - 1) * D + 2 * PADC
     SX0, SY0 = 30, 34 + LH + 30
@@ -480,7 +491,7 @@ def assemble(els, width, height, board, used):
                 f'.pn{{fill:none;stroke:{p["box"]};stroke-width:1.2}}'
                 f'.d2{{stroke:{p["disc"]};stroke-width:1}}'
                 f'.cu_{{fill:{p["und"]}}}.cw_{{fill:#fff}}.cb_{{fill:{p["blk"]}}}.d2.cb_{{stroke:{p["blke"]}}}'
-                f'.co{{fill:{p["fg"]}}}.ld{{stroke:{p["lead"]}}}.ldh{{fill:{p["lead"]}}}.ax{{stroke:{p["fg"]}}}.ah{{fill:{p["fg"]}}}.ml,.cl{{fill:{p["fg"]}}}.mk{{stroke:{p["fg"]}}}.sep{{stroke:{p["box"]}}}.tg rect{{fill:{p["tagbg"]}}}')
+                f'.co{{fill:{p["fg"]};stroke:{p["bg"]}}}.ld{{stroke:{p["lead"]}}}.ldh{{fill:{p["lead"]}}}.ax{{stroke:{p["fg"]}}}.ah{{fill:{p["fg"]}}}.ml,.cl{{fill:{p["fg"]}}}.mk{{stroke:{p["fg"]}}}.sep{{stroke:{p["box"]}}}.tg rect{{fill:{p["tagbg"]}}}')
     css = (font_css(used) +
            '.rm{stroke-width:1.4}.e2{stroke-width:3.2;stroke-linecap:round}.e3{stroke-width:2.6;stroke-linecap:round}'
            '.d3{stroke-width:1.6}.clue3{stroke-width:3.2}'
@@ -490,7 +501,7 @@ def assemble(els, width, height, board, used):
            '.ml{font-family:FgRoman;font-size:15px;text-anchor:middle}.ml .it{font-family:FgIt}'
            '.cl{font-family:FgRoman;text-anchor:middle}.clb{fill:#fff!important}'
            '.lt,.tg text{font-family:FgSans;text-anchor:middle;font-weight:700}.tg text{font-size:10px}.tg rect{stroke-width:1}'
-           '.co{font-family:FgRoman;font-size:12.5px;text-anchor:middle}.ld{fill:none;stroke-width:1.3}'
+           '.co{font-family:FgRoman;font-size:15px;paint-order:stroke;stroke-width:5px;stroke-linejoin:round;text-anchor:middle}.ld{fill:none;stroke-width:1.3}'
            '.mk{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sep{stroke-width:1;stroke-dasharray:2 4}'
            '.it2{font-family:FgIt;font-size:16px}.ax{fill:none;stroke-width:2.4}'
            + ''.join(f'.a{i}{{stroke:{c};stroke-width:2}}.h{i},.t{i}{{fill:{c}}}' for i, c in enumerate(AXC))
