@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612212348';
+import { BLACK, WHITE } from './engine.js?v=202612212355';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -903,6 +903,28 @@ export class View3D {
   }
 
   setupPointer(el) {
+    // trackpad pinch on a computer: Chrome, Edge and Firefox send it as ctrl + wheel
+    // (many small steps), Safari as its own gesture events. Both zoom smoothly here.
+    const zoomTo = (z) => {
+      const c = this.controls;
+      this.camera.zoom = Math.min(c.maxZoom, Math.max(c.minZoom, z));
+      this.camera.updateProjectionMatrix();
+      this.cameraMoved = true;
+      this.requestRender();
+    };
+    el.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey) return; // a plain wheel: OrbitControls
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      zoomTo(this.camera.zoom * Math.exp(-e.deltaY * 0.01));
+    }, { passive: false, capture: true });
+    // (on iPhone and iPad the fingers already zoom through OrbitControls: no second zoom)
+    let gz = null, touches = 0;
+    el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') touches++; }, true);
+    for (const ev of ['pointerup', 'pointercancel']) el.addEventListener(ev, (e) => { if (e.pointerType === 'touch') touches = Math.max(0, touches - 1); }, true);
+    el.addEventListener('gesturestart', (e) => { e.preventDefault(); gz = touches ? null : this.camera.zoom; }, { passive: false });
+    el.addEventListener('gesturechange', (e) => { e.preventDefault(); if (gz !== null) zoomTo(gz * e.scale); }, { passive: false });
+    el.addEventListener('gestureend', (e) => { e.preventDefault(); gz = null; }, { passive: false });
     const pointers = new Set();
     let g = null;
     let hoverQueued = null;

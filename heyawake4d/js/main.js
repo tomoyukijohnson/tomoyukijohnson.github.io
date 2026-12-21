@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612212348';
-import { View3D } from './view3d.js?v=202612212348';
-import { SlicesView } from './slices.js?v=202612212348';
-import { t } from './i18n.js?v=202612212348';
-import { FIGURES } from './figures.js?v=202612212348';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612212348';
+} from './engine.js?v=202612212355';
+import { View3D } from './view3d.js?v=202612212355';
+import { SlicesView } from './slices.js?v=202612212355';
+import { t } from './i18n.js?v=202612212355';
+import { FIGURES } from './figures.js?v=202612212355';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612212355';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -42,6 +42,9 @@ function loadFonts() {
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
   document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
 }
+// a trackpad pinch on a computer (ctrl + wheel) zooms the puzzle, never the whole page
+// (the keyboard's ctrl + / ctrl - still zoom the page)
+document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
 document.addEventListener('touchmove', (e) => {
   if (e.touches.length > 1 && !e.target.closest('.slices-svg, .view3d-canvas')) e.preventDefault();
 }, { passive: false });
@@ -90,7 +93,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612212348');
+      const { generate } = await import('./generate.js?v=202612212355');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -114,9 +117,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612212348').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612212355').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612212348', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612212355', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -546,6 +549,9 @@ function showTouchTip() {
   };
   const timer = setTimeout(close, 10000);
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); close(); });
+  // a wheel or a trackpad pinch over the tip closes it too, and never zooms the whole page
+  el.addEventListener('wheel', (e) => { e.preventDefault(); close(); }, { passive: false });
+  el.addEventListener('gesturestart', (e) => { e.preventDefault(); close(); }, { passive: false });
 }
 
 function fillHelp() {
