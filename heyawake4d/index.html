@@ -71,7 +71,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=3ad94971"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=061b95cb">
-  <link rel="stylesheet" href="style.css?v=202612210152">
+  <link rel="stylesheet" href="style.css?v=202612210156">
   <script type="importmap">
     {
       "imports": {
@@ -80,7 +80,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612210152"></script>
+  <script type="module" src="js/main.js?v=202612210156"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -114,6 +114,17 @@
     </div>
     <div id="slices-wrap" class="slices-wrap" hidden></div>
   </main>
+  <script>
+    // the view chosen last time, set before the page is drawn (no 3D flash on reload)
+    try {
+      if (localStorage.getItem('heyawake4d:view') === 'slices') {
+        document.body.dataset.view = 'slices';
+        document.getElementById('stage-wrap').hidden = true;
+        document.getElementById('slices-wrap').hidden = false;
+        for (const b of document.querySelectorAll('[data-view-pick]')) b.setAttribute('aria-pressed', String(b.dataset.viewPick === 'slices'));
+      }
+    } catch (e) { /* no storage: 3D */ }
+  </script>
 
   <p id="message" class="message" role="status" aria-live="polite"></p>
   <div id="lost-view" class="lost-view" role="status" inert>
