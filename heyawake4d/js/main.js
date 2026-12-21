@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612212346';
-import { View3D } from './view3d.js?v=202612212346';
-import { SlicesView } from './slices.js?v=202612212346';
-import { t } from './i18n.js?v=202612212346';
-import { FIGURES } from './figures.js?v=202612212346';
-import { seedText, parseSeed, randomSeed } from './seeds.js?v=202612212346';
+} from './engine.js?v=202612212348';
+import { View3D } from './view3d.js?v=202612212348';
+import { SlicesView } from './slices.js?v=202612212348';
+import { t } from './i18n.js?v=202612212348';
+import { FIGURES } from './figures.js?v=202612212348';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612212348';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -48,6 +48,7 @@ document.addEventListener('touchmove', (e) => {
 
 async function main() {
   setupTooltips();
+  setupSeedDialog();
   fillHelp();
   applyLang();
   // first visit: open the explanation straight away, before the puzzle and the 3D
@@ -70,7 +71,7 @@ async function main() {
     // the same on every device. Without one, the level's own fixed puzzle.
     let seedId = null;
     if (!race && entry.gen) {
-      const fromUrl = params.get('s') !== null ? parseSeed(params.get('s')) : null;
+      const fromUrl = params.get('s') !== null ? readSeed(params.get('s')).id : null;
       seedId = fromUrl ?? (params.get('s') === null && params.get('p') === null ? numOrNull(store.get('heyawake4d:seed:' + entry.id)) : null);
       store.set('heyawake4d:seed:' + entry.id, seedId === null ? '' : String(seedId));
     }
@@ -89,7 +90,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612212346');
+      const { generate } = await import('./generate.js?v=202612212348');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -113,9 +114,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612212346').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612212348').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612212346', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612212348', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -248,6 +249,82 @@ function renderMessage() {
   window.latexSpacing?.(el);
 }
 
+// ---- the seed popup: boxes like Heyawake's (assets/heyawake2d.js) ----------------
+const escHTML = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+let seedEntry = null;
+function openSeedDialog(entry) {
+  seedEntry = entry;
+  const dlg = $('#seed-dlg'), inp = dlg.querySelector('input');
+  dlg.querySelector('.seed-dlg-t').textContent = t(lang, 'seedTitle', { lv: levelName(entry) });
+  dlg.querySelector('.seed-err').hidden = true;
+  inp.value = '';
+  inp.setAttribute('aria-label', t(lang, 'seedPh'));
+  dlg.showModal();
+  inp.focus();
+  drawSeedBoxes();
+}
+function drawSeedBoxes() {
+  const dlg = $('#seed-dlg'), inp = dlg.querySelector('input');
+  const r = readSeed(inp.value), on = document.activeElement === inp;
+  const caret = '<span class="caret"></span>';
+  const boxes = dlg.querySelectorAll('.w, .d');
+  r.words.forEach((w, k) => {
+    const b = boxes[k], here = on && r.active === k;
+    b.className = 'w' + (w.done ? ' done' : '') + (here ? ' on' : '') + (here && r.bad ? ' bad' : '');
+    b.innerHTML = w.done ? escHTML(w.text) : w.text ? escHTML(w.text) + (here ? caret : '') + (w.cands[0] ? `<span class="ghost">${escHTML(w.cands[0].slice(w.text.length))}</span>` : '')
+      : here ? caret : `<span class="ph">${t(lang, 'seedWord')}</span>`;
+  });
+  for (let k = 0; k < 2; k++) {
+    const b = boxes[2 + k], here = on && r.active === 2 && r.num.length === k;
+    b.className = 'd' + (r.num[k] ? ' done' : '') + (here ? ' on' : '') + (on && r.active === 2 && r.bad && k === Math.min(r.num.length, 1) ? ' bad' : '');
+    b.innerHTML = r.num[k] || (here ? caret : '');
+  }
+  dlg.querySelector('.hw-code-go').disabled = !r.complete;
+  const w = r.words[r.active];
+  dlg.querySelector('.hw-code-sug').innerHTML = on && w && !w.done && w.text && w.cands.length > 1
+    ? w.cands.slice(0, 5).map((c) => `<button type="button" data-cand="${escHTML(c)}">${escHTML(c)}</button>`).join('') : '';
+}
+function setupSeedDialog() {
+  const dlg = $('#seed-dlg'), inp = dlg.querySelector('input'), form = dlg.querySelector('form');
+  let timer = 0;
+  const canon = (r, upto) => r.words.slice(0, upto).filter((w) => w.done).map((w) => w.text).join(' ');
+  const play = () => {
+    const r = readSeed(inp.value);
+    if (!r.complete) { const e = dlg.querySelector('.seed-err'); e.textContent = t(lang, 'seedBad'); e.hidden = false; return; }
+    if (seedEntry) location.href = seedURL(seedEntry, r.id);
+  };
+  inp.addEventListener('input', () => {
+    dlg.querySelector('.seed-err').hidden = true;
+    drawSeedBoxes();
+    clearTimeout(timer);
+    // two digits fill the last box: play it right away
+    const r = readSeed(inp.value);
+    if (r.complete && r.num.length === 2) timer = setTimeout(play, 350);
+  });
+  inp.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // typing is not a game key
+    if (e.isComposing || e.key !== 'Backspace') return;
+    // in an empty box, backspace goes back and clears the word before it
+    const r = readSeed(inp.value);
+    const empty = r.active === 2 ? !r.num : !r.words[r.active].text;
+    if (empty && r.active > 0) { e.preventDefault(); inp.value = canon(r, r.active - 1); drawSeedBoxes(); }
+  });
+  for (const ev of ['focus', 'blur']) inp.addEventListener(ev, () => setTimeout(drawSeedBoxes, 0));
+  // the caret always stays at the end
+  inp.addEventListener('select', () => { const n = inp.value.length; if (inp.selectionStart !== n) inp.setSelectionRange(n, n); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); play(); });
+  dlg.querySelector('.hw-code-sug').addEventListener('pointerdown', (e) => {
+    const c = e.target.closest('[data-cand]');
+    if (!c) return;
+    e.preventDefault(); // keep the keyboard open
+    const r = readSeed(inp.value);
+    inp.value = (canon(r, r.active) + ' ' + c.dataset.cand + ' ').trimStart();
+    drawSeedBoxes();
+  });
+  $('#seed-close').onclick = () => dlg.close();
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+}
+
 // ---- level switch (top left): one entry per puzzle in puzzles/index.json ----
 let renderLevels = () => {};
 function setupLevels(list, current, race, seedId = null) {
@@ -310,17 +387,9 @@ function setupLevels(list, current, race, seedId = null) {
       menu.append(b);
     }
     if (current.gen) {
-      // seeds: the current one (tap to copy its link), a new random one, or one typed in
+      // seeds: the current one (tap to copy its link), a new puzzle, or a seed typed in (a popup)
       const box = document.createElement('div');
       box.className = 'seed-box';
-      box.innerHTML = '<button type="button" class="seed-new" role="menuitem"></button>' +
-        '<form class="seed-form"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">' +
-        '<button type="submit"></button></form><p class="seed-err" hidden></p>';
-      const nb = box.querySelector('.seed-new');
-      nb.innerHTML = '<span><strong></strong><small></small></span>';
-      nb.querySelector('strong').textContent = t(lang, 'seedNew');
-      nb.querySelector('small').textContent = t(lang, 'seedNewNote', { lv: name(current) });
-      nb.onclick = () => { location.href = seedURL(current, randomSeed()); };
       if (seedId !== null) {
         const cur = document.createElement('button');
         cur.type = 'button';
@@ -335,19 +404,26 @@ function setupLevels(list, current, race, seedId = null) {
             setTimeout(() => { cur.querySelector('small').textContent = t(lang, 'seedNow'); }, 1500);
           }
         };
-        box.prepend(cur);
+        box.append(cur);
       }
-      const form = box.querySelector('form'), inp = form.querySelector('input'), err = box.querySelector('.seed-err');
-      inp.placeholder = t(lang, 'seedPh');
-      inp.setAttribute('aria-label', t(lang, 'seedPh'));
-      form.querySelector('button').textContent = t(lang, 'seedGo');
-      inp.addEventListener('keydown', (ev) => ev.stopPropagation()); // typing is not a game key
-      form.onsubmit = (ev) => {
-        ev.preventDefault();
-        const id = parseSeed(inp.value);
-        if (id === null) { err.textContent = t(lang, 'seedBad'); err.hidden = false; return; }
-        location.href = seedURL(current, id);
-      };
+      const chips = document.createElement('div');
+      chips.className = 'seed-chips';
+      const nb = document.createElement('button');
+      nb.type = 'button';
+      nb.className = 'seed-chip seed-new';
+      nb.setAttribute('role', 'menuitem');
+      nb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span></span>';
+      nb.querySelector('span').textContent = t(lang, 'seedNew');
+      nb.onclick = () => { location.href = seedURL(current, randomSeed()); };
+      const tb = document.createElement('button');
+      tb.type = 'button';
+      tb.className = 'seed-chip seed-type';
+      tb.setAttribute('role', 'menuitem');
+      tb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg><span></span>';
+      tb.querySelector('span').textContent = t(lang, 'seedType');
+      tb.onclick = () => { open(false); openSeedDialog(current); };
+      chips.append(nb, tb);
+      box.append(chips);
       menu.append(box);
     }
     if (current.gen) {

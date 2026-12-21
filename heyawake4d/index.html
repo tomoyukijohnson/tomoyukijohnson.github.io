@@ -81,7 +81,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=c99f89fa"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=54d66c6c">
-  <link rel="stylesheet" href="style.css?v=202612212346">
+  <link rel="stylesheet" href="style.css?v=202612212348">
   <script type="importmap">
     {
       "imports": {
@@ -90,7 +90,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612212346"></script>
+  <script type="module" src="js/main.js?v=202612212348"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -187,6 +187,13 @@
     <button id="opts-btn" type="button" class="iconbtn only-3d" data-i18n-title="viewOptions" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
   </nav>
 
+  <!-- a seed typed in, in boxes like Heyawake's: each word becomes a chip and the next box lights up -->
+  <dialog id="seed-dlg" class="seed-dlg" aria-labelledby="seed-dlg-t">
+    <button id="seed-close" type="button" class="iconbtn seed-close" data-i18n-title="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p id="seed-dlg-t" class="seed-dlg-t"></p>
+    <form class="hw-code"><div class="hw-code-row"><div class="hw-code-boxes"><div class="w"></div><span class="sep"></span><div class="w"></div><span class="sep"></span><div class="d"></div><div class="d"></div><input type="text" name="seed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div><button type="submit" class="hw-code-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></div><div class="hw-code-sug"></div></form>
+    <p class="seed-err" hidden></p>
+  </dialog>
   <dialog id="help" class="help">
     <div class="help-body">
       <section data-lang="ja">
