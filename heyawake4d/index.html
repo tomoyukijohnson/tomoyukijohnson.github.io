@@ -81,7 +81,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=3ad94971"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=54d66c6c">
-  <link rel="stylesheet" href="style.css?v=202612210207">
+  <link rel="stylesheet" href="style.css?v=202612210213">
   <script type="importmap">
     {
       "imports": {
@@ -90,7 +90,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612210207"></script>
+  <script type="module" src="js/main.js?v=202612210213"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -107,6 +107,10 @@
     <button type="button" data-view-pick="3d" data-i18n="view3dShort" data-i18n-title="to3d" data-no-tip aria-pressed="true">3D</button>
     <button type="button" data-view-pick="slices" data-i18n="viewSlicesShort" data-i18n-title="toSlices" data-no-tip aria-pressed="false">スライス</button>
   </div>
+  <script>
+    // English readers: the switch gets its English word now, so its width never jumps
+    if (document.documentElement.lang === 'en') document.querySelector('[data-view-pick="slices"]').textContent = 'Slices';
+  </script>
   <div class="corner-tr">
     <span id="timer" class="timer">0:00</span>
     <button id="lang" type="button" class="iconbtn" data-i18n-title="langSwitch" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg></button>

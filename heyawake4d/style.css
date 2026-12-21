@@ -444,4 +444,4 @@ button, a, input, label { touch-action: manipulation; }
 .level-menu .race-item small { color: var(--faint); font-size: 0.78rem; }
 
 /* English readers: hide the built-in Japanese words until they are swapped (js/main.js applyLang) */
-html.i18n-wait [data-i18n], html.i18n-wait #level-btn { visibility: hidden; }
+html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]), html.i18n-wait #level-btn { visibility: hidden; }
