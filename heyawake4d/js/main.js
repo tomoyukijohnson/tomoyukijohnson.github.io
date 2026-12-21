@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612210203';
-import { View3D } from './view3d.js?v=202612210203';
-import { SlicesView } from './slices.js?v=202612210203';
-import { t } from './i18n.js?v=202612210203';
-import { FIGURES } from './figures.js?v=202612210203';
+} from './engine.js?v=202612210207';
+import { View3D } from './view3d.js?v=202612210207';
+import { SlicesView } from './slices.js?v=202612210207';
+import { t } from './i18n.js?v=202612210207';
+import { FIGURES } from './figures.js?v=202612210207';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -70,7 +70,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612210203');
+      const { generate } = await import('./generate.js?v=202612210207');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -305,6 +305,7 @@ function applyLang() {
     if (!el.hasAttribute('data-no-tip')) el.dataset.tip = t(lang, el.dataset.i18nTitle);
   }
   renderMessage();
+  document.documentElement.classList.remove('i18n-wait');
 }
 
 // ---- tooltips: hovering a button explains it, in the current language ----

@@ -442,3 +442,6 @@ button, a, input, label { touch-action: manipulation; }
 .level-menu .race-item { border-top: 1px solid var(--box); margin-top: 4px; padding-top: 0.55rem; text-align: left; }
 .level-menu .race-item span { display: flex; flex-direction: column; gap: 0.1rem; }
 .level-menu .race-item small { color: var(--faint); font-size: 0.78rem; }
+
+/* English readers: hide the built-in Japanese words until they are swapped (js/main.js applyLang) */
+html.i18n-wait [data-i18n], html.i18n-wait #level-btn { visibility: hidden; }

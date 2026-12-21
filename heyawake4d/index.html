@@ -56,6 +56,14 @@
       let lang = null;
       try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('site:lang') || localStorage.getItem('heyawake4d:lang'); } catch (e) {}
       if (!lang) lang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en';
+      // English readers: the page's Japanese words stay hidden until js/main.js swaps them in
+      if (lang === 'en') {
+        document.documentElement.lang = 'en';
+        document.documentElement.classList.add('i18n-wait');
+        document.title = '4D Heyawake (4次元へやわけ)';
+        // never stay hidden if the game's script fails to load
+        setTimeout(() => document.documentElement.classList.remove('i18n-wait'), 3000);
+      }
       // Mincho for everyone (the English help also names へやわけ, 部屋分け), Gothic for Japanese
       const hrefs = ['../fonts/harano-aji-subset/mincho.woff2?v=20984017f1'];
       if (lang === 'ja') hrefs.push('../fonts/harano-aji-subset/gothic.woff2?v=dda14965e7');
@@ -73,7 +81,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=3ad94971"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=54d66c6c">
-  <link rel="stylesheet" href="style.css?v=202612210203">
+  <link rel="stylesheet" href="style.css?v=202612210207">
   <script type="importmap">
     {
       "imports": {
@@ -82,7 +90,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612210203"></script>
+  <script type="module" src="js/main.js?v=202612210207"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->

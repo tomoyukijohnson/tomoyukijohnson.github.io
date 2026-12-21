@@ -22,6 +22,9 @@
   const device = bot ? document.documentElement.lang : ((navigator.languages && navigator.languages[0]) || navigator.language || '');
   let lang = valid(q) ? q : valid(store.get()) ? store.get() : (device.startsWith('ja') ? 'ja' : 'en'); // the device language
   document.documentElement.lang = lang;
+  // the tab title too, right away (the title-ja/en metas come before this script)
+  const t0 = document.querySelector(`meta[name="title-${lang}"]`);
+  if (t0) document.title = t0.content;
 
   // Japanese readers get the Japanese fonts early; English readers skip them.
   // (The ?v= part is kept in step with fonts/japanese.css by tools/subset_fonts.py.)
