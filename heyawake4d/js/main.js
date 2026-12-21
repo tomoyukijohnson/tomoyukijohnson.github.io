@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612210213';
-import { View3D } from './view3d.js?v=202612210213';
-import { SlicesView } from './slices.js?v=202612210213';
-import { t } from './i18n.js?v=202612210213';
-import { FIGURES } from './figures.js?v=202612210213';
+} from './engine.js?v=202612210848';
+import { View3D } from './view3d.js?v=202612210848';
+import { SlicesView } from './slices.js?v=202612210848';
+import { t } from './i18n.js?v=202612210848';
+import { FIGURES } from './figures.js?v=202612210848';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -70,7 +70,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612210213');
+      const { generate } = await import('./generate.js?v=202612210848');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -870,6 +870,16 @@ function start(puzzle, race = null) {
     select(kbCur);
     setHover(kbCur); // the hint and the coordinates follow the ring
   };
+  // 3D view: Space changes the cell under the mouse pointer
+  document.addEventListener('keydown', (e) => {
+    if (viewMode === 'slices' || e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    if ($('#help').open || document.querySelector('.race-cover:not(.out)')) return;
+    if (hover === null || !document.querySelector('#stage:hover')) return;
+    e.preventDefault();
+    cycle(hover);
+    setHover(hover);
+  });
   document.addEventListener('keydown', (e) => {
     if (viewMode !== 'slices' || e.ctrlKey || e.metaKey || e.altKey) return;
     const tg = e.target;
