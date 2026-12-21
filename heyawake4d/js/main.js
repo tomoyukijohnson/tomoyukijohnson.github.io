@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612210146';
-import { View3D } from './view3d.js?v=202612210146';
-import { SlicesView } from './slices.js?v=202612210146';
-import { t } from './i18n.js?v=202612210146';
-import { FIGURES } from './figures.js?v=202612210146';
+} from './engine.js?v=202612210147';
+import { View3D } from './view3d.js?v=202612210147';
+import { SlicesView } from './slices.js?v=202612210147';
+import { t } from './i18n.js?v=202612210147';
+import { FIGURES } from './figures.js?v=202612210147';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -64,7 +64,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612210146');
+      const { generate } = await import('./generate.js?v=202612210147');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -436,10 +436,16 @@ function start(puzzle, race = null) {
     }
   } catch { /* corrupted save: start fresh */ }
 
+  // the board kept with the Save button (restored with Restore), as in Heyawake
+  let savedBoard = null;
+  try {
+    const sv = JSON.parse(store.get(key) || 'null')?.sv;
+    if (typeof sv === 'string' && sv.length === board.n) savedBoard = Uint8Array.from(sv, (ch) => Number(ch) % 3);
+  } catch { /* nothing kept */ }
   const save = () => {
     store.set(key, JSON.stringify({
       v: 1, s: game.states.join(''), e: elapsedNow(), solved: game.solved,
-      revealed: game.revealed, active: game.active,
+      revealed: game.revealed, active: game.active, sv: savedBoard ? savedBoard.join('') : undefined,
     }));
   };
 
@@ -677,6 +683,28 @@ function start(puzzle, race = null) {
     save();
   };
   $('#check').onclick = () => fullCheck(false);
+  // Save and Restore: keep the board as it is, and go back to it later
+  // (try an assumption, then return); Restore can itself be undone
+  const saveBoard = () => {
+    savedBoard = Uint8Array.from(game.states);
+    save();
+    setMessages([['saved', {}]], 'ok');
+  };
+  const loadBoard = () => {
+    if (!savedBoard) { setMessages([['noSave', {}]], ''); return; }
+    setAll(savedBoard);
+    setMessages([['loaded', {}]], 'ok');
+  };
+  $('#save-board').onclick = saveBoard;
+  $('#load-board').onclick = loadBoard;
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable], dialog') || $('#help').open) return;
+    if (document.querySelector('.race-cover:not(.out)')) return;
+    const k = e.key.toLowerCase();
+    if (k === 's') { e.preventDefault(); saveBoard(); }
+    else if (k === 'l') { e.preventDefault(); loadBoard(); }
+  });
   $('#reset-view').onclick = () => view.resetView();
   // the board went off screen: offer to reset the view, under the 3D | slices switch
   function showLost(lost) {

@@ -71,7 +71,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=3ad94971"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=061b95cb">
-  <link rel="stylesheet" href="style.css?v=202612210146">
+  <link rel="stylesheet" href="style.css?v=202612210147">
   <script type="importmap">
     {
       "imports": {
@@ -80,7 +80,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612210146"></script>
+  <script type="module" src="js/main.js?v=202612210147"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -140,6 +140,8 @@
     <button id="undo" type="button" class="iconbtn" data-i18n-title="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button id="redo" type="button" class="iconbtn" data-i18n-title="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <button id="reset" type="button" class="iconbtn" data-i18n-title="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+    <button id="save-board" type="button" class="iconbtn" data-i18n-title="saveBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg></button>
+    <button id="load-board" type="button" class="iconbtn" data-i18n-title="loadBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.3l2.8 1.7"/></svg></button>
     <button id="check" type="button" class="iconbtn" data-i18n-title="check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg></button>
     <button id="show-solution" type="button" class="iconbtn" data-i18n-title="showSolution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <span class="sep" aria-hidden="true"></span>
@@ -188,6 +190,8 @@
         <dl class="ctl-btns">
           <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>ヒント</strong>マスの隣を光らせる（<span class="only-touch">最後にタップしたマス</span><span class="only-mouse">カーソルを乗せたマス</span>）。</dd>
           <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>表示の設定</strong>ライン表示・点線・透視・間隔・注目・視点リセット。</dd>
+          <dt><i class="ico" data-ico="#save-board svg"></i></dt><dd><strong>一時保存</strong>今の盤面を保存する<span class="only-mouse">（S キー）</span>。</dd>
+          <dt><i class="ico" data-ico="#load-board svg"></i></dt><dd><strong>保存に戻す</strong>保存した盤面に戻る<span class="only-mouse">（L キー）</span>。</dd>
           <dt><i class="ico" data-ico="#check svg"></i></dt><dd><strong>チェック</strong>盤面がルールを満たしているか調べる。</dd>
           <dt><i class="ico" data-ico="#show-solution svg"></i></dt><dd><strong>正解</strong>正解の盤面を表示する。</dd>
         </dl>
@@ -235,6 +239,8 @@
         <dl class="ctl-btns">
           <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>Hint</strong>Light up the neighbors of a cell (<span class="only-touch">the last one you tapped</span><span class="only-mouse">the one under the pointer</span>).</dd>
           <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>View options</strong>Lines, dashed lines, X-ray, spread, focus, reset view.</dd>
+          <dt><i class="ico" data-ico="#save-board svg"></i></dt><dd><strong>Save</strong>Save the board as it is<span class="only-mouse"> (S key)</span>.</dd>
+          <dt><i class="ico" data-ico="#load-board svg"></i></dt><dd><strong>Restore</strong>Go back to the saved board<span class="only-mouse"> (L key)</span>.</dd>
           <dt><i class="ico" data-ico="#check svg"></i></dt><dd><strong>Check</strong>Check the board against the rules.</dd>
           <dt><i class="ico" data-ico="#show-solution svg"></i></dt><dd><strong>Solution</strong>Show the solution.</dd>
         </dl>

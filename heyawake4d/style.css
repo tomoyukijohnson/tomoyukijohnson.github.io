@@ -165,6 +165,12 @@ body:not([data-view='slices']) .only-slices { display: none; }
   .message { top: calc(64px + env(safe-area-inset-top)); }
   .iconbtn { width: 38px; height: 38px; }
 }
+/* small phones: the toolbar's icons a little narrower, so they fit on one line */
+@media (max-width: 380px) {
+  .toolbar { gap: 0; }
+  .toolbar .iconbtn { width: 33px; }
+  .toolbar .sep { margin: 0 3px; }
+}
 
 /* ---- slices view (SVG, styled like the TikZ diagram) ---- */
 .slices-wrap { position: fixed; top: 56px; bottom: 64px; left: 0; right: 0; overflow: hidden; padding: 4px 12px 8px; }
