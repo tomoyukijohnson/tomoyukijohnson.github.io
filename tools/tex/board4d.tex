@@ -29,7 +29,7 @@
   \def\a{-0.7}\def\b{1.7}
   \draw[cube,line width=0.5pt] (\a,\a,\a)--(\b,\a,\a)--(\b,\b,\a)--(\a,\b,\a)--cycle
     (\a,\a,\a)--(\a,\a,\b)--(\b,\a,\b)--(\b,\a,\a) (\b,\a,\b)--(\b,\b,\b)--(\b,\b,\a);
-  % the three hidden edges are left out: they would fall on the dashed lines between the cells
+  \draw[cube,dash pattern=on 2.5pt off 2pt,line width=0.5pt] (\a,\b,\b)--(\a,\a,\b) (\a,\b,\b)--(\b,\b,\b) (\a,\b,\b)--(\a,\b,\a);
   \node[font=\large,anchor=west] at (-2.0,-1.95,0) {$w=#1$};
   \draw[xl] (0,0,0)--(0,1,0) (1,0,0)--(1,1,0) (0,0,0)--(0,0,1) (1,0,0)--(1,0,1) (0,1,0)--(0,1,1) (1,1,0)--(1,1,1);
   \draw[lk=e#4] (0,0,1)--(1,0,1)--(1,1,1)--(0,1,1)--cycle;
