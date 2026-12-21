@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612201304';
-import { View3D } from './view3d.js?v=202612201304';
-import { SlicesView } from './slices.js?v=202612201304';
-import { t } from './i18n.js?v=202612201304';
-import { FIGURES } from './figures.js?v=202612201304';
+} from './engine.js?v=202612210138';
+import { View3D } from './view3d.js?v=202612210138';
+import { SlicesView } from './slices.js?v=202612210138';
+import { t } from './i18n.js?v=202612210138';
+import { FIGURES } from './figures.js?v=202612210138';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -64,7 +64,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612201304');
+      const { generate } = await import('./generate.js?v=202612210138');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -809,6 +809,52 @@ function start(puzzle, race = null) {
   $('#help-btn').onclick = () => $('#help').showModal();
   $('#help-close').onclick = () => $('#help').close();
   $('#help').addEventListener('click', (e) => { if (e.target === $('#help')) $('#help').close(); });
+
+  // slices view on the keyboard, as in (2D) Heyawake: the arrow keys move the
+  // selection ring (across a slice, then on into the next slice in z or w),
+  // Space or Enter changes the cell, Escape hides the ring. With the mouse over
+  // a cell, Space changes that cell.
+  let kbCur = null;
+  const kbMove = (dir) => {
+    const [sx, sy, sz, sw] = board.size;
+    if (kbCur === null) kbCur = selected ?? hover;
+    if (kbCur === null) { kbCur = 0; select(0); setHover(0); return; } // the first press shows the ring on the first cell
+    const c = [...board.coords[kbCur]];
+    const step = (a, b, na, nb, d) => {
+      c[a] += d;
+      if (c[a] < 0 || c[a] >= na) {
+        if (c[b] + d < 0 || c[b] + d >= nb) { c[a] -= d; return; } // the edge of the whole board
+        c[b] += d; c[a] = d > 0 ? 0 : na - 1;
+      }
+    };
+    if (dir === 'ArrowRight') step(0, 2, sx, sz, 1);
+    else if (dir === 'ArrowLeft') step(0, 2, sx, sz, -1);
+    else if (dir === 'ArrowDown') step(1, 3, sy, sw, 1);
+    else step(1, 3, sy, sw, -1);
+    kbCur = board.index(c);
+    select(kbCur);
+    setHover(kbCur); // the hint and the coordinates follow the ring
+  };
+  document.addEventListener('keydown', (e) => {
+    if (viewMode !== 'slices' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tg = e.target;
+    if (tg.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    if ($('#help').open || document.querySelector('.race-cover:not(.out)')) return;
+    const overCell = hover !== null && document.querySelector('.slices-svg .cell:hover');
+    if (e.key.startsWith('Arrow')) { e.preventDefault(); kbMove(e.key); return; }
+    if (e.key === ' ' || e.key === 'Enter') {
+      // a focused button keeps its own Space and Enter, unless the mouse is over a cell
+      if (tg.closest?.('button, a') && !overCell) return;
+      const i = overCell ? hover : kbCur ?? (selected !== null ? selected : null);
+      if (i === null) return;
+      e.preventDefault();
+      kbCur = i;
+      cycle(i);
+      setHover(i);
+      return;
+    }
+    if (e.key === 'Escape' && kbCur !== null) { kbCur = null; select(null); setHover(null); }
+  });
 
   document.addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey)) return;

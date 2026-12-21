@@ -276,6 +276,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 /* words that differ by device: tap or click */
 .only-mouse { display: none; }
 @media (pointer: fine) { .only-touch { display: none; } .only-mouse { display: inline; } }
+@media (pointer: fine) { li.only-mouse { display: list-item; } }
 /* the two ways to show the board, side by side (stacked on a phone) */
 .help .views { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.5rem 0 0.3rem; }
 .help .views > div { border: 1px solid var(--box); border-radius: 8px; padding: 0.45rem 0.7rem; }
