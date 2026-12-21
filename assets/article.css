@@ -67,13 +67,13 @@ footer a.back-home { color: #007acc; }
 .squiggle path { fill: none; stroke: #6a6a6a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 @media (prefers-color-scheme: dark) { .squiggle path { stroke: #a8a8a8; } }
 /* the nested-assumption example: three boards side by side (stacked on narrow screens) */
-.assume-fig { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.4rem; margin: 1.6rem 0 0.8rem; }
+.content p.assume-fig, .assume-fig { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.4rem; margin: 1.6rem 0 0.8rem; }
 .assume-step { margin: 0; display: flex; flex-direction: column; align-items: center; }
 .assume-board { display: block; max-width: 100%; height: auto; }
 .assume-board .assume-lbl { font-size: 18px; }
 .assume-board .assume-num { font-family: 'LaTeX Latin'; }
 .assume-board .assume-lbl { font-family: 'LM Sans'; font-weight: 700; } /* A, B: Computer Modern Sans bold */
-.assume-step figcaption { margin-top: 0.5rem; text-align: center; font-size: 0.9rem; line-height: 1.45; }
+.assume-step .assume-cap { display: block; margin-top: 0.5rem; text-align: center; font-size: 0.9rem; line-height: 1.45; }
 .assume-n, .assume-note { display: block; }
 .assume-note { color: var(--muted); }
 .assume-note.bad { color: #d11; }

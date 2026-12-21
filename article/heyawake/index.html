@@ -118,7 +118,7 @@
         }
     </style>
     <!-- shared article layout (spacing like the fish article) and the table of contents -->
-    <link rel="stylesheet" href="../../assets/article.css?v=30b9628b">
+    <link rel="stylesheet" href="../../assets/article.css?v=0aa12919">
     <script defer src="../../assets/toc.js?v=043370ed"></script>
 </head>
 <body>
@@ -173,27 +173,27 @@
         <p>易しいへやわけのレベルはこれらのルールを直接使っていけば次々とマス目が埋まり、最終的には解き切れる。しかし、レベルによっては仮定を置かなければ解けないレベルがあり、これが難しい。</p>
         <p>さらに、ものによっては二重仮定（入れ子）も可能。以下のものが一つの例。</p>
         <p>まず、ここまでわかっている状態がこれだ。</p>
-        <div class="assume-fig">
-            <figure class="assume-step">
+        <p class="assume-fig">
+            <span class="assume-step">
                 <img class="assume-board" src="fig/assume-0.svg" width="200" height="231" alt="ここまでわかっている盤面" decoding="async">
-                <figcaption><span class="assume-n">わかっている状態</span><span class="assume-note">ここから仮定を置く</span></figcaption>
-            </figure>
-        </div>
+                <span class="assume-cap"><span class="assume-n">わかっている状態</span><span class="assume-note">ここから仮定を置く</span></span>
+            </span>
+        </p>
         <p>ここで <span class="cellchip">A</span> を黒と仮定してルールを当てはめていくと、途中で止まってしまう。そこで <span class="cellchip">B</span> についてさらに仮定を置く。</p>
-        <div class="assume-fig">
-            <figure class="assume-step">
+        <p class="assume-fig">
+            <span class="assume-step">
                 <img class="assume-board" src="fig/assume-a.svg" width="200" height="231" alt="A を黒と仮定した盤面" decoding="async">
-                <figcaption><span class="assume-n">① <span class="cellchip">A</span> を黒と仮定</span><span class="assume-note">ここで止まる</span></figcaption>
-            </figure>
-            <figure class="assume-step">
+                <span class="assume-cap"><span class="assume-n">① <span class="cellchip">A</span> を黒と仮定</span><span class="assume-note">ここで止まる</span></span>
+            </span>
+            <span class="assume-step">
                 <img class="assume-board" src="fig/assume-ab.svg" width="200" height="231" alt="さらに B を黒とした盤面" decoding="async">
-                <figcaption><span class="assume-n">② さらに <span class="cellchip">B</span> を黒</span><span class="assume-note bad">→ 窓が全部白</span></figcaption>
-            </figure>
-            <figure class="assume-step">
+                <span class="assume-cap"><span class="assume-n">② さらに <span class="cellchip">B</span> を黒</span><span class="assume-note bad">→ 窓が全部白</span></span>
+            </span>
+            <span class="assume-step">
                 <img class="assume-board" src="fig/assume-aw.svg" width="200" height="231" alt="B を白とした盤面" decoding="async">
-                <figcaption><span class="assume-n">③ <span class="cellchip">B</span> を白</span><span class="assume-note bad">→ 窓が全部白</span></figcaption>
-            </figure>
-        </div>
+                <span class="assume-cap"><span class="assume-n">③ <span class="cellchip">B</span> を白</span><span class="assume-note bad">→ 窓が全部白</span></span>
+            </span>
+        </p>
         <ul class="assume-legend">
             <li><i style="background:#6f6f6f"></i><i style="background:#fde7a3"></i><span>仮定 1（<span class="cellchip">A</span> が黒）による黒・白</span></li>
             <li><i style="background:#23409a"></i><i style="background:#c8eed7"></i><span>仮定 2（<span class="cellchip">B</span>）による黒・白</span></li>
