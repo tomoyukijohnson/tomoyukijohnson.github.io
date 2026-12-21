@@ -129,3 +129,8 @@ a.play-card .arr { margin-left: auto; padding-left: 8px; font-size: 1.3rem; }
 .dot { display: inline-block; width: 0.95em; height: 0.95em; border-radius: 50%; border: 1px solid #595959; box-sizing: border-box; vertical-align: -0.1em; margin: 0 0.1em; }
 .dot.u { background: #cfe5f7; } .dot.b { background: #1b1b1b; } .dot.w { background: #fff; }
 @media (prefers-color-scheme: dark) { .dot.u { background: #b7d2ea; } .dot.b { border-color: #888; } }
+
+/* 4D figures: the 3D view and the slices view side by side; stacked on narrow screens */
+.f4 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem 1.8rem; margin: 0.9rem 0 1.3rem; }
+.f4 img { max-width: 100%; height: auto; }
+.content ol.rules .f4 + .f4 { margin-top: 0.4rem; padding-top: 0.9rem; border-top: 1px dashed rgba(127, 127, 127, 0.35); }
