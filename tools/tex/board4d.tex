@@ -13,7 +13,7 @@
 \definecolor{fD}{HTML}{FFE6B2}\definecolor{fE}{HTML}{CCB2FF}
 \definecolor{ax}{HTML}{0000B3}\definecolor{ay}{HTML}{B30000}\definecolor{az}{HTML}{008000}
 \tikzset{
-  every pin/.style={font=\normalsize,text=fg},
+  every pin/.style={font=\normalsize,text=fg,inner sep=0.6pt},
   every pin edge/.style={draw=lead,line width=0.6pt,{Stealth[length=6pt,width=4.2pt]}-},
   lk/.style={line width=2pt,draw=#1,line cap=round},
   xl/.style={draw=ex,dash pattern=on 2.5pt off 2pt,line width=0.5pt}}
@@ -34,19 +34,19 @@
   \draw[xl] (0,0,0)--(0,1,0) (1,0,0)--(1,1,0) (0,0,0)--(0,0,1) (1,0,0)--(1,0,1) (0,1,0)--(0,1,1) (1,1,0)--(1,1,1);
   \draw[lk=e#4] (0,0,1)--(1,0,1)--(1,1,1)--(0,1,1)--cycle;
   \node[cell=#4,pin={[pin distance=0.9cm]100:\co11{2}{#1}}] at (0,0,1) {#4};
-  \node[cell=#4,pin={[pin distance=1.15cm]45:\co21{2}{#1}}] at (1,0,1) {#4};
+  \node[cell=#4,pin={[pin distance=1.55cm]22:\co21{2}{#1}}] at (1,0,1) {#4};
   \node[cell=#5,pin={[pin distance=1.75cm]180:\co12{2}{#1}}] at (0,1,1) {#5};
   \node[cell=#5,pin={[pin distance=1.0cm]-20:\co22{2}{#1}}] at (1,1,1) {#5};
   \draw[lk=e#2] (0,0,0)--(1,0,0); \draw[lk=e#3] (0,1,0)--(1,1,0);
   \node[cell=#2,pin={[pin distance=0.9cm]150:\co11{1}{#1}}] at (0,0,0) {#2};
   \node[cell=#2,pin={[pin distance=1.75cm]0:\co21{1}{#1}}] at (1,0,0) {#2};
-  \node[cell=#3,pin={[pin distance=1.15cm]235:\co12{1}{#1}}] at (0,1,0) {#3};
-  \node[cell=#3,pin={[pin distance=0.8cm]-75:\co22{1}{#1}}] at (1,1,0) {#3};
+  \node[cell=#3,pin={[pin distance=1.2cm]240:\co12{1}{#1}}] at (0,1,0) {#3};
+  \node[cell=#3,pin={[pin distance=0.95cm]-95:\co22{1}{#1}}] at (1,1,0) {#3};
   \end{scope}}
 \cube1ABDD
 \cube2ACEE
 % axis legend
-\begin{scope}[shift={(-1.7,5.45,0)},-{Stealth[length=5pt,width=4pt]},line width=0.9pt]
+\begin{scope}[shift={(2.35,5.85,0)},-{Stealth[length=5pt,width=4pt]},line width=0.9pt]
   \draw[az] (0,0,0)--(0,0,0.55) node[anchor=south west,inner sep=1pt,text=az] {$z$};
   \draw[ax] (0,0,0)--(0.4,0,0) node[anchor=west,inner sep=2pt,text=ax] {$x$};
   \draw[ay] (0,0,0)--(0,0.4,0) node[anchor=north,inner sep=2pt,text=ay] {$y$};
@@ -56,7 +56,6 @@
 % ======================= slices view =======================
 \begin{tikzpicture}[
   cell/.style={circle,draw=lead,fill=und,line width=0.6pt,minimum size=0.5cm,inner sep=0pt},
-  every pin/.style={font=\normalsize,text=fg},
   room/.style={draw=e#1,fill=f#1,line width=0.8pt,rounded corners=4pt},
   tag/.style={draw=e#1,fill=white,text=e#1,line width=0.5pt,rounded corners=1.5pt,inner sep=1.2pt,minimum size=0.3cm,font=\sffamily\bfseries\scriptsize}]
 \def\D{2.5}\def\P{0.6}\def\R{0.4}\def\GX{1.7}\def\GY{2.6}
@@ -82,9 +81,9 @@
   \begin{scope}[shift={({#1*(\PW+\GX)},{-#2*(\PW+\GY)})},yscale=-1]
   \foreach \x/\y/\a/\b in {0/0/1/1, 1/0/2/1, 0/1/1/2, 1/1/2/2}{
     \node[cell] (c) at (\P+\x*\D,\P+\y*\D) {};
-    \ifnum\y=0 \node[anchor=south,inner sep=1pt] (t) at (\P+\x*\D,-0.55) {\co\a\b{#3}{#4}};
-    \else \node[anchor=north,inner sep=1pt] (t) at (\P+\x*\D,\PW+0.55) {\co\a\b{#3}{#4}}; \fi
-    \draw[lead,line width=0.6pt,-{Stealth[length=6pt,width=4.2pt]},shorten >=1.5pt] (t) -- (c);}
+    \ifnum\y=0 \node[anchor=south,inner sep=0.6pt] (t) at (\P+\x*\D,-0.55) {\co\a\b{#3}{#4}};
+    \else \node[anchor=north,inner sep=0.6pt] (t) at (\P+\x*\D,\PW+0.55) {\co\a\b{#3}{#4}}; \fi
+    \draw[lead,line width=0.6pt,-{Stealth[length=6pt,width=4.2pt]}] (t) -- (c);}
   \end{scope}}
 \foreach \z in {0,1}{\foreach \w in {0,1}{\panel\z\w{}}}
 \begin{scope}[yscale=-1]
