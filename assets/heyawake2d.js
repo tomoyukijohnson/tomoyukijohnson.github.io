@@ -523,7 +523,8 @@
       link: 'この問題のリンクをコピー', race: '対戦', quit: 'やめる', result: '結果をコピー', startAt: '{t} に開始',
       waitNote: '同じ難易度で|「対戦」を押した人と、|同じ問題で|同時に始まります。', raceOn: '対戦中は|ヒントと正解を|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
       resultText: 'へやわけ 対戦（{lv}・{at} 開始）{t}',
-      tip: { undo: '1\u2005手戻す', reset: '盤面を空にする', hint: '次の\u20051\u2005手を理由つきで', check: '間違いを探す', save: '保存する (S)', load: '保存に戻す (L)' } },
+      tip: { undo: '取り消し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)' },
+      tipTop: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
     en: { fresh: 'New puzzle', solved: 'Solved!', good: 'No rule broken|so far.', shown: 'Solution shown.',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
       saved: 'Board saved.', loaded: 'Back to the|saved board.', noSave: 'No board|saved yet.',
@@ -533,7 +534,8 @@
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit', result: 'Copy result', startAt: 'Starts at {t}',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.', raceOn: 'Hints and the solution|are off while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
       resultText: 'Heyawake race ({lv}, started {at}): {t}',
-      tip: { undo: 'Undo one move', reset: 'Clear the board', hint: 'Next step, with the reason', check: 'Find mistakes', save: 'Save (S)', load: 'Restore (L)' } },
+      tip: { undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)' },
+      tipTop: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
   };
   // even out the lines of a message: the narrowest width that keeps the same number of lines.
   // Done here, not with CSS text-wrap: balance, because Safari's balance broke short
@@ -696,7 +698,7 @@
       const l = lang(), t = TEXT[l];
       root.querySelectorAll('.hw-bar [data-act], .hw-race').forEach((b) => {
         const a = b.dataset.act;
-        if (b.classList.contains('hw-icon')) { b.dataset.tip = t.tip[a]; b.setAttribute('aria-label', `${t[a]}: ${t.tip[a]}`); }
+        if (b.classList.contains('hw-icon')) { b.dataset.tip = t.tip[a]; b.setAttribute('aria-label', t.tip[a]); }
         else b.textContent = a === 'race' && mode !== 'solo' ? t.quit : t[a];
       });
       if (page) {
@@ -704,11 +706,19 @@
         if (q('.hw-lv-btn b')) q('.hw-lv-btn b').textContent = t.lv[level];
         q('.hw-seed-k').textContent = Date.now() - copiedAt < 1500 ? t.copied : t.seedK;
         q('.hw-seed b').textContent = seedText(seedId, l);
-        q('.hw-seed').title = t.link;
+        q('.hw-seed').dataset.tip = t.link; q('.hw-seed').removeAttribute('title');
         q('.hw-code-cap').textContent = t.seedPlay;
         q('.hw-start span').textContent = resumed ? t.resume : t.start;
-        q('.hw-pause').title = t.pause; q('.hw-pause').setAttribute('aria-label', t.pause);
+        q('.hw-pause').dataset.tip = t.pause; q('.hw-pause').setAttribute('aria-label', t.pause);
         q('.hw-code-go').setAttribute('aria-label', t.go);
+        // the top icons get the same hover labels as in 4D Heyawake
+        const top = document.querySelector('.hw-top');
+        if (top) {
+          const set = (e, v) => { if (e) { e.dataset.tip = v; e.setAttribute('aria-label', v); e.removeAttribute('title'); } };
+          set(top.querySelector('a.hw-ib[href="../"]'), t.tipTop.back);
+          set(top.querySelector('a.hw-ib[href="#rules"]'), t.tipTop.help);
+          set(top.querySelector('.site-lang-btn'), t.tipTop.lang);
+        }
         q('.hw-code input').setAttribute('aria-label', t.seedPh);
         drawCode();
         q('.hw-at').textContent = mode === 'wait' && raceReady ? t.startAt.replace('{t}', clockText(raceStart)) : '';
@@ -1094,5 +1104,35 @@
   }
 
   globalThis.Heyawake2D = { LEVELS, puzzleFor, seedText, parseSeed, engineFor, SEEDS }; // for tests
+  // hover labels, the same as 4D Heyawake's: a small dark label after 0.25 s,
+  // under the icons at the top of the screen and over the ones lower down (mouse only)
+  const setupTips = () => {
+    const tip = document.createElement('div');
+    tip.className = 'hw-tipbox'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+    document.body.appendChild(tip);
+    let timer = 0;
+    const hide = () => { clearTimeout(timer); tip.hidden = true; };
+    document.addEventListener('pointerover', (e) => {
+      const el = e.target.closest?.('[data-tip]');
+      if (!el || e.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        tip.textContent = el.dataset.tip;
+        tip.hidden = false;
+        const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+        const below = r.top < window.innerHeight / 2;
+        const x = Math.max(8, Math.min(window.innerWidth - tw - 8, r.left + r.width / 2 - tw / 2));
+        tip.style.left = x + 'px';
+        tip.style.top = (below ? r.bottom + 6 : r.top - th - 6) + 'px';
+      }, 250);
+    });
+    document.addEventListener('pointerout', (e) => {
+      const el = e.target.closest?.('[data-tip]');
+      if (el && !el.contains(e.relatedTarget)) hide();
+    });
+    document.addEventListener('pointerdown', hide);
+    window.addEventListener('scroll', hide, { passive: true });
+  };
+  if (document.querySelector('[data-heyawake2d]')) setupTips();
   for (const el of document.querySelectorAll('[data-heyawake2d]')) run(el);
 })();
