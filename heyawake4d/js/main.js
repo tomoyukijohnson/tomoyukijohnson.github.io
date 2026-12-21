@@ -1,10 +1,10 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612210156';
-import { View3D } from './view3d.js?v=202612210156';
-import { SlicesView } from './slices.js?v=202612210156';
-import { t } from './i18n.js?v=202612210156';
-import { FIGURES } from './figures.js?v=202612210156';
+} from './engine.js?v=202612210203';
+import { View3D } from './view3d.js?v=202612210203';
+import { SlicesView } from './slices.js?v=202612210203';
+import { t } from './i18n.js?v=202612210203';
+import { FIGURES } from './figures.js?v=202612210203';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -49,6 +49,12 @@ async function main() {
   setupTooltips();
   fillHelp();
   applyLang();
+  // first visit: open the explanation straight away, before the puzzle and the 3D
+  // scene are ready (once; the ? button opens it later). Not in a race.
+  if (!/^\d{6,}$/.test(params.get('race') || '') && !store.get('heyawake4d:helpSeen')) {
+    store.set('heyawake4d:helpSeen', '1');
+    $('#help').showModal();
+  }
   try {
     const list = await fetchJSON('puzzles/index.json');
     // ?p=<id> first, then the level played last time, else the first (easiest)
@@ -64,7 +70,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612210156');
+      const { generate } = await import('./generate.js?v=202612210203');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -916,12 +922,7 @@ function start(puzzle, race = null) {
   document.fonts.addEventListener('loadingdone', () => view.refreshTextures());
   document.fonts.ready.then(() => view.refreshTextures());
 
-  // first visit: open the explanation straight away (once; the ? button opens it later)
-  if (!race && !store.get('heyawake4d:helpSeen')) {
-    store.set('heyawake4d:helpSeen', '1');
-    $('#help').showModal();
-  }
-  // the touch tip waits until the explanation is closed
+  // the touch tip waits until the explanation (opened on a first visit) is closed
   started = true;
   if ($('#help').open) $('#help').addEventListener('close', maybeTouchTip, { once: true });
   else maybeTouchTip();

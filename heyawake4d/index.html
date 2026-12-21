@@ -56,8 +56,10 @@
       let lang = null;
       try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('site:lang') || localStorage.getItem('heyawake4d:lang'); } catch (e) {}
       if (!lang) lang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en';
-      if (lang !== 'ja') return;
-      for (const href of ['../fonts/harano-aji-subset/mincho.woff2?v=20984017f1', '../fonts/harano-aji-subset/gothic.woff2?v=dda14965e7']) {
+      // Mincho for everyone (the English help also names へやわけ, 部屋分け), Gothic for Japanese
+      const hrefs = ['../fonts/harano-aji-subset/mincho.woff2?v=20984017f1'];
+      if (lang === 'ja') hrefs.push('../fonts/harano-aji-subset/gothic.woff2?v=dda14965e7');
+      for (const href of hrefs) {
         const l = document.createElement('link');
         Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
         document.head.appendChild(l);
@@ -70,8 +72,8 @@
   <script src="../assets/jp-fallback.js?v=d06c56ff" defer></script>
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=3ad94971"></script>
-  <link rel="stylesheet" href="fonts/latex.css?v=061b95cb">
-  <link rel="stylesheet" href="style.css?v=202612210156">
+  <link rel="stylesheet" href="fonts/latex.css?v=54d66c6c">
+  <link rel="stylesheet" href="style.css?v=202612210203">
   <script type="importmap">
     {
       "imports": {
@@ -80,7 +82,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612210156"></script>
+  <script type="module" src="js/main.js?v=202612210203"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
