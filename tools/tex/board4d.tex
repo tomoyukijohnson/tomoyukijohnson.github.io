@@ -48,7 +48,7 @@
 \cube1ABDD
 \cube2ACEE
 % axis legend
-\begin{scope}[shift={(2.35,5.45,0)},-{Stealth[length=5pt,width=4pt]},line width=0.9pt]
+\begin{scope}[shift={(2.25,2.45,0)},-{Stealth[length=5pt,width=4pt]},line width=0.9pt]
   \draw[az] (0,0,0)--(0,0,0.55) node[anchor=south west,inner sep=1pt,text=az] {$z$};
   \draw[ax] (0,0,0)--(0.4,0,0) node[anchor=west,inner sep=2pt,text=ax] {$x$};
   \draw[ay] (0,0,0)--(0,0.4,0) node[anchor=north,inner sep=2pt,text=ay] {$y$};
@@ -60,7 +60,7 @@
   cell/.style={circle,draw=lead,fill=und,line width=0.6pt,minimum size=0.5cm,inner sep=0pt},
   room/.style={draw=e#1,fill=f#1,line width=0.8pt,rounded corners=4pt},
   tag/.style={draw=e#1,fill=white,text=e#1,line width=0.5pt,rounded corners=1.5pt,inner sep=1.2pt,minimum size=0.3cm,font=\sffamily\bfseries\scriptsize}]
-\def\D{2.5}\def\P{0.6}\def\R{0.4}\def\GX{1.7}\def\GY{2.6}
+\def\D{1.85}\def\P{0.45}\def\R{0.33}\def\GX{1.15}\def\GY{1.85}
 \pgfmathsetmacro\PW{\D+2*\P}
 % panel (z, w) has its cell (x, y) at (z*(PW+GX) + P + x*D, w*(PW+GY) + P + y*D), all 0-based
 \newcommand\panel[3]{% #1 = z, #2 = w, #3 = rooms: "rows" for one room per row, or a letter for one room
@@ -83,8 +83,8 @@
   \begin{scope}[shift={({#1*(\PW+\GX)},{-#2*(\PW+\GY)})},yscale=-1]
   \foreach \x/\y/\a/\b in {0/0/1/1, 1/0/2/1, 0/1/1/2, 1/1/2/2}{
     \node[cell] (c) at (\P+\x*\D,\P+\y*\D) {};
-    \ifnum\y=0 \node[anchor=south,inner sep=0.6pt] (t) at (\P+\x*\D,-0.55) {\co\a\b{#3}{#4}};
-    \else \node[anchor=north,inner sep=0.6pt] (t) at (\P+\x*\D,\PW+0.55) {\co\a\b{#3}{#4}}; \fi
+    \ifnum\y=0 \node[anchor=south,inner sep=0.6pt] (t) at (\P+\x*\D,-0.38) {\co\a\b{#3}{#4}};
+    \else \node[anchor=north,inner sep=0.6pt] (t) at (\P+\x*\D,\PW+0.38) {\co\a\b{#3}{#4}}; \fi
     \draw[lead,line width=0.6pt,-{Stealth[length=6pt,width=4.2pt]}] (t) -- (c);}
   \end{scope}}
 \foreach \z in {0,1}{\foreach \w in {0,1}{\panel\z\w{}}}
@@ -97,11 +97,11 @@
 \cells0011 \cells1021 \cells0112 \cells1122
 % z and w headings
 \begin{scope}[yscale=-1]
-\node[font=\large] at ({\PW/2},-1.75) {$z=1$}; \node[font=\large] at ({\PW+\GX+\PW/2},-1.75) {$z=2$};
+\node[font=\large] at ({\PW/2},-1.4) {$z=1$}; \node[font=\large] at ({\PW+\GX+\PW/2},-1.4) {$z=2$};
 \node[font=\large,rotate=90] at (-0.55,{\PW/2}) {$w=1$}; \node[font=\large,rotate=90] at (-0.55,{\PW+\GY+\PW/2}) {$w=2$};
 \end{scope}
 % axis legend: x right, y down; z right, w down
-\begin{scope}[shift={({2*\PW+\GX+0.7},-0.3)},yscale=-1,-{Stealth[length=5pt,width=4pt]},line width=0.9pt,draw=fg]
+\begin{scope}[shift={({2*\PW+\GX+0.45},-0.3)},yscale=-1,-{Stealth[length=5pt,width=4pt]},line width=0.9pt,draw=fg]
   \draw (0,0)--(0.75,0) node[right] {$x$}; \draw (0,0)--(0,0.75) node[below] {$y$};
   \draw (0,1.7)--(0.75,1.7) node[right] {$z$}; \draw (0,1.7)--(0,2.45) node[below] {$w$};
 \end{scope}
