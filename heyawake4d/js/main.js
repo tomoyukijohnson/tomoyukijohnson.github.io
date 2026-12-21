@@ -1,10 +1,11 @@
 import {
   createBoard, checkSolution, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612210848';
-import { View3D } from './view3d.js?v=202612210848';
-import { SlicesView } from './slices.js?v=202612210848';
-import { t } from './i18n.js?v=202612210848';
-import { FIGURES } from './figures.js?v=202612210848';
+} from './engine.js?v=202612212341';
+import { View3D } from './view3d.js?v=202612212341';
+import { SlicesView } from './slices.js?v=202612212341';
+import { t } from './i18n.js?v=202612212341';
+import { FIGURES } from './figures.js?v=202612212341';
+import { seedText, parseSeed, randomSeed } from './seeds.js?v=202612212341';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -65,12 +66,30 @@ async function main() {
     // minute gets the same puzzle (made from the slot) and starts at slot × 30 s.
     const slot = /^\d{6,}$/.test(params.get('race') || '') ? Number(params.get('race')) : null;
     const race = slot !== null && entry.gen ? { slot, start: slot * 30000, entry, level: () => levelName(entry) } : null;
-    setupLevels(list, entry, race);
-    if (race) {
+    // ?s=<seed> (or the seed played last on this level): a new puzzle made from a word seed,
+    // the same on every device. Without one, the level's own fixed puzzle.
+    let seedId = null;
+    if (!race && entry.gen) {
+      const fromUrl = params.get('s') !== null ? parseSeed(params.get('s')) : null;
+      seedId = fromUrl ?? (params.get('s') === null && params.get('p') === null ? numOrNull(store.get('heyawake4d:seed:' + entry.id)) : null);
+      store.set('heyawake4d:seed:' + entry.id, seedId === null ? '' : String(seedId));
+    }
+    setupLevels(list, entry, race, seedId);
+    if (seedId !== null) {
+      setMessage('generating');
+      const size = entry.size.split(/[×x]/).map(Number);
+      const puzzle = await makePuzzle({
+        id: `seed-${entry.id}-${seedId}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
+        seed: hash(seedId * 7 + list.indexOf(entry) + 1) ^ 0x5EED5EED, title: { ja: 'シード', en: 'Seed' },
+      });
+      await loadFonts();
+      message = null; renderMessage();
+      start(puzzle);
+    } else if (race) {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612210848');
+      const { generate } = await import('./generate.js?v=202612212341');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -88,6 +107,29 @@ async function main() {
     console.error(e);
     setMessage('loadError', { e: e.message }, 'err');
   }
+}
+
+const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
+// a generated puzzle: in a worker when the browser has module workers, else here
+function makePuzzle(opts) {
+  return new Promise((resolve, reject) => {
+    const here = () => import('./generate.js?v=202612212341').then((m) => resolve(m.generate(opts)), reject);
+    let w;
+    try { w = new Worker(new URL('./genworker.js?v=202612212341', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    w.onmessage = (e) => { w.terminate(); resolve(e.data); };
+    w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
+    w.postMessage(opts);
+  });
+}
+// the address of a seed puzzle (English words: plain letters in the address)
+function seedURL(entry, id) {
+  const u = new URL(location.href);
+  const l = u.searchParams.get('lang');
+  u.search = '';
+  if (l) u.searchParams.set('lang', l);
+  u.searchParams.set('p', entry.id);
+  if (id !== null) u.searchParams.set('s', seedText(id, 'en'));
+  return u.toString();
 }
 
 // ---- races ------------------------------------------------------------------
@@ -208,7 +250,7 @@ function renderMessage() {
 
 // ---- level switch (top left): one entry per puzzle in puzzles/index.json ----
 let renderLevels = () => {};
-function setupLevels(list, current, race) {
+function setupLevels(list, current, race, seedId = null) {
   const btn = $('#level-btn'), menu = $('#level-menu');
   const name = (e) => (e.level && (e.level[lang] || e.level.ja)) || e.id;
   levelName = name;
@@ -259,13 +301,54 @@ function setupLevels(list, current, race) {
       size.textContent = e.size || '';
       b.append(size);
       b.onclick = () => {
-        if (e.id === current.id) { open(false); return; }
+        // a level: its own fixed puzzle (also the way back from a seed puzzle)
+        if (e.id === current.id && seedId === null) { open(false); return; }
         store.set('heyawake4d:puzzle', e.id);
-        const u = new URL(location.href);
-        u.searchParams.set('p', e.id);
-        location.href = u.toString();
+        store.set('heyawake4d:seed:' + e.id, '');
+        location.href = seedURL(e, null);
       };
       menu.append(b);
+    }
+    if (current.gen) {
+      // seeds: the current one (tap to copy its link), a new random one, or one typed in
+      const box = document.createElement('div');
+      box.className = 'seed-box';
+      box.innerHTML = '<button type="button" class="seed-new" role="menuitem"></button>' +
+        '<form class="seed-form"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">' +
+        '<button type="submit"></button></form><p class="seed-err" hidden></p>';
+      const nb = box.querySelector('.seed-new');
+      nb.innerHTML = '<span><strong></strong><small></small></span>';
+      nb.querySelector('strong').textContent = t(lang, 'seedNew');
+      nb.querySelector('small').textContent = t(lang, 'seedNewNote', { lv: name(current) });
+      nb.onclick = () => { location.href = seedURL(current, randomSeed()); };
+      if (seedId !== null) {
+        const cur = document.createElement('button');
+        cur.type = 'button';
+        cur.className = 'seed-cur';
+        cur.setAttribute('role', 'menuitem');
+        cur.innerHTML = '<span><small></small><strong></strong></span>';
+        cur.querySelector('small').textContent = t(lang, 'seedNow');
+        cur.querySelector('strong').textContent = seedText(seedId, lang);
+        cur.onclick = async () => {
+          if (await copyText(seedURL(current, seedId))) {
+            cur.querySelector('small').textContent = t(lang, 'seedCopied');
+            setTimeout(() => { cur.querySelector('small').textContent = t(lang, 'seedNow'); }, 1500);
+          }
+        };
+        box.prepend(cur);
+      }
+      const form = box.querySelector('form'), inp = form.querySelector('input'), err = box.querySelector('.seed-err');
+      inp.placeholder = t(lang, 'seedPh');
+      inp.setAttribute('aria-label', t(lang, 'seedPh'));
+      form.querySelector('button').textContent = t(lang, 'seedGo');
+      inp.addEventListener('keydown', (ev) => ev.stopPropagation()); // typing is not a game key
+      form.onsubmit = (ev) => {
+        ev.preventDefault();
+        const id = parseSeed(inp.value);
+        if (id === null) { err.textContent = t(lang, 'seedBad'); err.hidden = false; return; }
+        location.href = seedURL(current, id);
+      };
+      menu.append(box);
     }
     if (current.gen) {
       // compete: everyone who presses this in the same half minute starts together at
@@ -484,7 +567,19 @@ function start(puzzle, race = null) {
   clockRun();
 
   // ---- views ----
+  const themeColors = () => {
+    const cs = getComputedStyle(document.documentElement);
+    return {
+      fg: cs.getPropertyValue('--fg').trim(),
+      faint: cs.getPropertyValue('--faint').trim(),
+      box: cs.getPropertyValue('--box').trim(),
+      undecided: cs.getPropertyValue('--undecided').trim(),
+      blackEdge: cs.getPropertyValue('--black-edge').trim(),
+      dark: cs.getPropertyValue('--dark').trim() === '1',
+    };
+  };
   const view = new View3D($('#stage'), board, {
+    colors: themeColors(),
     onLost: (lost) => showLost(lost),
     onTap(i) {
       if (i === null) {
@@ -909,18 +1004,8 @@ function start(puzzle, race = null) {
   });
 
   // theme colors for the 3D scene
-  const readTheme = () => {
-    const cs = getComputedStyle(document.documentElement);
-    view.setThemeColors({
-      fg: cs.getPropertyValue('--fg').trim(),
-      faint: cs.getPropertyValue('--faint').trim(),
-      box: cs.getPropertyValue('--box').trim(),
-      undecided: cs.getPropertyValue('--undecided').trim(),
-      blackEdge: cs.getPropertyValue('--black-edge').trim(),
-      dark: cs.getPropertyValue('--dark').trim() === '1',
-    });
-  };
-  readTheme();
+  // (already in place from the start: only a later light/dark switch redraws)
+  const readTheme = () => view.setThemeColors(themeColors());
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readTheme);
 
   applyLang();
@@ -930,8 +1015,9 @@ function start(puzzle, race = null) {
 
   // if the LaTeX fonts arrive after the images were drawn (slow first visit),
   // draw them again with the right fonts
-  document.fonts.addEventListener('loadingdone', () => view.refreshTextures());
-  document.fonts.ready.then(() => view.refreshTextures());
+  // (only then: when every font was already in, the images are right as they are)
+  document.fonts.addEventListener('loadingdone', () => view.refreshFonts());
+  document.fonts.ready.then(() => view.refreshFonts());
 
   // the touch tip waits until the explanation (opened on a first visit) is closed
   started = true;

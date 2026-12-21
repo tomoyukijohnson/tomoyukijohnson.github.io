@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612210848';
+import { BLACK, WHITE } from './engine.js?v=202612212341';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -58,6 +58,8 @@ export class View3D {
     this.pinned = null;
     this.selected = null;
     this.colors = { fg: '#222', faint: '#999', box: '#c7c7c7', undecided: UNDECIDED, blackEdge: '#000000', dark: false };
+    // the page's theme colors from the start, so the cell images are drawn once, not redrawn right away
+    if (handlers.colors) Object.assign(this.colors, handlers.colors);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     // Cell and label images are drawn once, large (512 px), and the GPU scales
@@ -110,6 +112,7 @@ export class View3D {
     }
 
     this.warming = true; // no frame until the GPU work below is done
+    this.drewWithFonts = this.fontsIn();
     this.legendEl = null;
     this.layout();
     this.updateCells();
@@ -666,7 +669,17 @@ export class View3D {
 
   // Redraw every cell / label image, e.g. once the LaTeX fonts have arrived
   // (images drawn before that used a fallback font).
+  fontsIn() {
+    try { return [SERIF, SANS, MATH].every((f) => document.fonts.check(`16px ${f}`)); } catch { return true; }
+  }
+  // only when the images' fonts were missing when they were drawn and are in now
+  // (other fonts of the page arriving change nothing here)
+  refreshFonts() {
+    if (this.drewWithFonts || !this.fontsIn()) return;
+    this.refreshTextures();
+  }
   refreshTextures() {
+    this.drewWithFonts = this.fontsIn();
     for (const tex of this.texCache.values()) tex.dispose();
     this.texCache.clear();
     this.layout();
