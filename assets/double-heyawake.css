@@ -1,5 +1,5 @@
 /* Double Heyawake: on top of assets/heyawake2d.css (layout, buttons, messages, seed boxes).
-   Orange rooms are filled shapes with no outline, violet rooms are outlines with no fill, and
+   Orange rooms are filled and have a thin outline, violet rooms are outlines with no fill, and
    no lines are drawn between the cells. */
 .dh2d, .dh-fig, .hw-app, .hw-code-slot { --violet: #5a35ad; --clue-o: #9a4a24; --clue-v: #5a35ad; }
 .dh-word-o { color: #9a4a24; font-weight: 700; }
@@ -9,10 +9,10 @@
   .dh-word-o { color: #E0956B; }
   .dh-word-v { color: #b9a1f5; }
 }
-.dh-o { fill: var(--room); stroke: none; }
+.dh-o { fill: var(--room); stroke: var(--room-edge); stroke-width: 1.4; }
 .dh-v { fill: none; stroke: var(--violet); stroke-width: 1.8; }
 /* the room a hint is about: a bold outline in its own color */
-.dh-o.why { stroke: var(--room-edge); stroke-width: 3; }
+.dh-o.why { stroke-width: 4; }
 .dh-v.why { stroke-width: 4.2; }
 /* a room with the wrong number: an orange room turns red inside, a violet one gets a red outline */
 .dh-o.bad { fill: color-mix(in srgb, var(--err) 38%, var(--room)); }

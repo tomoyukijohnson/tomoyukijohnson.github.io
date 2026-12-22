@@ -183,7 +183,7 @@
       const cls = (L, k) => (bad[L].has(k) ? ' bad' : '') + (whyRoom && whyRoom[0] === L && whyRoom[1] === k ? ' why' : '');
       const box = (r, c, inset, rx) => `<rect class="${c}" x="${edge(r.x0) + inset}" y="${edge(r.y0) + inset}" width="${(r.x1 - r.x0 + 1) * D - 2 * inset}" height="${(r.y1 - r.y0 + 1) * D - 2 * inset}" rx="${rx}"/>`;
       // orange rooms, violet rooms, cells, numbers; a marked violet room again on top of its neighbors' lines
-      or.rooms.forEach((r, k) => { s += box(r, 'dh-o' + cls(0, k), 2.5, 9); });
+      or.rooms.forEach((r, k) => { s += box(r, 'dh-o' + cls(0, k), 3.5, 8); });
       vi.rooms.forEach((r) => { s += box(r, 'dh-v', 0, 11); });
       s += '<g>' + vi.rooms.map((r, k) => (cls(1, k) ? box(r, 'dh-v' + cls(1, k), 0, 11) : '')).join('') + '</g>';
       // the area a black cell would wall off: one rounded shape, flashing in yellow
