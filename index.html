@@ -140,22 +140,10 @@
         .entry .stretch { color: inherit; text-decoration: none; }
         .entry .stretch::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
         .entry.has-game:hover, .entry.has-game:focus-within { background: var(--hover); }
-        /* date on the left, the game card at the right end of the same line */
-        .meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
-        .meta-row .meta { white-space: nowrap; } /* on a narrow screen the card moves under the date instead */
-        .game-card {
-            position: relative; z-index: 1;
-            display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .7rem .3rem .4rem;
-            border: 1px solid var(--rule); border-radius: 8px; background: var(--bg);
-            color: inherit; text-decoration: none; font-size: .88rem; white-space: nowrap; transition: border-color .15s;
-        }
-        .game-card:hover { border-color: #b0b0b0; }
-        .game-card img { width: 20px; height: 20px; display: block; }
-        .game-card .arr { margin-left: .15rem; }
-        .game-cards { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
-        /* the games, in three equal columns above the articles (the icon goes on top on phones) */
-        .games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 0 0 1.2rem; }
+        /* the games, in three equal columns under the date (the icon goes on top on phones) */
+        .games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: .8rem 0 0; }
         .game-link {
+            position: relative; z-index: 1; background: var(--bg);
             display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .7rem .5rem;
             border: 1px solid var(--rule); border-radius: 10px; color: inherit; text-decoration: none;
             font-size: .98rem; line-height: 1.3; text-align: center; transition: border-color .15s, background-color .15s;
@@ -208,20 +196,19 @@
             <div id="site-lang"></div>
         </div>
 
-        <!-- the games: straight to each one -->
-        <nav class="games" aria-label="ゲーム" data-en-aria-label="Games">
-            <a class="game-link" href="heyawake/"><img src="heyawake/icon.svg?v=4b225863" alt="" width="28" height="28"><span data-l="ja">へやわけ</span><span data-l="en" lang="en">Heyawake</span></a>
-            <a class="game-link" href="double-heyawake/"><img src="double-heyawake/icon.svg?v=9ee0a08f" alt="" width="28" height="28"><span data-l="ja">ダブルへやわけ</span><span data-l="en" lang="en">Double Heyawake</span></a>
-            <a class="game-link" href="heyawake4d/"><img src="heyawake4d/icon.svg?v=766456fe" alt="" width="28" height="28"><span data-l="ja">4次元へやわけ</span><span data-l="en" lang="en">4D Heyawake</span></a>
-        </nav>
-
         <!-- Manual article list: edit freely. -->
         <ol class="backlog">
             <li>
                 <div class="entry has-game">
                     <div class="preview preview-heyawake" data-preview="heyawake" aria-hidden="true"></div>
                     <h2 class="entry-title"><a class="stretch" href="article/heyawake/"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></a></h2>
-                    <div class="meta-row"><p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p><span class="game-cards"><a class="game-card" href="heyawake/"><img src="heyawake/icon.svg?v=4b225863" alt="" width="20" height="20"><span data-l="ja">へやわけで遊ぶ</span><span data-l="en" lang="en">Play Heyawake</span><span class="arr" aria-hidden="true">→</span></a><a class="game-card" href="double-heyawake/"><img src="double-heyawake/icon.svg?v=9ee0a08f" alt="" width="20" height="20"><span data-l="ja">ダブルへやわけで遊ぶ</span><span data-l="en" lang="en">Play Double Heyawake</span><span class="arr" aria-hidden="true">→</span></a><a class="game-card" href="heyawake4d/"><img src="heyawake4d/icon.svg?v=766456fe" alt="" width="20" height="20"><span data-l="ja">4次元へやわけで遊ぶ</span><span data-l="en" lang="en">Play 4D Heyawake</span><span class="arr" aria-hidden="true">→</span></a></span></div>
+                    <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
+                    <!-- the games: straight to each one -->
+                    <nav class="games" aria-label="ゲーム" data-en-aria-label="Games">
+                        <a class="game-link" href="heyawake/"><img src="heyawake/icon.svg?v=4b225863" alt="" width="28" height="28"><span data-l="ja">へやわけ</span><span data-l="en" lang="en">Heyawake</span></a>
+                        <a class="game-link" href="double-heyawake/"><img src="double-heyawake/icon.svg?v=9ee0a08f" alt="" width="28" height="28"><span data-l="ja">ダブルへやわけ</span><span data-l="en" lang="en">Double Heyawake</span></a>
+                        <a class="game-link" href="heyawake4d/"><img src="heyawake4d/icon.svg?v=766456fe" alt="" width="28" height="28"><span data-l="ja">4次元へやわけ</span><span data-l="en" lang="en">4D Heyawake</span></a>
+                    </nav>
                 </div>
             </li>
             <li>
