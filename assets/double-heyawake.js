@@ -94,7 +94,7 @@
     let level = LEVELS[params.get('d')] ? params.get('d') : 'easy';
     let pz = null, E = null, st = null, W = 6, H = 6, N = 36, seedId = 0, busy = false;
     let undo = [], redo = [], saved = null, msg = null, msgKind = '';
-    let marks, bad, why, whyRoom, trap, fresh, hintTimer = 0; // set in clearMarks
+    let marks, bad, why, whyRoom, trap, fresh, hintTimer = 0, hintFill = null; // set in clearMarks
     let cur = -1, showCur = false;
     const now = () => Date.now();
     let startAt = now(), endAt = 0, paused = false, pausedAt = 0, counting = 0, shownCount = 0, copiedAt = 0;
@@ -172,7 +172,7 @@
     };
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     const say = (m, kind = '') => { msg = m && (typeof m === 'string' ? { keys: [m] } : m); msgKind = kind; label(); };
-    const clearMarks = () => { marks = new Set(); bad = [new Set(), new Set()]; why = new Set(); whyRoom = null; trap = []; fresh = new Set(); clearTimeout(hintTimer); };
+    const clearMarks = () => { marks = new Set(); bad = [new Set(), new Set()]; why = new Set(); whyRoom = null; trap = []; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
     clearMarks();
 
     const draw = () => {
@@ -319,16 +319,20 @@
       }
       if (act === 'hint') {
         // first the reason (rings, the room in its color, the flashing area), then the cells it decides
+        // pressed again before the cells were filled: fill them now and go on to the next hint
+        if (hintFill) { hintFill(); if (endAt) return; }
         clearMarks();
         const h = E.findHint(pz, st);
         why = new Set(h.why); whyRoom = h.room; trap = h.trap;
         say({ hint: { kind: h.kind, k: h.k, layer: h.layer, end: h.end } }, h.kind === 'wrong' ? 'err' : 'hint');
         draw();
-        if (h.cells.length) hintTimer = setTimeout(() => {
+        if (h.cells.length) hintFill = () => {
+          clearTimeout(hintTimer); hintFill = null;
           move(h.cells.map((i) => [i, h.to]));
           trap = []; fresh = new Set(h.cells);
           after();
-        }, h.trap.length ? 1500 : 700);
+        };
+        if (hintFill) hintTimer = setTimeout(hintFill, h.trap.length ? 1500 : 700);
       }
       if (act === 'check') {
         clearMarks();

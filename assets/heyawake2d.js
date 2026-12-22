@@ -446,22 +446,55 @@
     ['赤', 'あかい'], ['青', 'あおい'], ['白', 'しろい'], ['黒', 'くろい'], ['長', 'ながい'], ['短', 'みじかい'], ['新', 'あたらしい'], ['古', 'ふるい'],
     ['甘', 'あまい'], ['辛', 'からい'], ['遅', 'おそい'], ['高', 'たかい'], ['低', 'ひくい'], ['暗', 'くらい'], ['軽', 'かるい'], ['重', 'おもい'],
     ['強', 'つよい'], ['弱', 'よわい']];
-  // read a seed as far as it goes: two words (English, hiragana, katakana or kanji, each word on its own) and a number.
+  // the words in romaji too (akai neko 42 = あかい ねこ 42), in the usual spellings:
+  // shi or si, chi or ti, tsu or tu, fu or hu; ookii or okii; fukurou or fukuro
+  const KANA = {};
+  'aiueo'.split('').forEach((v, i) => {
+    for (const [c, row] of [['', 'あいうえお'], ['k', 'かきくけこ'], ['s', 'さしすせそ'], ['t', 'たちつてと'], ['n', 'なにぬねの'], ['h', 'はひふへほ'], ['m', 'まみむめも'],
+      ['r', 'らりるれろ'], ['g', 'がぎぐげご'], ['z', 'ざじずぜぞ'], ['d', 'だぢづでど'], ['b', 'ばびぶべぼ']]) KANA[row[i]] = [c + v];
+  });
+  Object.assign(KANA, { や: ['ya'], ゆ: ['yu'], よ: ['yo'], わ: ['wa'], し: ['shi', 'si'], ち: ['chi', 'ti'], つ: ['tsu', 'tu'], ふ: ['fu', 'hu'], じ: ['ji', 'zi'] });
+  const romaji = (kana) => {
+    let all = [''];
+    for (const c of kana) all = all.flatMap((a) => KANA[c].map((r) => a + r));
+    // a long o may be written short
+    return [...all, ...all.filter((a) => /oo|ou/.test(a)).map((a) => a.replace(/oo|ou/, 'o'))];
+  };
+  // every spelling in Latin letters: [English, romaji, romaji, ...]
+  const LATIN = [ADJ, NOUN].map((list) => list.map(([en, ja]) => [en, ...romaji(ja)]));
+  // read a seed as far as it goes: two words (English, romaji, hiragana, katakana or kanji, each word on its own) and a number.
   // Spaces, hyphens and full-width characters are fine. Used as you type, so it also says what is still missing.
   const readSeed = (str) => {
     let s = String(str).normalize('NFKC').toLowerCase()
+      .replace(/[āīūēōôû]/g, (c) => ({ ā: 'aa', ī: 'ii', ū: 'uu', ē: 'ee', ō: 'o', ô: 'o', û: 'uu' })[c])
       .replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
     for (const [k, v] of KANJI) s = s.split(k).join(v);
     s = s.replace(/[\s\-_・、，,.。／/]+/g, '');
     const words = [];
     let rest = s, bad = false;
-    for (const list of [ADJ, NOUN]) {
-      const l = /^[a-z]/.test(rest) ? 0 : 1;
-      const k = rest ? list.findIndex((w) => rest.startsWith(w[l])) : -1;
-      if (k >= 0) { words.push({ done: true, k, l, text: list[k][l] }); rest = rest.slice(list[k][l].length); continue; }
-      const cands = rest ? list.filter((w) => w[l].startsWith(rest)).map((w) => w[l]) : [];
+    // Latin letters: English and romaji are both tried, first the one the page (or the first word) is in
+    let first = globalThis.document?.documentElement?.lang?.startsWith('ja') ? 1 : 0;
+    for (const [n, list] of [ADJ, NOUN].entries()) {
+      if (/^[a-z]/.test(rest)) {
+        // the longest spelling that fits; romaji shows up as hiragana
+        let hit = null;
+        LATIN[n].forEach((sp, k) => sp.forEach((x, i) => { if (rest.startsWith(x) && (!hit || x.length > hit.x.length)) hit = { k, x, l: i ? 1 : 0 }; }));
+        if (hit) { words.push({ done: true, k: hit.k, l: hit.l, text: list[hit.k][hit.l] }); rest = rest.slice(hit.x.length); first = hit.l; continue; }
+        const en = [], ro = [];
+        for (const [e, ...r] of LATIN[n]) {
+          if (e.startsWith(rest)) en.push(e);
+          const x = r.find((y) => y.startsWith(rest));
+          if (x) ro.push(x);
+        }
+        const cands = first ? [...ro, ...en] : [...en, ...ro];
+        if (!cands.length) bad = true;
+        words.push({ done: false, text: rest, cands, l: 0 }); rest = null; break;
+      }
+      const k = rest ? list.findIndex((w) => rest.startsWith(w[1])) : -1;
+      if (k >= 0) { words.push({ done: true, k, l: 1, text: list[k][1] }); rest = rest.slice(list[k][1].length); first = 1; continue; }
+      const cands = rest ? list.filter((w) => w[1].startsWith(rest)).map((w) => w[1]) : [];
       if (rest && !cands.length) bad = true;
-      words.push({ done: false, text: rest, cands, l }); rest = null; break;
+      words.push({ done: false, text: rest, cands, l: 1 }); rest = null; break;
     }
     while (words.length < 2) words.push({ done: false, text: '', cands: [] });
     let num = '';
@@ -653,7 +686,7 @@
     let level = page && LEVELS[dParam] ? dParam : 'easy';
     let pz = null, st = null, W = 6, H = 6, N = 36, E = null, seedId = 0;
     let undo = [], redo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
-    let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
+    let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0, hintFill = null;
     let saved = null; // the board kept by Save (in this tab only), for Restore
     // The board is kept in this browser (localStorage, never sent anywhere), so a reload or a
     // closed tab carries on where it was: level, seed, cells, undo, Save, and the clock.
@@ -815,7 +848,7 @@
     };
 
     const say = (m, kind = '') => { msg = m; msgKind = kind; label(); };
-    const clearMarks = () => { marks = new Set(); badRooms = new Set(); why = new Set(); whyRoom = -1; trap = []; fresh = new Set(); clearTimeout(hintTimer); };
+    const clearMarks = () => { marks = new Set(); badRooms = new Set(); why = new Set(); whyRoom = -1; trap = []; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
     const solvedNow = () => st.every((v) => v !== UNK) && !E.check(pz, st).length;
     // the link to a puzzle carries its level and seed (in English words: plain letters in the address)
     const urlFor = (full) => {
@@ -1079,17 +1112,21 @@
       }
       if (act === 'hint' && mode === 'solo') {
         // first the reason (a dashed ring, a bold room outline, the flashing area), then the cells it decides
+        // pressed again before the cells were filled: fill them now and go on to the next hint
+        if (hintFill) { hintFill(); if (endAt) return; }
         clearMarks();
         const h = E.findHint(pz, st);
         why = new Set(h.why); whyRoom = h.room; trap = h.trap;
         say({ hint: h.kind, k: h.k }, h.kind === 'wrong' ? 'err' : 'hint');
         draw();
-        if (h.cells.length) hintTimer = setTimeout(() => {
+        if (h.cells.length) hintFill = () => {
+          clearTimeout(hintTimer); hintFill = null;
           move(h.cells.map((i) => [i, h.to]));
           trap = []; fresh = new Set(h.cells);
           if (solvedNow()) finish();
           draw();
-        }, h.trap.length ? 1500 : 700);
+        };
+        if (hintFill) hintTimer = setTimeout(hintFill, h.trap.length ? 1500 : 700);
       }
       if (act === 'reset') { undo = []; redo = []; st.fill(UNK); clearMarks(); say(''); draw(); }
       if (act === 'save') { saved = Int8Array.from(st); clearMarks(); say('saved', 'ok'); draw(); }
