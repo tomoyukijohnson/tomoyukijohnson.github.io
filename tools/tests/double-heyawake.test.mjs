@@ -26,7 +26,7 @@ KNOWN.forEach((k, j) => {
 const M = Number(process.argv[2] ?? 100);
 if (!M) process.exit(bad ? 1 : 0);
 for (const lv of (process.argv[3] ? [process.argv[3]] : Object.keys(LEVELS))) {
-  const L = LEVELS[lv], E = engineFor(L.W, L.H), ms = [], trials = [], clues = [], longest = [];
+  const L = LEVELS[lv], E = engineFor(L.W, L.H), ms = [], trials = [], clues = [], longest = [], alone = [];
   const S0 = Number(process.argv[4] ?? 0);
   for (let s = S0; s < S0 + M; s++) {
     const id = (s * 9973 + 17) % 102400, t0 = performance.now(), pz = puzzleFor(id, lv);
@@ -37,7 +37,10 @@ for (const lv of (process.argv[3] ? [process.argv[3]] : Object.keys(LEVELS))) {
     ok(!E.breaks(pz, pz.solution).length, name + 'solution');
     ok(E.count(pz) === 1, name + 'one answer');
     ok(num[0] > 0 && num[1] > 0, name + 'numbers of both colors');
-    ok(E.count(pz, { only: 0 }) !== 1 && E.count(pz, { only: 1 }) !== 1, name + 'one division alone is not enough');
+    for (const only of [0, 1]) {
+      const d = E.decided(pz, only) / (L.W * L.H); alone.push(d * 100);
+      ok(d <= 0.4 && E.count(pz, { only, limit: 20 }) === 20, name + 'one color alone is not enough');
+    }
     const own = new Set(pz.layers[0].rooms.map((r) => r.cells.join())), tl = new Set(pz.layers[0].rooms.filter((r) => r.clue !== null).map((r) => r.cells[0]));
     ok(pz.layers[1].rooms.filter((r) => own.has(r.cells.join())).length <= 1, name + 'at most one shared room');
     ok(!pz.layers[1].rooms.some((r) => r.clue !== null && tl.has(r.cells.at(-1))), name + 'no two numbers in one cell');
@@ -51,7 +54,7 @@ for (const lv of (process.argv[3] ? [process.argv[3]] : Object.keys(LEVELS))) {
   const q = (a, p) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * p))];
   const say = (a, d = 0) => `median ${q(a, 0.5).toFixed(d)}, range ${q(a, 0).toFixed(d)} to ${q(a, 1).toFixed(d)}`;
   if (process.env.RAW) console.log('RAW ' + JSON.stringify({ ms, clues, trials, longest }));
-  console.log(`${lv} ${L.W}x${L.H}, ${M} seeds\n  ms: ${say(ms)}, 90% under ${q(ms, 0.9).toFixed(0)}\n  numbers: ${say(clues)}\n  assumptions: ${say(trials)}\n  longest contradiction: ${say(longest)} cells`);
+  console.log(`${lv} ${L.W}x${L.H}, ${M} seeds\n  ms: ${say(ms)}, 90% under ${q(ms, 0.9).toFixed(0)}\n  numbers: ${say(clues)}\n  assumptions: ${say(trials)}\n  longest contradiction: ${say(longest)} cells\n  % of cells one color alone settles: ${say(alone)}`);
 }
 console.log(bad ? bad + ' failed' : 'all passed');
 process.exit(bad ? 1 : 0);

@@ -100,7 +100,7 @@
     let startAt = now(), endAt = 0, paused = false, pausedAt = 0, counting = 0, shownCount = 0, copiedAt = 0;
 
     // the board is kept in this browser, so a reload carries on where it was
-    const KEY = 'double-heyawake:game';
+    const KEY = 'double-heyawake:game2'; // new name whenever the generator changes: the same seed is then another puzzle
     const keep = {
       get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } },
       set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* storage full or blocked */ } },

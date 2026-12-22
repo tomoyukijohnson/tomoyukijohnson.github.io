@@ -10,9 +10,9 @@
   // the levels. trials: how many assumptions the puzzle needs, [least, most], always taking the
   // shortest contradiction. most: how many the quick solver may use while numbers are taken away
   const LEVELS = {
-    easy: { W: 6, H: 6, room: 6, trials: [0, 0], drop: 0.6, i: 0 },
-    normal: { W: 8, H: 8, room: 8, trials: [1, 6], most: 3, drop: 1, i: 1 },
-    oni: { W: 10, H: 10, room: 9, trials: [20, 99], most: 99, drop: 1, i: 2 },
+    easy: { W: 6, H: 6, room: 6, trials: [0, 0], drop: 0.6, alone: 0.4, i: 0 },
+    normal: { W: 8, H: 8, room: 8, trials: [1, 6], most: 3, drop: 1, alone: 0.4, i: 1 },
+    oni: { W: 10, H: 10, room: 9, trials: [20, 99], most: 99, drop: 1, alone: 0.4, i: 2 },
   };
 
   const mulberry32 = (a) => () => {
@@ -192,17 +192,17 @@
     // here also proves that there is no other answer. Returns { st, trials, len } or null.
     // most: stop once more assumptions than this are needed. fine: always take the shortest
     // contradiction (as a person would look for), to rate the difficulty.
-    function solve(pz, { from = null, most = Infinity, fine = false } = {}) {
+    function solve(pz, { from = null, most = Infinity, fine = false, only = -1 } = {}) {
       const st = from ? Int8Array.from(from) : blank(), t = blank();
       let trials = 0, len = 0, longest = 0;
-      if (!propagate(pz, st)) return null;
+      if (!propagate(pz, st, only)) return null;
       while (!full(st)) {
         let best = null;
         for (let i = 0; i < N && !(best && !fine); i++) {
           if (st[i] !== UNK) continue;
           for (const v of [BLACK, WHITE]) {
             t.set(st); t[i] = v;
-            if (propagate(pz, t)) continue;
+            if (propagate(pz, t, only)) continue;
             if (!best || steps < best.steps) best = { i, to: 1 - v, steps };
             if (!fine) break;
           }
@@ -210,10 +210,13 @@
         if (!best || trials >= most) break;
         trials++; len += best.steps; longest = Math.max(longest, best.steps);
         st[best.i] = best.to;
-        if (!propagate(pz, st)) return null;
+        if (!propagate(pz, st, only)) return null;
       }
       return { st, trials, len, longest };
     }
+
+    // how many cells one color's rooms and numbers settle without the other color
+    const decided = (pz, only) => solve(pz, { only }).st.reduce((n, v) => n + (v !== UNK), 0);
 
     // how many answers, up to `limit` (with the budget used up: -1)
     function count(pz, { only = -1, limit = 2, nodes = 200000, found = null } = {}) {
@@ -352,8 +355,9 @@
         // 5. the difficulty: how many assumptions, always taking the shortest contradiction
         const rate = solve(pz, { fine: true });
         if (!rate || !full(rate.st) || rate.trials < lo || rate.trials > hi) continue;
-        // and neither division alone may settle the answer
-        if (count(pz, { only: 0 }) === 1 || count(pz, { only: 1 }) === 1) continue;
+        // and both colors are needed: looking at one color alone, even with assumptions, must
+        // leave most of the board open and many answers possible
+        if ([0, 1].some((only) => decided(pz, only) > level.alone * N || count(pz, { only, limit: 20 }) !== 20)) continue;
         pz.solution = st;
         pz.rate = { trials: rate.trials, len: rate.len, longest: rate.longest, tries: tries + 1 };
         return pz;
@@ -438,7 +442,7 @@
       return H0({ kind: 'give', cells: [i], to: solution[i] });
     }
 
-    return { W, H, N, nbrs, puzzle, propagate, solve, count, breaks, generate, findHint, blank, full };
+    return { W, H, N, nbrs, puzzle, propagate, solve, count, decided, breaks, generate, findHint, blank, full };
   }
 
   // a puzzle from a seed number and a level: the same on every device
