@@ -523,7 +523,7 @@
       link: 'この問題のリンクをコピー', race: '対戦', quit: 'やめる', result: '結果をコピー', startAt: '{t} に開始',
       waitNote: '同じ難易度で|「対戦」を押した人と、|同じ問題で|同時に始まります。', raceOn: '対戦中は|ヒントと正解を|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
       resultText: 'へやわけ 対戦（{lv}・{at} 開始）{t}',
-      tip: { undo: '取り消し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)' },
+      tip: { more: 'その他', redo: 'やり直し', undo: '取り消し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)' },
       tipTop: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
     en: { fresh: 'New puzzle', solved: 'Solved!', good: 'No rule broken|so far.', shown: 'Solution shown.',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
@@ -534,7 +534,7 @@
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit', result: 'Copy result', startAt: 'Starts at {t}',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.', raceOn: 'Hints and the solution|are off while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
       resultText: 'Heyawake race ({lv}, started {at}): {t}',
-      tip: { undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)' },
+      tip: { more: 'More', redo: 'Redo', undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)' },
       tipTop: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
   };
   // even out the lines of a message: the narrowest width that keeps the same number of lines.
@@ -601,11 +601,31 @@
   // the icons of 4D Heyawake's toolbar
   const ICONS = {
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
     reset: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     save: '<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',
     load: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.3l2.8 1.7"/>',
     hint: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
+    more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
+  };
+  // the bar, as in 4D Heyawake: undo, redo | hint, and the less used tools in the menu under "..."
+  const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+  const barTools = () => {
+    const b = (k) => `<button type="button" class="hw-icon" data-act="${k}">${icon(k)}</button>`;
+    return b('undo') + b('redo') + '<span class="hw-sep" aria-hidden="true"></span>' + b('hint') +
+      `<button type="button" class="hw-icon hw-more-btn" aria-haspopup="menu" aria-expanded="false">${icon('more')}</button>` +
+      '<div class="hw-menu" role="menu" hidden>' +
+      ['check', 'reset', 'save', 'load'].map((k) => `<button type="button" class="hw-item" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') + '</div>';
+  };
+  const setupMore = (bar) => {
+    const btn = bar.querySelector('.hw-more-btn'), menu = bar.querySelector('.hw-menu');
+    const set = (open) => { menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', () => set(menu.hidden));
+    menu.addEventListener('click', (e) => { if (e.target.closest('.hw-item')) set(false); });
+    document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) set(false); });
   };
 
   // the clock everyone races by: this device's clock, corrected by the server's when it is clearly off
@@ -632,7 +652,7 @@
     const dParam = params.get('d') === 'hard' ? 'normal' : params.get('d'); // old links: hard is now normal
     let level = page && LEVELS[dParam] ? dParam : 'easy';
     let pz = null, st = null, W = 6, H = 6, N = 36, E = null, seedId = 0;
-    let undo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
+    let undo = [], redo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
     let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0;
     let saved = null; // the board kept by Save (in this tab only), for Restore
     // The board is kept in this browser (localStorage, never sent anywhere), so a reload or a
@@ -648,7 +668,7 @@
     function persist() {
       if (!pz || restoring || mode !== 'solo') return; // a race is never kept
       keep.set({
-        v: 1, level, seed: seedId, s: enc(st), saved: saved ? enc(saved) : null, u: undo.slice(-300),
+        v: 1, level, seed: seedId, s: enc(st), saved: saved ? enc(saved) : null, u: undo.slice(-300), r: redo.slice(-300),
         t: page ? Math.max(0, (paused ? pausedAt : endAt || now()) - startAt) : 0, done: !!endAt,
       });
     }
@@ -658,7 +678,7 @@
     // things up (and set state classes) on the whole page
     const root = page ? document.body : el;
     el.innerHTML =
-      (page ? '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + '</div>' +
+      (page ? '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + '<button type="button" class="hw-new" data-act="fresh"></button></div>' +
         `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span></div>` : '') +
       '<div class="hw-stage"><div class="hw-board"></div>' +
       // a new puzzle stays blurred until Start: the timer starts with it
@@ -667,10 +687,11 @@
       (page ? '<div class="hw-cover" aria-live="polite"><b class="hw-count"></b><span class="hw-at"></span><span class="hw-note"></span></div>' : '') + '</div>' +
       '<div class="hw-bar"><button type="button" class="hw-text" data-act="fresh"></button>' +
       (page ? '<button type="button" class="hw-text hw-result" data-act="result" hidden></button>' : '') +
-      Object.entries(ICONS).map(([k, svg]) => `<button type="button" class="hw-icon" data-act="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`).join('') + '</div>' +
+      barTools() + '</div>' +
       // the message opens under the buttons, so the buttons never move
       '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>' +
       (page ? '<div class="hw-row2"><button type="button" class="hw-text hw-race" data-act="race"></button><form class="hw-code"><p class="hw-code-cap"></p><div class="hw-code-row"><div class="hw-code-boxes"><div class="w"></div><span class="sep"></span><div class="w"></div><span class="sep"></span><div class="d"></div><div class="d"></div><input type="text" name="seed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div><button type="submit" class="hw-code-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></div><div class="hw-code-sug"></div></form></div>' : '');
+    setupMore(el.querySelector('.hw-bar'));
     // page layout (like 4D Heyawake): level menu and clock in the top bar, the compete button by
     // the seed, the seed boxes in the section below the game
     if (page) {
@@ -696,8 +717,9 @@
 
     const label = () => {
       const l = lang(), t = TEXT[l];
-      root.querySelectorAll('.hw-bar [data-act], .hw-race').forEach((b) => {
-        const a = b.dataset.act;
+      root.querySelectorAll('.hw-bar [data-act], .hw-more-btn, .hw-race, .hw-new').forEach((b) => {
+        const a = b.dataset.act || 'more';
+        if (b.classList.contains('hw-item')) { b.lastElementChild.textContent = t.tip[a]; return; }
         if (b.classList.contains('hw-icon')) { b.dataset.tip = t.tip[a]; b.setAttribute('aria-label', t.tip[a]); }
         else b.textContent = a === 'race' && mode !== 'solo' ? t.quit : t[a];
       });
@@ -813,7 +835,7 @@
       seedId = id;
       pz = puzzleFor(id, level); ({ W, H, N } = pz); E = engineFor(W, H);
       if (cur >= N) cur = N - 1;
-      st = new Int8Array(N).fill(UNK); undo = []; saved = null; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
+      st = new Int8Array(N).fill(UNK); undo = []; redo = []; root.classList.remove('solved'); saved = null; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
       // solo play starts right away (no Start cover); only a race waits
       paused = false; pausedAt = startAt; counting = 0; resumed = false;
       root.classList.toggle('paused', paused); root.classList.remove('counting');
@@ -828,7 +850,14 @@
       if (LEVELS[level].trial || LEVELS[level].oni) { say('making'); setTimeout(() => { newPuzzle(id); then?.(); }, 30); }
       else { newPuzzle(id); then?.(); }
     };
+    // one move: [[cell, new value], ...]; the old values go on the stack, and a new move ends redo
+    const change = (list, stack) => {
+      stack.push(list.map(([i]) => [i, st[i]]));
+      for (const [i, v] of list) st[i] = v;
+    };
+    const move = (list) => { change(list, undo); redo = []; };
     const finish = () => {
+      root.classList.add('solved');
       endAt = now();
       if (!page) return say(shown ? 'shown' : 'solved', 'ok');
       say(shown ? 'shown' : { key: 'solvedIn', t: fmt(endAt - startAt) }, 'ok');
@@ -893,8 +922,7 @@
     const act = (i) => {
       if (!pz || i < 0 || i >= N || mode === 'wait' || endAt || paused) return;
       const next = st[i] === UNK ? BLACK : st[i] === BLACK ? WHITE : UNK;
-      undo.push([i, st[i]]);
-      st[i] = next;
+      move([[i, next]]);
       clearMarks();
       say('');
       if (solvedNow()) finish();
@@ -916,12 +944,17 @@
     // the keyboard: arrows move the ring, Space or Enter changes the cell
     const MOVES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     document.addEventListener('keydown', (e) => {
-      if (!pz || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (!pz || e.altKey) return;
       const t = e.target;
       if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
       const over = board.matches(':hover'), inside = el.contains(document.activeElement);
       // the full game listens everywhere; the small one in the article only when in use
       if (!page && !over && !inside) return;
+      if (e.ctrlKey || e.metaKey) { // Ctrl/Cmd+Z undoes; with Shift, or Ctrl+Y, redoes
+        const k = e.key.toLowerCase(), a = k === 'z' ? (e.shiftKey ? 'redo' : 'undo') : k === 'y' && e.ctrlKey ? 'redo' : null;
+        if (a) { e.preventDefault(); el.querySelector(`[data-act="${a}"]`).click(); }
+        return;
+      }
       const mv = MOVES[e.key];
       if (mv) {
         e.preventDefault();
@@ -1037,10 +1070,12 @@
       }
       if (act === 'fresh') load();
       if (endAt && act !== 'fresh') return; // a solved board stays as it is
-      if (act === 'undo' && undo.length) {
-        const u = undo.pop();
-        for (const [i, v] of (Array.isArray(u[0]) ? u : [u]).reverse()) st[i] = v;
-        clearMarks(); say(''); draw();
+      if ((act === 'undo' && undo.length) || (act === 'redo' && redo.length)) {
+        const back = act === 'undo', u = (back ? undo : redo).pop();
+        change(Array.isArray(u[0]) ? u : [u], back ? redo : undo); // [i, v]: boards kept by the older version
+        clearMarks(); say('');
+        if (solvedNow()) finish();
+        draw();
       }
       if (act === 'hint' && mode === 'solo') {
         // first the reason (a dashed ring, a bold room outline, the flashing area), then the cells it decides
@@ -1050,23 +1085,21 @@
         say({ hint: h.kind, k: h.k }, h.kind === 'wrong' ? 'err' : 'hint');
         draw();
         if (h.cells.length) hintTimer = setTimeout(() => {
-          undo.push(h.cells.map((i) => [i, st[i]]));
-          for (const i of h.cells) st[i] = h.to;
+          move(h.cells.map((i) => [i, h.to]));
           trap = []; fresh = new Set(h.cells);
           if (solvedNow()) finish();
           draw();
         }, h.trap.length ? 1500 : 700);
       }
-      if (act === 'reset') { undo = []; st.fill(UNK); clearMarks(); say(''); draw(); }
+      if (act === 'reset') { undo = []; redo = []; st.fill(UNK); clearMarks(); say(''); draw(); }
       if (act === 'save') { saved = Int8Array.from(st); clearMarks(); say('saved', 'ok'); draw(); }
       if (act === 'load') {
         clearMarks();
         if (!saved) { say('noSave'); draw(); return; }
         // one undo step brings back the board as it was before Restore
         const diff = [];
-        for (let i = 0; i < N; i++) if (st[i] !== saved[i]) diff.push([i, st[i]]);
-        if (diff.length) undo.push(diff);
-        st = Int8Array.from(saved);
+        for (let i = 0; i < N; i++) if (st[i] !== saved[i]) diff.push([i, saved[i]]);
+        if (diff.length) move(diff);
         say('loaded', 'ok');
         if (solvedNow()) finish();
         draw();
@@ -1103,7 +1136,7 @@
         if (cells) {
           st = cells;
           saved = dec(old.saved, N);
-          undo = Array.isArray(old.u) ? old.u : [];
+          undo = Array.isArray(old.u) ? old.u : []; redo = Array.isArray(old.r) ? old.r : [];
           const t = Math.max(0, Number(old.t) || 0);
           startAt = now() - t; pausedAt = startAt;
           if (old.done && solvedNow()) finish(); // solved: the time stays as it was
@@ -1116,7 +1149,7 @@
 
   globalThis.Heyawake2D = { LEVELS, puzzleFor, seedText, parseSeed, engineFor, SEEDS }; // for tests
   // shared with Double Heyawake (assets/double-heyawake.js): seeds, messages, icons
-  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, ICONS, LINK, setupTips: () => setupTips() });
+  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, barTools, setupMore, LINK, setupTips: () => setupTips() });
   // hover labels, the same as 4D Heyawake's: a small dark label after 0.25 s,
   // under the icons at the top of the screen and over the ones lower down (mouse only)
   const setupTips = () => {

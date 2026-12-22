@@ -4,10 +4,9 @@
 // shared with Heyawake (assets/heyawake2d.js).
 (() => {
   const { LEVELS, engineFor, puzzleFor, unpack, UNK, WHITE, BLACK } = globalThis.DoubleHeyawake;
-  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, ICONS: BASE, setupTips } = globalThis.Heyawake2D;
+  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, setupTips } = globalThis.Heyawake2D;
   const D = 40, PAD = 20, CR = 13, M = 3; // whole numbers; M: room for the outer violet line
   const ENGINE = document.querySelector('script[src*="double-heyawake-engine.js"]').src;
-  const ICONS = { undo: BASE.undo, redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>', reset: BASE.reset, save: BASE.save, load: BASE.load, hint: BASE.hint, check: BASE.check };
 
   // "|" marks where a line may break; {r}: orange or violet rooms (see ROOM)
   const ROOM = { ja: ['橙の部屋', '紫の部屋'], en: ['orange room', 'violet room'] };
@@ -53,7 +52,7 @@
       saved: 'この盤面を|一時保存しました。', loaded: '保存した盤面に|戻しました。', noSave: 'まだ保存した|盤面がありません。',
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ',
       badSeed: 'シードが|読み取れません。', copied: 'コピーしました', link: 'この問題のリンクをコピー', resume: '再開', pause: '一時停止',
-      tip: { undo: '取り消し', redo: 'やり直し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)' },
+      tip: { more: 'その他', undo: '取り消し', redo: 'やり直し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)' },
       top: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
     en: { fresh: 'New puzzle', good: 'No rule broken|so far.', solvedIn: 'Solved!|{t}', making: 'Making|a puzzle…',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.',
@@ -62,7 +61,7 @@
       saved: 'Board saved.', loaded: 'Back to the|saved board.', noSave: 'No board|saved yet.',
       lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play',
       badSeed: 'That seed|cannot be read.', copied: 'Copied', link: 'Copy a link to this puzzle', resume: 'Resume', pause: 'Pause',
-      tip: { undo: 'Undo', redo: 'Redo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)' },
+      tip: { more: 'More', undo: 'Undo', redo: 'Redo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)' },
       top: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
   };
   const lang = () => (document.documentElement.lang.startsWith('en') ? 'en' : 'ja');
@@ -115,13 +114,14 @@
     };
 
     el.innerHTML =
-      '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + '</div>' +
+      '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + '<button type="button" class="hw-new" data-act="fresh"></button></div>' +
       `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span></div>` +
       '<div class="hw-stage"><div class="hw-board"></div><button type="button" class="hw-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button><b class="hw-cd" aria-live="assertive"></b></div>' +
       '<div class="hw-bar"><button type="button" class="hw-text" data-act="fresh"></button>' +
-      Object.entries(ICONS).map(([k, svg]) => `<button type="button" class="hw-icon" data-act="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg></button>`).join('') + '</div>' +
+      barTools() + '</div>' +
       '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>' +
       '<form class="hw-code"><p class="hw-code-cap"></p><div class="hw-code-row"><div class="hw-code-boxes"><div class="w"></div><span class="sep"></span><div class="w"></div><span class="sep"></span><div class="d"></div><div class="d"></div><input type="text" name="seed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div><button type="submit" class="hw-code-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></div><div class="hw-code-sug"></div></form>';
+    setupMore(el.querySelector('.hw-bar'));
     // the level menu and the clock go to the top bar, the seed boxes to the section below
     const lv = el.querySelector('.hw-levels'), lvBtn = document.createElement('button');
     lvBtn.type = 'button'; lvBtn.className = 'hw-lv-btn'; lvBtn.setAttribute('aria-haspopup', 'true');
@@ -147,8 +147,9 @@
     const label = () => {
       const l = lang(), t = TEXT[l];
       const name = (b, v) => { if (b) { b.dataset.tip = v; b.setAttribute('aria-label', v); b.removeAttribute('title'); } };
-      root.querySelectorAll('.hw-bar .hw-icon').forEach((b) => name(b, t.tip[b.dataset.act]));
-      q('.hw-bar [data-act="fresh"]').textContent = t.fresh;
+      root.querySelectorAll('.hw-bar .hw-icon').forEach((b) => name(b, t.tip[b.dataset.act || 'more']));
+      root.querySelectorAll('.hw-item').forEach((b) => { b.lastElementChild.textContent = t.tip[b.dataset.act]; });
+      root.querySelectorAll('[data-act="fresh"]').forEach((b) => { b.textContent = t.fresh; });
       root.querySelectorAll('[data-lv]').forEach((b) => { b.textContent = t.lv[b.dataset.lv]; b.setAttribute('aria-pressed', b.dataset.lv === level); });
       lvBtn.firstChild.textContent = t.lv[level];
       q('.hw-seed-k').textContent = copiedAt ? t.copied : t.seedK;
@@ -205,7 +206,7 @@
           `<circle class="hw-disc" cx="${X}" cy="${Y}" r="${CR}"/>` +
           (why.has(i) ? `<circle class="hw-why" cx="${X}" cy="${Y}" r="${CR + 3}"/>` : '') +
           (showCur && cur === i ? `<circle class="hw-cur" cx="${X}" cy="${Y}" r="${CR + 4.5}"/>` : '') +
-          (clue ? `<text class="dh-clue ${clue[0]}" x="${X}" y="${Y + 6}">${clue[1]}</text>` : '') + '</g>';
+          (clue ? `<text class="dh-clue ${clue[0]}" x="${X}" y="${Y + 8}">${clue[1]}</text>` : '') + '</g>';
       }
       // replace only the parts that changed, so nothing near the mouse flickers
       const tpl = document.createElement('template');
@@ -225,7 +226,7 @@
     };
     const load = (id = randomSeed(), then) => {
       busy = true; seedId = id;
-      root.classList.add('making'); root.classList.remove('paused', 'counting');
+      root.classList.add('making'); root.classList.remove('paused', 'counting', 'solved');
       paused = false; counting = 0; endAt = 0; startAt = pausedAt = now();
       clearMarks(); say('making');
       make(id, level, (made) => {
@@ -241,7 +242,7 @@
       });
     };
     const solved = () => E.full(st) && !E.breaks(pz, st).length;
-    const finish = () => { endAt = now(); say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
+    const finish = () => { root.classList.add('solved'); endAt = now(); say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
     // one move: [[cell, new value], ...]; undo keeps the old values, and a new move ends redo
     const change = (list, stack = undo) => {
       const back = list.map(([i]) => [i, st[i]]);

@@ -100,9 +100,9 @@
 .hw-at { font-weight: 700; }
 .hw-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; }
 .hw-note .ph { white-space: nowrap; }
-.racing .hw-bar [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-code { display: none; }
+.racing [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-code { display: none; }
 .racing:not(.waiting) .hw-levels button { pointer-events: none; opacity: 0.55; } /* the level can change until the start */
-.waiting .hw-bar .hw-icon { display: none; }
+.waiting .hw-bar .hw-icon, .waiting .hw-bar .hw-sep { display: none; }
 .hw-row2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1rem; }
 .hw-row2 .hw-race { font: inherit; font-size: 0.88rem; color: inherit; cursor: pointer; padding: 0.3rem 1rem; border-radius: 999px; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
 /* the seed, like a verification code: two word boxes and two digit boxes; one hidden input behind them */
@@ -144,18 +144,6 @@
 .hw-more a.hw-chip b { font-weight: 700; }
 .hw-more a.hw-chip small { color: var(--muted, #6b6b6b); font-size: 0.78rem; }
 .hw-more a.hw-chip .arr { margin-left: 0.3rem; }
-/* phones: the seven buttons stay on one line */
-@media (max-width: 480px) {
-  .hw-bar { gap: 0; }
-  .hw-bar .hw-icon { width: 36px; }
-  .hw-bar .hw-text { margin-right: 0.3rem; }
-}
-/* narrow phones (iPhone SE) */
-@media (max-width: 380px) {
-  .hw-bar { gap: 0; }
-  .hw-bar .hw-icon { width: 31px; height: 36px; }
-  .hw-bar .hw-text { margin-right: 0.15rem; padding: 0.3rem 0.6rem; font-size: 0.84rem; }
-}
 /* a new puzzle is blurred behind a Start button until you press it */
 /* the blur gets its own layer, clipped to the board: Safari otherwise left copies of the
    board's edge below it after the blur faded away */
@@ -224,3 +212,22 @@
 /* ? and the chevron glide down to the explanation, so it reads as scrolling */
 html:has(.hw-app) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html:has(.hw-app) { scroll-behavior: auto; } }
+
+/* the bar, as in 4D Heyawake: undo, redo | hint, ... and a small menu above it */
+.hw-bar { position: relative; }
+.hw-bar .hw-sep { width: 1px; height: 22px; background: currentColor; opacity: 0.25; margin: 0 6px; }
+.hw-more-btn svg circle { fill: currentColor; stroke: none; }
+.hw-more-btn[aria-expanded='true'] { background: rgba(127, 127, 127, 0.18); border-radius: 50%; }
+.hw-menu { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 15; display: flex; flex-direction: column; min-width: 11.5rem; padding: 6px;
+  background: var(--bg, #f9f9f9); border: 1px solid currentColor; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); animation: hw-menu-in 0.16s ease-out; }
+.hw-menu[hidden] { display: none; }
+@keyframes hw-menu-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+.hw-bar .hw-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.7rem; border: 0; border-radius: 6px; font-size: 0.92rem; text-align: left; white-space: nowrap; }
+.hw-bar .hw-item:hover, .hw-bar .hw-item:focus-visible { background: rgba(127, 127, 127, 0.14); outline: none; }
+.hw-item svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* the game page: a new puzzle is in the level menu, and by the bar once the board is solved */
+.hw-app .hw-bar [data-act='fresh'] { display: none; }
+.solved:not(.racing) .hw-app .hw-bar [data-act='fresh'] { display: inline-block; }
+.hw-top-lv .hw-levels button.hw-new { margin: 6px 4px 4px; padding: 0.35rem 0.9rem; border-radius: 999px; background: #111; color: #fff; font-size: 0.88rem; text-align: center; }
+.hw-top-lv .hw-levels button.hw-new:hover { opacity: 0.85; }
+@media (prefers-color-scheme: dark) { .hw-top-lv .hw-levels button.hw-new { background: #f2f2f2; color: #111; } }

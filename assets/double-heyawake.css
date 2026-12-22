@@ -17,7 +17,7 @@
 /* a room with the wrong number: an orange room turns red inside, a violet one gets a red outline */
 .dh-o.bad { fill: color-mix(in srgb, var(--err) 38%, var(--room)); }
 .dh-v.bad { stroke: var(--err); stroke-width: 4; }
-.dh-clue { font-family: 'LaTeX Latin', serif; font-size: 17px; text-anchor: middle; pointer-events: none; }
+.dh-clue { font-family: 'LM Sans', 'LaTeX Latin', sans-serif; font-weight: 700; font-size: 23px; text-anchor: middle; pointer-events: none; }
 .dh-clue.o { fill: var(--clue-o); }
 .dh-clue.v { fill: var(--clue-v); }
 .hw-cell.black .dh-clue.o { fill: #ffb48e; }
@@ -31,14 +31,3 @@
 .dh-fig .mk { width: 17px; height: 17px; flex: none; }
 .dh-fig .op { font-size: 1.3rem; line-height: 1; }
 .dh-fig svg { display: block; max-width: 100%; height: auto; }
-
-/* eight buttons in the bar: a little narrower on phones, so they stay on one line */
-@media (max-width: 480px) {
-  .dh2d .hw-bar .hw-icon { width: 34px; }
-  .dh2d .hw-bar .hw-text { padding: 0.3rem 0.7rem; }
-}
-@media (max-width: 380px) {
-  .dh2d .hw-bar .hw-icon { width: 28px; }
-  .dh2d .hw-bar .hw-icon svg { width: 20px; height: 20px; }
-  .dh2d .hw-bar .hw-text { padding: 0.3rem 0.5rem; font-size: 0.8rem; }
-}
