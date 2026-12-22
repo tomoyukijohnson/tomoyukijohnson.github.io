@@ -7,7 +7,7 @@
 //   R3  a room's black count stays within reach of its number;
 //   R4  every "window" (from the last cell of one room to the first cell of
 //       the room after next, along a line) needs at least one black cell.
-import { checkSolution } from './engine.js?v=202612220714';
+import { checkSolution } from './engine.js?v=202612220732';
 
 const UNSET = -1, WHITE = 0, BLACK = 1;
 

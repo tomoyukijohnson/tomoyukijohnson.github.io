@@ -1,6 +1,6 @@
 // Small figures for the help dialog, drawn with the same shapes and classes as
 // the slices view (slices.js), so they look cut out of the game.
-import { darkRoomColors } from './palette.js?v=202612220714';
+import { darkRoomColors } from './palette.js?v=202612220732';
 
 const D = 28.35, CR = 6.5, RPAD = 8.5;
 const ROOMS = {
