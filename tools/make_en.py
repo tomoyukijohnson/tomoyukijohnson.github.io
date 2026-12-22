@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""The English addresses: en/<page>/index.html for each page, made from the Japanese page.
+"""The English addresses: <page>/en/index.html for each page, made from the Japanese page.
 
 Every page holds both languages (data-l="ja" / data-l="en"). The Japanese address
 (/article/heyawake/) shows the language the reader chose; the English address
-(/en/article/heyawake/) always shows English, so search engines can list it on its own.
+(/article/heyawake/en/) always shows English, so search engines can list it on its own.
 This tool writes the English copies, so edit only the Japanese pages:
   - <html lang="en" data-lang-fixed="en">, the English title and description,
-    canonical and og:url at /en/...,
+    canonical and og:url at .../en/,
   - every relative link turned into an address from the site's root (the copy sits
     one folder deeper), and links to other pages pointed at their English addresses,
 and in both versions the hreflang links that tie the two addresses together.
 It also lists the English addresses in sitemap.xml.
 
 Run from the repo root (the fonts workflow runs it on every push to main):
-    python3 tools/make_en.py          writes en/ and updates the pages and the sitemap
+    python3 tools/make_en.py          writes the en/ copies and updates the pages and the sitemap
     python3 tools/make_en.py --check  exits with 1 if anything is out of date
 """
 import re
@@ -37,6 +37,12 @@ PAGES = {
                     '4D Heyawake: the logic puzzle Heyawake on a four-dimensional board. Play free in the browser, as 3D cubes or as slices.'),
 }
 SKIP = ('#', 'http:', 'https:', '//', '/', 'data:', 'mailto:', 'javascript:', 'tel:', '$', '{')
+MOVED = ('<!DOCTYPE html>\n<!-- Made by tools/make_en.py: the English page moved here. -->\n'
+         '<html lang="en"><head><meta charset="UTF-8"><title>Moved</title>'
+         '<meta name="robots" content="noindex"><link rel="canonical" href="{url}">'
+         '<meta http-equiv="refresh" content="0; url={to}">'
+         '<script>location.replace("{to}" + location.search + location.hash);</script>'
+         '</head><body><p><a href="{to}">{url}</a></p></body></html>\n')
 NOTE = '<!-- Made by tools/make_en.py from /{p}index.html: edit that page, not this one. -->\n'
 
 
@@ -45,7 +51,7 @@ def esc(s):
 
 
 def alternates(p):
-    ja, en = f'{SITE}/{p}', f'{SITE}/en/{p}'
+    ja, en = f'{SITE}/{p}', f'{SITE}/{p}en/'
     return (f'<link rel="alternate" hreflang="ja" href="{ja}">'
             f'<link rel="alternate" hreflang="en" href="{en}">'
             f'<link rel="alternate" hreflang="x-default" href="{ja}">')
@@ -73,12 +79,12 @@ def absolute(value, base):
 def english_link(value):
     """an <a> to one of the pages: its English address"""
     u = urlsplit(value)
-    if u.scheme or u.netloc or not u.path.startswith('/') or u.path.startswith('/en/'):
+    if u.scheme or u.netloc or not u.path.startswith('/') or u.path.endswith('/en/'):
         return value
     key = u.path.lstrip('/')
     if key not in PAGES:
         return value
-    return '/en/' + key + (f'?{u.query}' if u.query else '') + (f'#{u.fragment}' if u.fragment else '')
+    return '/' + key + 'en/' + (f'?{u.query}' if u.query else '') + (f'#{u.fragment}' if u.fragment else '')
 
 
 def rewrite_tags(html, base):
@@ -121,19 +127,19 @@ def english(html, p):
     html = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + esc(desc), html, count=1)
     html = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + esc(title), html, count=1)
     html = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + esc(desc), html, count=1)
-    html = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + f'{SITE}/en/{p}', html, count=1)
+    html = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + f'{SITE}/{p}en/', html, count=1)
     html = html.replace('<meta property="og:locale" content="ja_JP">', '<meta property="og:locale" content="en_US">')
     html = html.replace('<meta property="og:locale:alternate" content="en_US">', '<meta property="og:locale:alternate" content="ja_JP">')
-    html = with_alternates(html, p, f'{SITE}/en/{p}')
+    html = with_alternates(html, p, f'{SITE}/{p}en/')
     return re.sub(r'(<!DOCTYPE html>\n?)', lambda m: m.group(1) + NOTE.format(p=p), html, count=1, flags=re.I)
 
 
 def sitemap(text):
-    text = re.sub(r'\s*<url><loc>https://tomowj\.com/en/[^<]*</loc>(<lastmod>[^<]*</lastmod>)?</url>', '', text)
+    text = re.sub(r'\s*<url><loc>https://tomowj\.com/(?:en/[^<]*|[^<]*/en/)</loc>(<lastmod>[^<]*</lastmod>)?</url>', '', text)
     adds = ''
     for m in re.finditer(r'<url><loc>https://tomowj\.com/([^<]*)</loc>(<lastmod>[^<]*</lastmod>)?</url>', text):
         if m.group(1) in PAGES:
-            adds += f'\n  <url><loc>{SITE}/en/{m.group(1)}</loc>{m.group(2) or ""}</url>'
+            adds += f'\n  <url><loc>{SITE}/{m.group(1)}en/</loc>{m.group(2) or ""}</url>'
     return text.replace('\n</urlset>', adds + '\n</urlset>')
 
 
@@ -150,7 +156,10 @@ def main():
         src = ROOT / p / 'index.html'
         ja = with_alternates(src.read_text(encoding='utf-8'), p, f'{SITE}/{p}')
         put(src, ja)
-        put(ROOT / 'en' / p / 'index.html', english(ja, p))
+        put(ROOT / p / 'en' / 'index.html', english(ja, p))
+        if p:
+            # the first English addresses (/en/<page>/): a page that sends readers on
+            put(ROOT / 'en' / p / 'index.html', MOVED.format(to=f'/{p}en/', url=f'{SITE}/{p}en/'))
     sm = ROOT / 'sitemap.xml'
     put(sm, sitemap(sm.read_text(encoding='utf-8')))
     if check and stale:

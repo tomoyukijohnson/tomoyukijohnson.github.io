@@ -58,7 +58,7 @@ END = '/* ==== end of generated block ==== */'
 def site_files():
     out = subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     for path in out.splitlines():
-        if path.endswith(TEXT_EXT) and not path.startswith(SKIP_DIRS):
+        if path.endswith(TEXT_EXT) and not path.startswith(SKIP_DIRS) and '/en/' not in path:  # en/: copies
             yield path
 
 
