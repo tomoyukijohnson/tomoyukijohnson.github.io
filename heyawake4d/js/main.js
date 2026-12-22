@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612220712';
-import { View3D } from './view3d.js?v=202612220712';
-import { SlicesView } from './slices.js?v=202612220712';
-import { t } from './i18n.js?v=202612220712';
-import { FIGURES } from './figures.js?v=202612220712';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612220712';
+} from './engine.js?v=202612220714';
+import { View3D } from './view3d.js?v=202612220714';
+import { SlicesView } from './slices.js?v=202612220714';
+import { t } from './i18n.js?v=202612220714';
+import { FIGURES } from './figures.js?v=202612220714';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612220714';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -94,7 +94,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612220712');
+      const { generate } = await import('./generate.js?v=202612220714');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -118,9 +118,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612220712').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612220714').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612220712', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612220714', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -917,6 +917,19 @@ function start(puzzle, race = null) {
   }
   $('#lost-reset').onclick = () => { view.resetView(); showLost(false); };
   $('#lost-close').onclick = () => showLost(false);
+  // ⋯: the less used tools in a small menu above the toolbar
+  const more = $('#more-menu'), moreBtn = $('#more-btn');
+  const setMore = (open) => { more.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); };
+  moreBtn.onclick = (e) => { e.stopPropagation(); setMore(more.hidden); };
+  document.addEventListener('pointerdown', (e) => {
+    if (!more.hidden && !more.contains(e.target) && !moreBtn.contains(e.target)) setMore(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMore(false); });
+  // a pick closes the menu (zoom stays open, to press it again)
+  more.addEventListener('click', (e) => {
+    const b = e.target.closest('.menuitem');
+    if (b && b.id !== 'zoom-in' && b.id !== 'zoom-out') setMore(false);
+  });
   // view options popover
   const opts = $('#opts'), optsBtn = $('#opts-btn');
   const setOpts = (open) => { opts.hidden = !open; optsBtn.setAttribute('aria-expanded', String(open)); };
