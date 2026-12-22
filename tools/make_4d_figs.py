@@ -76,11 +76,12 @@ class Board:
                     yield c, n, self.room_of[c] == self.room_of[n]
 
 
-def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=(), mark=None, path=()):
+def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=(), mark=None, path=(), plain=False):
     """Writes name-3d.svg (the 3D view) and name-sl.svg (the slices view, with the mark).
     state: {cell: 'b'|'w'} (others undecided). clues: {cell: k}. err: cells with a red ring.
     bad: room letters with a red border. focus: the yellow cell, near: blue-ringed cells.
-    path: cells joined by a thick blue line in the slices view (a connection to point out)."""
+    path: cells joined by a thick blue line in the slices view (a connection to point out).
+    plain: no rooms, only cells and lines."""
     state = state or {}; clues = clues or {}
     sx, sy, sz, sw = board.size
     letters = {k: r[0] for k, r in enumerate(board.rooms)}
@@ -119,14 +120,14 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
         if c[3] != n[3]:
             continue  # the cubes sit side by side: w links are not drawn
         (x1, y1), (x2, y2) = P3(*c), P3(*n)
-        cls = f'e3 {rcls(board.room_of[c])}' if same else 'ex'
+        cls = f'e3 {rcls(board.room_of[c])}' if same and not plain else 'ex'
         els.append(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>')
     for c in sorted(board.cells, key=lambda c: (c[3], -c[2], c[1], c[0])):
         x, y = P3(*c)
         r = 9.4
         k = board.room_of[c]
-        els += cell_svg(c, x, y, r, state, clues, err, focus, near, used, ring_cls=f'd3 {rcls(k)}' + (' clue3' if c in clues else ''),
-                        letter=letters[k] if c not in clues and state.get(c) != 'b' else None)
+        els += cell_svg(c, x, y, r, state, clues, err, focus, near, used, ring_cls=('d2' if plain else f'd3 {rcls(k)}') + (' clue3' if c in clues else ''),
+                        letter=letters[k] if c not in clues and state.get(c) != 'b' and not plain else None)
     lab_y = 8 + (maxy - miny) + 24
     for w in range(sw):
         els.append(math_label(LEG + 8 + w * (cw + GAPC) + cw / 2, lab_y, 'w', w + 1, used))
@@ -162,7 +163,7 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
     tags = []
     for w in range(sw):
         for z in range(sz):
-            for k in range(len(board.rooms)):
+            for k in range(0 if plain else len(board.rooms)):
                 cs = [c for c in board.cells if c[2] == z and c[3] == w and board.room_of[c] == k]
                 if not cs:
                     continue
@@ -175,7 +176,7 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
         if c[2] != n[2] or c[3] != n[3]:
             continue
         (x1, y1), (x2, y2) = P2(*c), P2(*n)
-        cls = f'e2 {rcls(board.room_of[c])}' if same else 'ex'
+        cls = f'e2 {rcls(board.room_of[c])}' if same and not plain else 'ex'
         els.append(f'<line class="{cls}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>')
     def discs(cells):
         for c in cells:
@@ -329,6 +330,10 @@ if __name__ == '__main__':
     out = []
     # the first figure, the board with every cell's coordinates, is drawn in LaTeX: tools/make_4d_board.py
     out.append(fig('adj', B4, focus=o, near=nb))
+    # the center of a 3x3x3x3 board and all 8 of its neighbors
+    B3 = Board((3, 3, 3, 3), [('A', (0, 2), (0, 2), (0, 2), (0, 2))])
+    m = (1, 1, 1, 1)
+    out.append(fig('adj8', B3, focus=m, near=[tuple(v + s * (i == d) for i, v in enumerate(m)) for d in range(4) for s in (-1, 1)], plain=True))
     out.append(fig('r1-ng', B4, state={o: 'b', (0, 0, 1, 0): 'b'}, err=[o, (0, 0, 1, 0)], mark='ng'))
     out.append(fig('r1-ok', B4, state={o: 'b', (1, 0, 1, 0): 'b'}, mark='ok'))
     out.append(fig('r2-ng', B4, state=allw(nb), err=[o], mark='ng'))

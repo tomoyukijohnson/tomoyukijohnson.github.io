@@ -278,6 +278,11 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .cap .ph { white-space: nowrap; } /* English captions break only between these phrases */
 .help .slices-svg { width: auto; height: auto; display: inline-block; vertical-align: middle; touch-action: pan-y; } /* the help diagrams scroll with the text; only the game SVG takes pinch and drag */
 .help .slices-svg .cell { cursor: default; }
+/* the article's figures: the 3D view and the slices view side by side, stacked on a phone */
+.help .f4 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem 1.4rem; margin: 0.7rem 0 0.9rem; }
+.help .f4 img { max-width: 100%; height: auto; }
+@media (min-width: 700px) { .help .f4 { flex-wrap: nowrap; gap: 1rem; } .help .f4 img { min-width: 0; flex: 0 1 auto; } }
+.help .f4 + .f4 { padding-top: 0.7rem; border-top: 1px dashed rgba(127, 127, 127, 0.35); }
 .help .fig-mark { fill: none; stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .help .fig-arrow { fill: none; stroke: var(--fg); stroke-width: 1; }
 /* controls: the tap cycle, then the buttons (icon | name and what it does), then the rest */

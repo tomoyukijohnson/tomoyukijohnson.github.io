@@ -88,7 +88,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=bd4201a1">
   <script defer src="/assets/latex-spacing.js?v=c99f89fa"></script>
   <link rel="stylesheet" href="/heyawake4d/fonts/latex.css?v=54d66c6c">
-  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612220822">
+  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612221416">
   <script type="importmap">
     {
       "imports": {
@@ -97,7 +97,7 @@
       }
     }
   </script>
-  <script type="module" src="/heyawake4d/js/main.js?v=202612220822"></script>
+  <script type="module" src="/heyawake4d/js/main.js?v=202612221416"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -224,7 +224,7 @@
         <span class="fig" data-fig="neighbors"></span><p class="cap">中央のマスと<wbr>隣り合うのは、<wbr>丸で囲んだ<wbr> 8 マス。<wbr>同じパネルの<wbr>上下左右に<wbr>加えて、<wbr>左右のパネル<wbr>（<var>𝑧</var> 方向）と<wbr>上下のパネル<wbr>（<var>𝑤</var> 方向）の<wbr>同じ位置の<wbr>マスも<wbr>隣り合う。<wbr>斜めは<wbr>隣り合わない。</p>
         <h3>ルール</h3>
         <ol class="rules">
-          <li><span class="tag-r">(R1)</span> 黒マス同士は隣り合わない。<span class="fig" data-fig="r1"></span></li>
+          <li><span class="tag-r">(R1)</span> 黒マス同士は隣り合わない。<span class="fig" data-fig="r1"></span><var>𝑧</var> 方向や <var>𝑤</var> 方向に並ぶ黒マスも隣り合っている（×）。座標が 2 つ以上違えば隣ではない（✓）。<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) に反する例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) に反する例 (スライス)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) を満たす例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) を満たす例 (スライス)"></span></li>
           <li><span class="tag-r">(R2)</span> 黒でないマス（白マス）は、すべてひとつながりになっていなければならない。
             <ul class="r2-notes">
               <li>「つながる」とは、隣り合う白マスを順にたどって、どの白マスからどの白マスへも行けることである。</li>
@@ -233,8 +233,8 @@
             </ul>
             <span class="fig" data-fig="r2ok"></span><span class="cap"><span class="nw"><var>𝑤</var> <span class="tex">= 1</span></span> の段だけ<wbr>見ると<wbr>青で囲んだ<wbr>白マスは<wbr>黒に<wbr>囲まれているが、<wbr>下のパネル<wbr>（<span class="nw"><var>𝑤</var> <span class="tex">= 2</span></span>）を<wbr>通って<wbr>ほかの<wbr>白マスと<wbr>つながっているので OK。</span>
             <ul class="r2-notes"><li>黒マスによって盤面が「区切られてはいけない」と考えるとわかりやすいと思う。</li></ul></li>
-          <li><span class="tag-r">(R3)</span> 数字 <var>𝑘</var> のある部屋には、黒マスがちょうど <var>𝑘</var> 個ある。</li>
-          <li><span class="tag-r">(R4)</span> 白マスの直線は 3 つ以上の部屋にまたがらない。<span class="fig" data-fig="r4"></span><span class="cap">部屋 A,&nbsp;B,&nbsp;B,&nbsp;C と<wbr>並ぶ線では、<wbr>A の最後の<wbr>マスから<wbr> C の最初の<wbr>マスまでの<wbr>どこかに<wbr>黒マスが<wbr>必要である。</span></li>
+          <li><span class="tag-r">(R3)</span> 数字 <var>𝑘</var> のある部屋には、黒マスがちょうど <var>𝑘</var> 個ある。部屋は、いくつかのパネルや立方体にまたがることがある。そのときは、同じ文字のマスをすべて合わせて数える。下の図の部屋 A は <span class="nw"><var>𝑤</var> <span class="tex">= 1</span></span> と <span class="nw"><var>𝑤</var> <span class="tex">= 2</span></span> にまたがり、数字は 2 である。<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r3-ng-3d.svg" width="318" height="143" alt="(R3) に反する例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r3-ng-sl.svg" width="277" height="185" alt="(R3) に反する例 (スライス)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r3-ok-3d.svg" width="318" height="143" alt="(R3) を満たす例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r3-ok-sl.svg" width="277" height="185" alt="(R3) を満たす例 (スライス)"></span></li>
+          <li><span class="tag-r">(R4)</span> 白マスの直線は 3 つ以上の部屋にまたがらない。<span class="fig" data-fig="r4"></span><span class="cap">部屋 A,&nbsp;B,&nbsp;B,&nbsp;C と<wbr>並ぶ線では、<wbr>A の最後の<wbr>マスから<wbr> C の最初の<wbr>マスまでの<wbr>どこかに<wbr>黒マスが<wbr>必要である。</span>直線は <var>𝑥</var>, <var>𝑦</var>, <var>𝑧</var>, <var>𝑤</var> のどの方向にもとれる。下の図では、<var>𝑧</var> 方向の直線が部屋 A, B, C を通っている。<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r4-ng-3d.svg" width="194" height="160" alt="(R4) に反する例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r4-ng-sl.svg" width="412" height="102" alt="(R4) に反する例 (スライス)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r4-ok-3d.svg" width="194" height="160" alt="(R4) を満たす例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r4-ok-sl.svg" width="412" height="102" alt="(R4) を満たす例 (スライス)"></span></li>
         </ol>
         <p>なお正解の埋め方はただ一通りである。</p>
         <h3>操作</h3>
@@ -242,6 +242,7 @@
         <span class="fig ctl-cycle" data-fig="states"></span>
         <dl class="ctl-btns">
           <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>ヒント</strong>マスの隣を光らせる（<span class="only-touch">最後にタップしたマス</span><span class="only-mouse">カーソルを乗せたマス</span>）。</dd>
+          <dt><i class="ico" data-ico="#more-btn svg"></i></dt><dd><strong>その他</strong>押すとメニューが開く。下の操作とリセットは、この中にある<span class="only-mouse">（スライス表示では拡大・縮小も）</span>。</dd>
           <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>表示の設定</strong>ライン表示・点線・透視・間隔・注目・視点リセット。</dd>
           <dt><i class="ico" data-ico="#save-board svg"></i></dt><dd><strong>一時保存</strong>今の盤面を保存する<span class="only-mouse">（S キー）</span>。</dd>
           <dt><i class="ico" data-ico="#load-board svg"></i></dt><dd><strong>保存に戻す</strong>保存した盤面に戻る<span class="only-mouse">（L キー）</span>。</dd>
@@ -275,7 +276,7 @@
         <span class="fig" data-fig="neighbors"></span><p class="cap"><span class="ph">The 8 circled cells</span> <span class="ph">touch the center cell:</span> <span class="ph">up, down, left and right</span> <span class="ph">in its own panel,</span> <span class="ph">plus the same position</span> <span class="ph">in the panels</span> <span class="ph">to the left and right (<var>𝑧</var>)</span> <span class="ph">and above and below (<var>𝑤</var>).</span> <span class="ph">Diagonal cells</span> <span class="ph">do not touch.</span></p>
         <h3>Rules</h3>
         <ol class="rules">
-          <li><span class="tag-r">(R1)</span> Black cells are never neighbors.<span class="fig" data-fig="r1"></span></li>
+          <li><span class="tag-r">(R1)</span> Black cells are never neighbors.<span class="fig" data-fig="r1"></span>Black cells next to each other along <var>𝑧</var> or <var>𝑤</var> are neighbors too (×). Cells that differ in two or more coordinates are not (✓).<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) broken (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) broken (slices)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) kept (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) kept (slices)"></span></li>
           <li><span class="tag-r">(R2)</span> All cells that are not black (white cells) must form one connected group.
             <ul class="r2-notes">
               <li>“Connected” means you can walk from any white cell to any other, one step at a time through touching white cells.</li>
@@ -284,8 +285,8 @@
             </ul>
             <span class="fig" data-fig="r2ok"></span><span class="cap"><span class="ph">In the <span class="nw"><var>𝑤</var> <span class="tex">= 1</span></span> row,</span> <span class="ph">the white cell circled in blue</span> <span class="ph">is surrounded by black,</span> <span class="ph">but it connects</span> <span class="ph">to the other white cells</span> <span class="ph">through the panel below (<span class="nw"><var>𝑤</var> <span class="tex">= 2</span></span>),</span> <span class="ph">so this is fine.</span></span>
             <ul class="r2-notes"><li>It may help to think of it this way: black cells must never cut the board apart.</li></ul></li>
-          <li><span class="tag-r">(R3)</span> A room with the number <var>𝑘</var> contains exactly <var>𝑘</var> black cells.</li>
-          <li><span class="tag-r">(R4)</span> A straight run of white cells never crosses into 3 or more rooms.<span class="fig" data-fig="r4"></span><span class="cap"><span class="ph">On a line</span> <span class="ph">through rooms A, B, B, C</span> <span class="ph">there must be a black cell</span> <span class="ph">somewhere</span> <span class="ph">from the last A</span> <span class="ph">to the first C.</span></span></li>
+          <li><span class="tag-r">(R3)</span> A room with the number <var>𝑘</var> contains exactly <var>𝑘</var> black cells. A room can span several panels or cubes. Then count all the cells with the same letter together. Below, room A spans <span class="nw"><var>𝑤</var> <span class="tex">= 1</span></span> and <span class="nw"><var>𝑤</var> <span class="tex">= 2</span></span>, and its number is 2.<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r3-ng-3d.svg" width="318" height="143" alt="(R3) broken (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r3-ng-sl.svg" width="277" height="185" alt="(R3) broken (slices)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r3-ok-3d.svg" width="318" height="143" alt="(R3) kept (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r3-ok-sl.svg" width="277" height="185" alt="(R3) kept (slices)"></span></li>
+          <li><span class="tag-r">(R4)</span> A straight run of white cells never crosses into 3 or more rooms.<span class="fig" data-fig="r4"></span><span class="cap"><span class="ph">On a line</span> <span class="ph">through rooms A, B, B, C</span> <span class="ph">there must be a black cell</span> <span class="ph">somewhere</span> <span class="ph">from the last A</span> <span class="ph">to the first C.</span></span>A line can run along <var>𝑥</var>, <var>𝑦</var>, <var>𝑧</var> or <var>𝑤</var>. Below, a line along <var>𝑧</var> goes through rooms A, B and C.<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r4-ng-3d.svg" width="194" height="160" alt="(R4) broken (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r4-ng-sl.svg" width="412" height="102" alt="(R4) broken (slices)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r4-ok-3d.svg" width="194" height="160" alt="(R4) kept (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r4-ok-sl.svg" width="412" height="102" alt="(R4) kept (slices)"></span></li>
         </ol>
         <p>Every puzzle has exactly one solution.</p>
         <h3>Controls</h3>
@@ -293,6 +294,7 @@
         <span class="fig ctl-cycle" data-fig="states"></span>
         <dl class="ctl-btns">
           <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>Hint</strong>Light up the neighbors of a cell (<span class="only-touch">the last one you tapped</span><span class="only-mouse">the one under the pointer</span>).</dd>
+          <dt><i class="ico" data-ico="#more-btn svg"></i></dt><dd><strong>More</strong>Opens a menu with the tools below and reset<span class="only-mouse"> (and zoom, in the slices view)</span>.</dd>
           <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>View options</strong>Lines, dashed lines, X-ray, spread, focus, reset view.</dd>
           <dt><i class="ico" data-ico="#save-board svg"></i></dt><dd><strong>Save</strong>Save the board as it is<span class="only-mouse"> (S key)</span>.</dd>
           <dt><i class="ico" data-ico="#load-board svg"></i></dt><dd><strong>Restore</strong>Go back to the saved board<span class="only-mouse"> (L key)</span>.</dd>
