@@ -177,24 +177,34 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
         (x1, y1), (x2, y2) = P2(*c), P2(*n)
         cls = f'e2 {rcls(board.room_of[c])}' if same else 'ex'
         els.append(f'<line class="{cls}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>')
+    def discs(cells):
+        for c in cells:
+            x, y = P2(*c)
+            els.extend(cell_svg(c, x, y, 11.5, state, clues, err, focus, near, used, ring_cls='d2'))
+    def chips(ks):
+        for x, y, k in tags:
+            if k not in ks:
+                continue
+            used['FgSans'].add(letters[k])
+            els.append(f'<g class="tg {rcls(k)}"><rect x="{x - 7}" y="{y - 6.5}" width="14" height="13" rx="2.5"/>'
+                       f'<text x="{x}" y="{y + 4}">{letters[k]}</text></g>')
+    # the blue line runs over everything it only passes, and under the cells and room tags it joins
+    on = {board.room_of[c] for c in path}
+    discs(c for c in board.cells if c not in path)
+    chips(set(range(len(board.rooms))) - on)
     if path:
-        # around the left of the panels, so the line never crosses other cells
+        # around the left of the panels, so the line never crosses other cells or a tag's letter
         pts = [P2(*c) for c in path]
         d = f'M{pts[0][0]:.1f} {pts[0][1]:.1f}'
         for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
             if x1 == x2:
-                bx = SX0 + 6
+                bx = SX0 - 3
                 d += f' C{bx:.1f} {y1:.1f} {bx:.1f} {y2:.1f} {x2:.1f} {y2:.1f}'
             else:
                 d += f' L{x2:.1f} {y2:.1f}'
         els.append(f'<path class="pth" d="{d}"/>')
-    for c in board.cells:
-        x, y = P2(*c)
-        els += cell_svg(c, x, y, 11.5, state, clues, err, focus, near, used, ring_cls='d2')
-    for x, y, k in tags:
-        used['FgSans'].add(letters[k])
-        els.append(f'<g class="tg {rcls(k)}"><rect x="{x - 7}" y="{y - 6.5}" width="14" height="13" rx="2.5"/>'
-                   f'<text x="{x}" y="{y + 4}">{letters[k]}</text></g>')
+    discs(c for c in board.cells if c in path)
+    chips(on)
     W2 = SX0 + sz * (PW + GAP) - GAP + 4
     H2 = SY0 + sw * (PH + GAP) - GAP + 4
     # axis legend, as in the game: x right and y down, then z right and w down
