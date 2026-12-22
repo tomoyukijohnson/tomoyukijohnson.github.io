@@ -41,7 +41,7 @@ FACES = [  # (source .otf, output name, CSS weight range)
     ('HaranoAjiGothic-Medium.otf', 'gothic', '600 900'),
 ]
 TEXT_EXT = ('.html', '.js', '.mjs', '.json', '.css', '.svg', '.webmanifest')
-SKIP_DIRS = ('fonts/', 'tools/', '.github/', 'node_modules/')
+SKIP_DIRS = ('fonts/', 'tools/', '.github/', 'node_modules/', 'en/')
 # Always kept, so small edits (a new kana word, a new bracket) never need a re-run.
 BASELINE = [
     (0x3000, 0x303F),  # CJK punctuation: 、。「」『』【】〜 ...

@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {'node_modules', '.git', 'fonts'}
+SKIP_DIRS = {'node_modules', '.git', 'fonts', 'en'}  # en/: made by tools/make_en.py
 LINK = re.compile(r'((?:href|src|data-href)=")(/?(?:\.\./)*(?:assets/[^"?#]+\.(?:css|js)|fonts/[^"?#/]+\.css|(?:[\w-]+/)*(?:icon|favicon)[\w-]*\.(?:svg|png|ico)))(?:\?v=[0-9a-z]*)?(")')
 # icons too (favicons, home-screen icons, the icons on the game cards): browsers keep
 # them for a long time, so a new icon needs a new address

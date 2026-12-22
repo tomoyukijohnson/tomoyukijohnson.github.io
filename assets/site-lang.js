@@ -20,7 +20,9 @@
   // they get the page's own language (<html lang>), so searches in Japanese find it
   const bot = /bot\b|crawl|spider|slurp|Google-InspectionTool|Mediapartners/i.test(navigator.userAgent);
   const device = bot ? document.documentElement.lang : ((navigator.languages && navigator.languages[0]) || navigator.language || '');
-  let lang = valid(q) ? q : valid(store.get()) ? store.get() : (device.startsWith('ja') ? 'ja' : 'en'); // the device language
+  // an English address (/en/..., made by tools/make_en.py) is always English
+  const fixed = document.documentElement.getAttribute('data-lang-fixed');
+  let lang = valid(fixed) ? fixed : valid(q) ? q : valid(store.get()) ? store.get() : (device.startsWith('ja') ? 'ja' : 'en'); // the device language
   document.documentElement.lang = lang;
   // the tab title too, right away (the title-ja/en metas come before this script)
   const t0 = document.querySelector(`meta[name="title-${lang}"]`);
@@ -55,10 +57,21 @@
     document.dispatchEvent(new CustomEvent('site:lang', { detail: lang }));
   }
 
+  // the page's address in a language (its hreflang link), on this same site
+  function addressIn(v) {
+    const a = document.querySelector(`link[rel="alternate"][hreflang="${v}"]`);
+    if (!a) return null;
+    const q = new URLSearchParams(location.search);
+    q.delete('lang');
+    return new URL(a.href).pathname + (q.toString() ? '?' + q : '') + location.hash;
+  }
   function setLang(v) {
     if (!valid(v) || v === lang) return;
-    lang = v;
     store.set(v);
+    // each language has its own address: go there (the same page, the other language)
+    const to = addressIn(v);
+    if (to && to !== location.pathname + location.search + location.hash) { location.href = to; return; }
+    lang = v;
     apply();
   }
 
@@ -81,7 +94,7 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
   }
 
-  window.siteLang = { get: () => lang, set: setLang };
+  window.siteLang = { get: () => lang, set: setLang, addressIn };
   const ready = () => {
     const host = document.getElementById('site-lang');
     if (host) buildMenu(host);

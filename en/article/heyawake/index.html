@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!-- Made by tools/make_en.py from /article/heyawake/index.html: edit that page, not this one. -->
+<html lang="en" data-lang-fixed="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f9f9f9">
+    <title>The “Heyawake” Game</title>
+    <link rel="canonical" href="https://tomowj.com/en/article/heyawake/">
+    <link rel="alternate" hreflang="ja" href="https://tomowj.com/article/heyawake/">
+    <link rel="alternate" hreflang="en" href="https://tomowj.com/en/article/heyawake/">
+    <link rel="alternate" hreflang="x-default" href="https://tomowj.com/article/heyawake/">
+    <meta name="description" content="Heyawake: its rules, solving with assumptions, and its extension to four dimensions (4D Heyawake), playable in the browser.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://tomowj.com/en/article/heyawake/">
+    <meta property="og:title" content="The “Heyawake” Game">
+    <meta property="og:description" content="Heyawake: its rules, solving with assumptions, and its extension to four dimensions (4D Heyawake), playable in the browser.">
+    <meta property="og:image" content="https://tomowj.com/heyawake4d/icon-512.png">
+    <meta property="og:site_name" content="Tomoyuki Johnson">
+    <meta name="twitter:card" content="summary">
+    <meta name="title-ja" content="へやわけ（部屋分け）について">
+    <meta name="title-en" content="The “Heyawake” Game">
+    <link rel="icon" type="image/svg+xml" href="/heyawake4d/icon.svg?v=766456fe">
+    <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
+    <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
+    <link rel="preload" href="/fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
+    <link rel="stylesheet" href="/fonts/japanese.css?v=ee771463">
+    <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
+    <script src="/assets/jp-fallback.js?v=d06c56ff" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=bd4201a1">
+    <script defer src="/assets/latex-spacing.js?v=c99f89fa"></script>
+    <script defer src="/assets/copy-tex.js?v=cd4a2782"></script>
+    <script src="/assets/site-lang.js?v=4c14338e"></script>
+    <!-- start the handwritten title first (added by tools/stamp_assets.py) -->
+    <script data-title-preload>(function(){var en=document.documentElement.lang==='en',dark=matchMedia('(prefers-color-scheme: dark)').matches,f='title'+(en?'E':'J')+(dark?'D':'')+'.svg';if(' titleE.svg titleED.svg titleJ.svg titleJD.svg '.indexOf(' '+f+' ')<0)return;var l=document.createElement('link');l.rel='preload';l.as='image';l.href='/article/heyawake/'+f;document.head.appendChild(l);})();</script>
+    <link rel="stylesheet" href="/assets/heyawake2d.css?v=02e395ad">
+    <script defer src="/assets/heyawake2d.js?v=893aff94"></script>
+    <style>
+        :root {
+            color-scheme: light dark;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f9f9f9;
+            color: #111111;
+        }
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: #1e1e1e;
+                color: #f2f2f2;
+            }
+            .container {
+                background: #1e1e1e;
+            }
+            header .title-text {
+                color: #b3b3b3;
+                font-weight:600;
+            }
+            .meta {
+                color: #999;
+            }
+            footer {
+                border-top-color: #444;
+            }
+            footer a {
+                color: #66b3ff;
+            }
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            box-shadow: none;
+        }
+        header h1 {
+            margin-top: 0;
+        }
+        /* handwritten title images, spaced like the fish article's */
+        header h1.title-hand { margin: 0; font-size: inherit; line-height: normal; }
+        .title-text {
+            color: #666;
+            font-weight:600;
+        }
+        .meta {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+        .content p {
+            margin-bottom: 1rem;
+        }
+        footer {
+            margin-top: 2rem;
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+            text-align: center;
+        }
+        footer a {
+            color: #007acc;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+        header img {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            margin-bottom: 1rem;
+            margin-top: 4rem;
+        }
+        header {
+            margin-bottom: 6rem;
+        }
+        .content a {
+            color: inherit;
+            text-underline-offset: 0.2em;
+        }
+    </style>
+    <!-- shared article layout (spacing like the fish article) and the table of contents -->
+    <link rel="stylesheet" href="/assets/article.css?v=c7025617">
+    <script defer src="/assets/toc.js?v=043370ed"></script>
+</head>
+<body>
+<a class="back-top" href="/en/" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="container">
+        <header>
+            <h1 class="title-hand">
+            <picture data-l="ja">
+                <source srcset="/article/heyawake/titleJD.svg" media="(prefers-color-scheme: dark)">
+                <img src="/article/heyawake/titleJ.svg" width="848" height="176" alt="へやわけについて" style="max-width: 80%; height: auto; display: block; margin-bottom: 0; margin-left: 0; padding-bottom: 10px;">
+            </picture>
+            <picture data-l="en">
+                <source srcset="/article/heyawake/titleED.svg" media="(prefers-color-scheme: dark)">
+                <img src="/article/heyawake/titleE.svg" width="1215" height="237" alt="The “Heyawake” Game" lang="en" style="max-width: 80%; height: auto; display: block; margin-bottom: 0; margin-left: 0; padding-bottom: 10px;">
+            </picture>
+            </h1>
+            <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
+        </header>
+        <section class="content">
+        <!-- English readers get a short note: the article itself is in Japanese only -->
+        <div class="ja-only" data-l="en" lang="en">
+            <p><a class="play-link" href="/en/heyawake4d/">Play 4D Heyawake →</a></p>
+            <p class="ja-only-line"><svg class="squiggle" viewBox="0 0 280 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q 35 0 70 8 T 140 8 T 210 8 T 280 8"/></svg><span>Only available in Japanese</span><svg class="squiggle" viewBox="0 0 280 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 Q 35 0 70 8 T 140 8 T 210 8 T 280 8"/></svg></p>
+        </div>
+
+        <div lang="ja">
+        <p>へやわけというゲームを同級生に紹介してもらってから、重度のへやわけ中毒となってしまい、拡張されたものも考え始める者になってしまった。</p>
+
+        <h2>へやわけとは</h2>
+        <p>へやわけ（部屋分け）は、マス目を黒と白に塗り分ける論理パズルで、正しい塗り方は一通りに定まる。盤面は格子状のマス目でできていて、オレンジ色の四角で囲まれた「部屋」に区切られている。ルールは以下の 4 つ。</p>
+        <ol class="rules">
+            <li>(R1) 黒マス同士は隣り合わない。<span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r1-ng.svg" width="191" height="78" alt="(R1) に反する例" decoding="async"><img class="hw-rf" src="/article/heyawake/fig/r1-ok.svg" width="191" height="78" alt="(R1) を満たす例" decoding="async"></span></li>
+            <li>(R2) 黒でないマス（白マス）は、すべてひとつながりになっていなければならない。
+                <ul>
+                    <li>「つながる」とは、隣り合う白マスを順にたどって、どの白マスからどの白マスへも行けることである。</li>
+                    <li>つながりは盤面全体で判定する。</li>
+                    <li>黒マスが斜めに並んでも壁にはならない。大事なのは白マスが行き来できるかどうかだけである。</li>
+                    <li>黒マスによって盤面が「区切られてはいけない」と考えるとわかりやすいと思う。</li>
+                    <li>図のうち、太い枠で囲んだものは盤面全体で、枠が盤面の端である。端がぼやけているものは、大きな盤面の一部を切り出したものである。</li>
+                </ul><span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r2-ng.svg" width="219" height="105" alt="(R2) に反する例" decoding="async"><img class="hw-rf" src="/article/heyawake/fig/r2-ok.svg" width="219" height="105" alt="(R2) を満たす例" decoding="async"></span>
+            </li>
+            <li>(R3) 数字 <var>k</var> のある部屋には、黒マスがちょうど <var>k</var> 個ある。<span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r3-ng.svg" width="159" height="109" alt="(R3) に反する例" decoding="async"><img class="hw-rf" src="/article/heyawake/fig/r3-ok.svg" width="159" height="109" alt="(R3) を満たす例" decoding="async"></span></li>
+            <li>(R4) 白マスの直線は 3 つ以上の部屋にまたがらない。部屋 <span class="nobr"><span class="roomchip">A</span>, <span class="roomchip">B</span>, <span class="roomchip">B</span>, <span class="roomchip">C</span></span> と並ぶ線では、<span class="roomchip">A</span> の最後のマスから <span class="roomchip">C</span> の最初のマスまでのどこかに黒マスが必要である。<span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r4-ng.svg" width="222" height="78" alt="(R4) に反する例" decoding="async"><img class="hw-rf" src="/article/heyawake/fig/r4-ok.svg" width="222" height="78" alt="(R4) を満たす例" decoding="async"></span></li>
+        </ol>
+
+        <!-- a 2D Heyawake to play: every "new puzzle" is generated in the browser (assets/heyawake2d.js) -->
+        <p>易しめのへやわけゲームを自動で生成するものを以下におく。マスを押すたびに <span class="dot u"></span>（空白）→ <span class="dot b"></span>（黒）→ <span class="dot w"></span>（白）→ <span class="dot u"></span>（空白）と循環する。ヒントボタンもある。</p>
+        <div class="hw2d" data-heyawake2d></div>
+        <a class="play-card" href="/en/heyawake/"><img src="/heyawake/icon.svg?v=4b225863" alt="" width="44" height="44"><span><b><span data-l="ja">へやわけで遊ぶ</span><span data-l="en" lang="en">Play Heyawake</span></b><small><span data-l="ja"><span class="ph">難易度・シード・対戦</span></span><span data-l="en" lang="en"><span class="ph">Levels, seeds</span> <span class="ph">and a compete mode</span></span></small></span><span class="arr" aria-hidden="true">→</span></a>
+
+        <h2>仮定をおくへやわけ</h2>
+        <p>易しいへやわけのレベルはこれらのルールを直接使っていけば次々とマス目が埋まり、最終的には解き切れる。しかし、レベルによっては仮定を置かなければ解けないレベルがあり、これが難しい。</p>
+        <p>さらに、ものによっては二重仮定（入れ子）も可能。以下のものが一つの例。</p>
+        <p>まず、ここまでわかっている状態がこれだ。</p>
+        <p class="assume-fig">
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/fig/assume-0.svg" width="200" height="231" alt="ここまでわかっている盤面" decoding="async">
+                <span class="assume-cap"><span class="assume-n">わかっている状態</span></span>
+            </span>
+        </p>
+        <p>ここで <span class="cellchip">A</span> を黒と仮定してルールを当てはめていくと、途中で止まってしまう。そこで <span class="cellchip">B</span> についてさらに仮定を置く。</p>
+        <p class="assume-fig">
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/fig/assume-a.svg" width="200" height="231" alt="A を黒と仮定した盤面" decoding="async">
+                <span class="assume-cap"><span class="assume-n">① <span class="cellchip">A</span> を黒と仮定</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/fig/assume-ab.svg" width="200" height="231" alt="A を黒と仮定し、さらに B を黒とした盤面" decoding="async">
+                <span class="assume-cap"><span class="assume-n">② <span class="cellchip">A</span> を黒と仮定し、<br>さらに <span class="cellchip">B</span> を黒</span><span class="assume-note bad">→ 窓が全部白</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/fig/assume-aw.svg" width="200" height="231" alt="A を黒と仮定し、さらに B を白とした盤面" decoding="async">
+                <span class="assume-cap"><span class="assume-n">③ <span class="cellchip">A</span> を黒と仮定し、<br>さらに <span class="cellchip">B</span> を白</span><span class="assume-note bad">→ 窓が全部白</span></span>
+            </span>
+        </p>
+        <p class="assume-sum"><span class="cellchip">B</span> が黒でも白でも 3 つの部屋にまたがる直線が全部白になり、(R4) に反する。どちらでも矛盾するので最初の仮定が誤りで、<span class="cellchip">A</span> は白と決まる。</p>
+
+        <h2>高次元へやわけ</h2>
+        <a class="play-card" href="/en/heyawake4d/"><img src="/heyawake4d/icon.svg?v=766456fe" alt="" width="44" height="44"><span><b><span data-l="ja">4次元へやわけで遊ぶ</span><span data-l="en" lang="en">Play 4D Heyawake</span></b><small><span data-l="ja"><span class="ph"><var>x</var>, <var>y</var>, <var>z</var>, <var>w</var> の</span> <span class="ph">4 次元盤面で</span><span class="ph">解くへやわけ</span></span><span data-l="en" lang="en"><span class="ph">Heyawake on a board</span> <span class="ph">with four coordinates</span> <span class="ph"><var>x</var>, <var>y</var>, <var>z</var>, <var>w</var></span></span></small></span><span class="arr" aria-hidden="true">→</span></a>
+        <p>二次元のものはしばらくすると慣れてパターン化される。やはり人間には直感的な感覚がある 2、3 次元のパズルは得意である。それもあって四次元のものを作った。感覚的には純粋にルールに則ってロジカルにやっている感じが強まったと思う。</p>
+
+        <h3>4次元へやわけのルール</h3>
+        <p>ルールは 2 次元のものとほとんど同じで、違うのは「隣り合う」の意味だけである。</p>
+        <p><strong>盤面</strong>　各マスは 4 つの座標 (<var>x</var>, <var>y</var>, <var>z</var>, <var>w</var>) をもつ点である。4 次元の盤面はそのままでは描けないので、ゲームでは次の 2 通りの表示を使う。</p>
+        <ul>
+            <li><strong>3D</strong>：<var>w</var> ごとに <var>x</var>&nbsp;×&nbsp;<var>y</var>&nbsp;×&nbsp;<var>z</var> の立方体を描き、横に並べる。<var>z</var> は立方体の奥行きである。</li>
+            <li><strong>スライス</strong>：(<var>z</var>, <var>w</var>) ごとに <var>x</var>&nbsp;×&nbsp;<var>y</var> の盤面を描き、<var>z</var> を横、<var>w</var> を縦に並べる。</li>
+        </ul>
+        <p>下の図は、同じ 2×2×2×2 の盤面を左に 3D、右にスライスで描いたものである。部屋は 4 次元の直方体で、部屋 A のように <var>w</var>&nbsp;=&nbsp;1 と <var>w</var>&nbsp;=&nbsp;2 の両方にまたがることもある。</p>
+        <span class="f4 f4-board"><picture><source media="(max-width: 720px)" srcset="/article/heyawake/fig4d/board-3d-v.svg" width="339" height="528"><img src="/article/heyawake/fig4d/board-3d.svg" width="704" height="256" alt="同じ 2×2×2×2 の盤面（3D 表示）" decoding="async" loading="lazy"></picture><img src="/article/heyawake/fig4d/board-sl.svg" width="389" height="422" alt="同じ 2×2×2×2 の盤面（スライス表示）" decoding="async" loading="lazy"></span>
+        <p><strong>隣り合うマス</strong>　2 つのマスは、座標のどれか 1 つだけがちょうど 1 違うとき隣り合う。たとえば (1, 1, 1, 1) と (1, 1, 1, 2) は隣り合う。斜めは隣ではない。1 つのマスの隣は最大 8 個である。</p>
+        <p>黄色のマス (1, 1, 1, 1) と隣り合うのは、青で囲んだ 4 マスである。スライスでは、同じパネルの右と下のマスに加えて、右のパネル（<var>z</var> 方向）と下のパネル（<var>w</var> 方向）の同じ位置のマスも隣になる。3D では、<var>z</var> 方向の隣は立方体の奥に、<var>w</var> 方向の隣は右の立方体の同じ位置にある。</p>
+        <span class="f4"><img src="/article/heyawake/fig4d/adj-3d.svg" width="318" height="143" alt="(1, 1, 1, 1) と隣り合う 4 マス（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/adj-sl.svg" width="239" height="185" alt="(1, 1, 1, 1) と隣り合う 4 マス（スライス表示）" decoding="async" loading="lazy"></span>
+        <ol class="rules">
+            <li>(R1) 黒マス同士は隣り合わない。<var>z</var> 方向や <var>w</var> 方向に並ぶ黒マスも隣り合っている（<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg>）。座標が 2 つ以上違えば隣ではない（<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg>）。<span class="f4"><img src="/article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) に反する例（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) に反する例（スライス表示）" decoding="async" loading="lazy"></span><span class="f4"><img src="/article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) を満たす例（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) を満たす例（スライス表示）" decoding="async" loading="lazy"></span></li>
+            <li>(R2) 白マスは、すべてひとつながりになっていなければならない。<span class="nobr"><svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg> の図</span>では、(1, 1, 1, 1) の隣 4 マスがすべて黒なので、このマスからほかの白マスへ行けない。<span class="nobr"><svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg> の図</span>では、<var>w</var>&nbsp;=&nbsp;1 のパネルだけを見ると (1, 1, 1, 1) は黒に囲まれているが、<var>w</var> 方向の隣 (1, 1, 1, 2) を通ってほかの白マスとつながっている（青い線）。<span class="f4"><img src="/article/heyawake/fig4d/r2-ng-3d.svg" width="318" height="143" alt="(R2) に反する例（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/r2-ng-sl.svg" width="277" height="185" alt="(R2) に反する例（スライス表示）" decoding="async" loading="lazy"></span><span class="f4"><img src="/article/heyawake/fig4d/r2-ok-3d.svg" width="318" height="143" alt="(R2) を満たす例（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/r2-ok-sl.svg" width="277" height="185" alt="(R2) を満たす例（スライス表示）" decoding="async" loading="lazy"></span></li>
+            <li>(R3) 数字 <var>k</var> のある部屋には、黒マスがちょうど <var>k</var> 個ある。部屋が <var>w</var>&nbsp;=&nbsp;1 と <var>w</var>&nbsp;=&nbsp;2 にまたがるときは、両方の黒マスを合わせて数える。部屋 A の数字は 2 なので、黒マスが 1 個では足りない（<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg>）。2 個目は <var>x</var> と <var>w</var> の 2 つの座標が違うので、1 個目と隣り合わない（<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg>）。<span class="f4"><img src="/article/heyawake/fig4d/r3-ng-3d.svg" width="318" height="143" alt="(R3) に反する例（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/r3-ng-sl.svg" width="277" height="185" alt="(R3) に反する例（スライス表示）" decoding="async" loading="lazy"></span><span class="f4"><img src="/article/heyawake/fig4d/r3-ok-3d.svg" width="318" height="143" alt="(R3) を満たす例（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/r3-ok-sl.svg" width="277" height="185" alt="(R3) を満たす例（スライス表示）" decoding="async" loading="lazy"></span></li>
+            <li>(R4) 白マスの直線は 3 つ以上の部屋にまたがらない。直線は <var>x</var>, <var>y</var>, <var>z</var>, <var>w</var> のどの方向にもとれる。下の 2×2×3×1 の盤面では、<var>z</var> 方向の直線が部屋 A, B, C を通るので、どこかに黒マスが必要である。<span class="f4"><img src="/article/heyawake/fig4d/r4-ng-3d.svg" width="194" height="160" alt="(R4) に反する例（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/r4-ng-sl.svg" width="412" height="102" alt="(R4) に反する例（スライス表示）" decoding="async" loading="lazy"></span><span class="f4"><img src="/article/heyawake/fig4d/r4-ok-3d.svg" width="194" height="160" alt="(R4) を満たす例（3D 表示）" decoding="async" loading="lazy"><img src="/article/heyawake/fig4d/r4-ok-sl.svg" width="412" height="102" alt="(R4) を満たす例（スライス表示）" decoding="async" loading="lazy"></span></li>
+        </ol>
+
+        <h2><span class="ph">考えてみても面白いこと</span> <span class="ph">(Open questions)</span></h2>
+        <ul>
+            <li><var>n</var> 重仮定が必要な盤面を作るアルゴリズムはあるか。</li>
+            <li><var>n</var> 重仮定のある最小の盤面は何か。</li>
+            <li>結び目理論との繋がりはあるか。
+                <ul>
+                    <li>実際、白が全て他の白と繋がっている条件は、白マスを点、隣り合う白マスを辺とするグラフが<strong>連結</strong>であること、つまり白マス全体を結ぶ<strong>全域木</strong>があることに対応する。</li>
+                </ul>
+            </li>
+        </ul>
+        </div>
+        </section>
+        <footer>
+            <p><a class="back-home" href="/en/" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles">&lt;&lt;&lt;</a></p>
+        </footer>
+    </div>
+</body>
+</html>

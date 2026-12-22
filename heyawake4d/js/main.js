@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612212355';
-import { View3D } from './view3d.js?v=202612212355';
-import { SlicesView } from './slices.js?v=202612212355';
-import { t } from './i18n.js?v=202612212355';
-import { FIGURES } from './figures.js?v=202612212355';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612212355';
+} from './engine.js?v=202612212356';
+import { View3D } from './view3d.js?v=202612212356';
+import { SlicesView } from './slices.js?v=202612212356';
+import { t } from './i18n.js?v=202612212356';
+import { FIGURES } from './figures.js?v=202612212356';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612212356';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -16,7 +16,7 @@ const store = {
 const $ = (sel) => document.querySelector(sel);
 const params = new URLSearchParams(location.search);
 // the language is shared with the rest of the site (assets/site-lang.js uses the same key)
-let lang = params.get('lang') || store.get('site:lang') || store.get('heyawake4d:lang') ||
+let lang = document.documentElement.getAttribute('data-lang-fixed') || params.get('lang') || store.get('site:lang') || store.get('heyawake4d:lang') ||
   // the device language; search engines' crawlers (which report English) get Japanese, the page's own
   ((/bot\b|crawl|spider|slurp|Google-InspectionTool|Mediapartners/i.test(navigator.userAgent) ? 'ja'
     : (navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en');
@@ -26,7 +26,8 @@ const GROUP_COLORS = ['#ff7f0e', '#9467bd', '#17becf', '#e377c2', '#8c564b', '#b
 const coarse = window.matchMedia('(pointer: coarse)').matches;
 
 async function fetchJSON(url) {
-  const r = await fetch(url, { cache: 'no-cache' });
+  // from this file's folder, so the English address (/en/heyawake4d/) finds the same puzzles
+  const r = await fetch(new URL('../' + url, import.meta.url), { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
   return r.json();
 }
@@ -93,7 +94,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612212355');
+      const { generate } = await import('./generate.js?v=202612212356');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -117,9 +118,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612212355').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612212356').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612212355', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612212356', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -1018,8 +1019,16 @@ function start(puzzle, race = null) {
     if (!b) return;
     setLangMenu(false);
     if (b.dataset.langPick === lang) return;
+    store.set('site:lang', b.dataset.langPick);
+    // each language has its own address (/en/... for English): go there
+    const alt = document.querySelector(`link[rel="alternate"][hreflang="${b.dataset.langPick}"]`);
+    if (alt) {
+      const q = new URLSearchParams(location.search);
+      q.delete('lang');
+      const to = new URL(alt.href).pathname + (q.toString() ? '?' + q : '');
+      if (to !== location.pathname + location.search) { location.href = to; return; }
+    }
     lang = b.dataset.langPick;
-    store.set('site:lang', lang);
     applyLang();
     view.setLegend($('#axes'));
     refresh(false);
