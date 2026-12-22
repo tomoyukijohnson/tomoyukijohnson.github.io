@@ -1,7 +1,7 @@
 // 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
 // z across and w down. Rooms are rounded rectangles, cells are small circles,
 // thick room-colored edges inside a room and thin dashed gray edges between rooms.
-import { BLACK, WHITE } from './engine.js?v=202612220732';
+import { BLACK, WHITE } from './engine.js?v=202612220714';
 
 const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
 const PAD = 14.17; // panel padding around the outer cells
@@ -134,7 +134,7 @@ export class SlicesView {
 
   // where the viewBox sits on screen (the SVG keeps its aspect ratio, centered)
   frame(vb = this.vb) {
-    const r = this.box();
+    const r = this.svg.getBoundingClientRect();
     const k = Math.min(r.width / vb.w, r.height / vb.h);
     return { k, ox: r.left + (r.width - vb.w * k) / 2, oy: r.top + (r.height - vb.h * k) / 2 };
   }
@@ -147,7 +147,7 @@ export class SlicesView {
   // viewBox of zoom z that puts svg point P under screen point (cx, cy)
   // the closest zoom: one slice fills the screen
   maxZoom() {
-    const r = this.box();
+    const r = this.svg.getBoundingClientRect();
     const k0 = Math.min(r.width / this.base.w, r.height / this.base.h);
     return Math.max(1, Math.min(r.width / (k0 * this.panel.w), r.height / (k0 * this.panel.h)));
   }
@@ -164,42 +164,9 @@ export class SlicesView {
     this.setVB({ x, y, w, h });
   }
 
-  // the SVG's place on screen, without the live zoom's transform
-  box() { return this.rect0 || this.svg.getBoundingClientRect(); }
-
-  // While a pinch, pan or wheel goes on, the drawing is only moved and scaled as a
-  // picture (a CSS transform), which is instant. Redrawing the SVG at every step
-  // made Safari show it half drawn. When the gesture ends, the viewBox takes over
-  // and the drawing is sharp again.
-  goLive() {
-    if (this.rect0) return;
-    this.rect0 = this.svg.getBoundingClientRect();
-    this.cvb = { ...this.vb };
-    this.svg.style.transformOrigin = '0 0';
-    this.svg.style.willChange = 'transform';
-  }
-  settle() {
-    if (!this.rect0) return;
-    this.rect0 = null;
-    const vb = this.vb;
-    this.svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-    this.svg.style.transform = '';
-    this.svg.style.willChange = '';
-  }
-
   setVB(vb) {
     this.vb = vb;
-    if (this.rect0) {
-      // the committed view C on screen, and where the new view V puts the same drawing
-      const C = this.cvb, r = this.rect0;
-      const s0 = Math.min(r.width / C.w, r.height / C.h);
-      const mx = (r.width - C.w * s0) / 2, my = (r.height - C.h * s0) / 2;
-      const k = C.w / vb.w;
-      const tx = mx * (1 - k) + (C.x - vb.x) * s0 * k, ty = my * (1 - k) + (C.y - vb.y) * s0 * k;
-      this.svg.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
-    } else {
-      this.svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-    }
+    this.svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
     const zoomed = this.zoom > 1.001;
     this.wrapEl.classList.toggle('zoomed', zoomed);
     this.h.onZoom?.(zoomed);
@@ -208,15 +175,15 @@ export class SlicesView {
   // where a Safari pinch is: the fingers' midpoint, or the middle of the diagram
   gPoint(e) {
     if (Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) return [e.clientX, e.clientY];
-    const r = this.box();
+    const r = this.svg.getBoundingClientRect();
     return [r.left + r.width / 2, r.top + r.height / 2];
   }
 
-  resetZoom() { this.settle(); this.setVB({ ...this.base }); }
+  resetZoom() { this.setVB({ ...this.base }); }
 
   // zoom in or out around the middle of what is on screen (the + and - buttons)
   zoomBy(f) {
-    const r = this.box();
+    const r = this.svg.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     this.place(this.toSvg(cx, cy), cx, cy, this.zoom * f);
   }
@@ -260,7 +227,6 @@ export class SlicesView {
       if (!start.moved && Math.hypot(e.clientX - start.down.x, e.clientY - start.down.y) > tol) start.moved = true;
       if (!start.moved && !start.multi) return;
       this.gesture = true;
-      this.goLive();
       const p = [...pts.values()];
       if (this.gZoom) return; // Safari: its own pinch events below do the zooming
       if (p.length > 1) {
@@ -283,7 +249,7 @@ export class SlicesView {
         if (c) this.h.onTap(Number(c.dataset.i));
       }
       if (pts.size) begin(); // one finger left after a pinch: keep panning from here
-      else { this.gesture = false; if (!this.gZoom) this.settle(); }
+      else this.gesture = false;
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
@@ -294,7 +260,6 @@ export class SlicesView {
     svg.addEventListener('gesturestart', (e) => {
       e.preventDefault();
       this.gZoom = true; this.gesture = true;
-      this.goLive();
       g0 = { z: this.zoom, P: this.toSvg(...this.gPoint(e)) };
     }, { passive: false });
     svg.addEventListener('gesturechange', (e) => {
@@ -306,17 +271,13 @@ export class SlicesView {
       e.preventDefault();
       g0 = null; this.gZoom = false;
       if (start) start.multi = true; // not a tap
-      if (!pts.size) { this.gesture = false; this.settle(); }
+      if (!pts.size) this.gesture = false;
     }, { passive: false });
 
     svg.addEventListener('wheel', (e) => {
       e.preventDefault();
       // trackpad pinch arrives as ctrl + wheel with small deltas
       const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
-      // a wheel or trackpad: live while it turns, sharp 150 ms after the last step
-      this.goLive();
-      clearTimeout(this.wheelTimer);
-      this.wheelTimer = setTimeout(() => this.settle(), 150);
       this.place(this.toSvg(e.clientX, e.clientY), e.clientX, e.clientY, this.zoom * f);
     }, { passive: false });
   }
