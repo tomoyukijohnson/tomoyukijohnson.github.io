@@ -1115,6 +1115,8 @@
   }
 
   globalThis.Heyawake2D = { LEVELS, puzzleFor, seedText, parseSeed, engineFor, SEEDS }; // for tests
+  // shared with Double Heyawake (assets/double-heyawake.js): seeds, messages, icons
+  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, ICONS, LINK, setupTips: () => setupTips() });
   // hover labels, the same as 4D Heyawake's: a small dark label after 0.25 s,
   // under the icons at the top of the screen and over the ones lower down (mouse only)
   const setupTips = () => {

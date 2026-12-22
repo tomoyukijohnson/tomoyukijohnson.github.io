@@ -1,0 +1,44 @@
+/* Double Heyawake: on top of assets/heyawake2d.css (layout, buttons, messages, seed boxes).
+   Orange rooms are filled shapes with no outline, violet rooms are outlines with no fill, and
+   no lines are drawn between the cells. */
+.dh2d, .dh-fig, .hw-app, .hw-code-slot { --violet: #5a35ad; --clue-o: #9a4a24; --clue-v: #5a35ad; }
+.dh-word-o { color: #9a4a24; font-weight: 700; }
+.dh-word-v { color: #5a35ad; font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  .dh2d, .dh-fig, .hw-app, .hw-code-slot { --violet: #a98cf0; }
+  .dh-word-o { color: #E0956B; }
+  .dh-word-v { color: #b9a1f5; }
+}
+.dh-o { fill: var(--room); stroke: none; }
+.dh-v { fill: none; stroke: var(--violet); stroke-width: 1.8; }
+/* the room a hint is about: a bold outline in its own color */
+.dh-o.why { stroke: var(--room-edge); stroke-width: 3; }
+.dh-v.why { stroke-width: 4.2; }
+/* a room with the wrong number: an orange room turns red inside, a violet one gets a red outline */
+.dh-o.bad { fill: color-mix(in srgb, var(--err) 38%, var(--room)); }
+.dh-v.bad { stroke: var(--err); stroke-width: 4; }
+.dh-clue { font-family: 'LaTeX Latin', serif; font-size: 17px; text-anchor: middle; pointer-events: none; }
+.dh-clue.o { fill: var(--clue-o); }
+.dh-clue.v { fill: var(--clue-v); }
+.hw-cell.black .dh-clue.o { fill: #ffb48e; }
+.hw-cell.black .dh-clue.v { fill: #c9b3ff; }
+.making .hw-board svg { opacity: 0.35; transition: opacity 0.25s; pointer-events: none; }
+.making .hw-bar .hw-icon { opacity: 0.3; pointer-events: none; }
+
+/* the figures of the rules */
+.dh-fig { gap: 0.8rem 1.4rem; }
+.dh-fig .ex { display: inline-flex; align-items: center; gap: 0.45rem; }
+.dh-fig .mk { width: 17px; height: 17px; flex: none; }
+.dh-fig .op { font-size: 1.3rem; line-height: 1; }
+.dh-fig svg { display: block; max-width: 100%; height: auto; }
+
+/* eight buttons in the bar: a little narrower on phones, so they stay on one line */
+@media (max-width: 480px) {
+  .dh2d .hw-bar .hw-icon { width: 34px; }
+  .dh2d .hw-bar .hw-text { padding: 0.3rem 0.7rem; }
+}
+@media (max-width: 380px) {
+  .dh2d .hw-bar .hw-icon { width: 28px; }
+  .dh2d .hw-bar .hw-icon svg { width: 20px; height: 20px; }
+  .dh2d .hw-bar .hw-text { padding: 0.3rem 0.5rem; font-size: 0.8rem; }
+}

@@ -33,6 +33,8 @@ PAGES = {
                       'Simulating a school of fish from one simple rule: each fish turns to match the fish around it.'),
     'heyawake/': ('Heyawake',
                   'Play Heyawake, a logic puzzle, free in the browser: three levels, seeds to share the same puzzle, and a compete mode.'),
+    'double-heyawake/': ('Double Heyawake',
+                         'Double Heyawake: one coloring solves two Heyawake puzzles at once, with orange and violet rooms on the same board. Play free in the browser.'),
     'heyawake4d/': ('4D Heyawake (4次元へやわけ)',
                     '4D Heyawake: the logic puzzle Heyawake on a four-dimensional board. Play free in the browser, as 3D cubes or as slices.'),
 }
