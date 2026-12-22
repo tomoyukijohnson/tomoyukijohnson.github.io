@@ -72,8 +72,8 @@
         setTimeout(() => document.documentElement.classList.remove('i18n-wait'), 3000);
       }
       // Mincho for everyone (the English help also names へやわけ, 部屋分け), Gothic for Japanese
-      const hrefs = ['/fonts/harano-aji-subset/mincho.woff2?v=82ff1ed000'];
-      if (lang === 'ja') hrefs.push('/fonts/harano-aji-subset/gothic.woff2?v=94cee68294');
+      const hrefs = ['/fonts/harano-aji-subset/mincho.woff2?v=1891ab38ad'];
+      if (lang === 'ja') hrefs.push('/fonts/harano-aji-subset/gothic.woff2?v=8f1c1fabbf');
       for (const href of hrefs) {
         const l = document.createElement('link');
         Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
@@ -82,7 +82,7 @@
     })();
   </script>
   <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
-  <link rel="stylesheet" href="/fonts/japanese.css?v=ee771463">
+  <link rel="stylesheet" href="/fonts/japanese.css?v=e2453475">
   <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
   <script src="/assets/jp-fallback.js?v=d06c56ff" defer></script>
   <link rel="stylesheet" href="/assets/site.css?v=bd4201a1">
