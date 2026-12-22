@@ -991,7 +991,18 @@
         if (r.complete && r.num.length === 2) codeTimer = setTimeout(playCode, 350);
       });
       codeIn.addEventListener('keydown', (e) => {
-        if (e.isComposing || e.key !== 'Backspace') return;
+        if (e.isComposing) return;
+        // Tab: take the word shown in gray
+        if (e.key === 'Tab' && !e.shiftKey) {
+          const r = readSeed(codeIn.value), w = r.words[r.active];
+          if (w && !w.done && w.text && w.cands[0]) {
+            e.preventDefault();
+            codeIn.value = (canon(r, r.active) + ' ' + w.cands[0] + ' ').trimStart();
+            drawCode();
+          }
+          return;
+        }
+        if (e.key !== 'Backspace') return;
         // in an empty box, backspace goes back and clears the word before it
         const r = readSeed(codeIn.value);
         const empty = r.active === 2 ? !r.num : !r.words[r.active].text;

@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612212356';
-import { View3D } from './view3d.js?v=202612212356';
-import { SlicesView } from './slices.js?v=202612212356';
-import { t } from './i18n.js?v=202612212356';
-import { FIGURES } from './figures.js?v=202612212356';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612212356';
+} from './engine.js?v=202612220005';
+import { View3D } from './view3d.js?v=202612220005';
+import { SlicesView } from './slices.js?v=202612220005';
+import { t } from './i18n.js?v=202612220005';
+import { FIGURES } from './figures.js?v=202612220005';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612220005';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -94,7 +94,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612212356');
+      const { generate } = await import('./generate.js?v=202612220005');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -118,9 +118,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612212356').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612220005').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612212356', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612220005', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -307,7 +307,18 @@ function setupSeedDialog() {
   });
   inp.addEventListener('keydown', (e) => {
     e.stopPropagation(); // typing is not a game key
-    if (e.isComposing || e.key !== 'Backspace') return;
+    if (e.isComposing) return;
+    // Tab: take the word shown in gray
+    if (e.key === 'Tab' && !e.shiftKey) {
+      const r = readSeed(inp.value), w = r.words[r.active];
+      if (w && !w.done && w.text && w.cands[0]) {
+        e.preventDefault();
+        inp.value = (canon(r, r.active) + ' ' + w.cands[0] + ' ').trimStart();
+        drawSeedBoxes();
+      }
+      return;
+    }
+    if (e.key !== 'Backspace') return;
     // in an empty box, backspace goes back and clears the word before it
     const r = readSeed(inp.value);
     const empty = r.active === 2 ? !r.num : !r.words[r.active].text;
