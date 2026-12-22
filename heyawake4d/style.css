@@ -188,7 +188,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .slices-wrap::before { top: 0; background: linear-gradient(var(--space), transparent); }
 .slices-wrap::after { bottom: 0; background: linear-gradient(transparent, var(--space)); }
 .slices-wrap.zoomed::before, .slices-wrap.zoomed::after { opacity: 1; }
-.slices-svg { display: block; width: 100%; height: 100%; } /* scales to fit, never scrolls */
+.slices-svg { display: block; width: 100%; height: 100%; overflow: visible; } /* scales to fit, never scrolls; zoomed in, it runs on to the screen edges (the wrap cuts it there) */
 .slices-svg .math { font-family: 'LM Math', 'LM Roman', serif; font-size: 10px; fill: var(--fg); }
 .slices-svg .panel { fill: none; stroke: var(--box); stroke-width: 0.5; }
 .slices-svg .room { fill: var(--fill); stroke: var(--edge); stroke-width: 0.7; }
