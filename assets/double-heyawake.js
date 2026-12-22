@@ -9,7 +9,7 @@
   const ENGINE = document.querySelector('script[src*="double-heyawake-engine.js"]').src;
 
   // "|" marks where a line may break; {r}: orange or violet rooms (see ROOM)
-  const ROOM = { ja: ['橙の部屋', '紫の部屋'], en: ['orange room', 'violet room'] };
+  const ROOM = { ja: ['オレンジの部屋', '紫の部屋'], en: ['orange room', 'violet room'] };
   const HINT = {
     ja: {
       wrong: '点線で囲んだマスが|正解と違います。|直してから|続けましょう。',
@@ -47,8 +47,8 @@
   const TEXT = {
     ja: { fresh: '新しい問題', good: 'ここまで|ルール違反は|ありません。', solvedIn: '正解です！|{t}', making: '問題を|作っています…',
       r1: '黒マスが|隣り合っています。', r2: '白マスが|分断されています。',
-      r3: ['橙の部屋の数字と|黒マスの数が|合いません。', '紫の部屋の数字と|黒マスの数が|合いません。'],
-      r4: ['白マスの直線が|橙の部屋を 3 つ|またいでいます。', '白マスの直線が|紫の部屋を 3 つ|またいでいます。'],
+      r3: ['オレンジの部屋の数字と|黒マスの数が|合いません。', '紫の部屋の数字と|黒マスの数が|合いません。'],
+      r4: ['白マスの直線が|オレンジの部屋を 3 つ|またいでいます。', '白マスの直線が|紫の部屋を 3 つ|またいでいます。'],
       saved: 'この盤面を|一時保存しました。', loaded: '保存した盤面に|戻しました。', noSave: 'まだ保存した|盤面がありません。',
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ',
       badSeed: 'シードが|読み取れません。', copied: 'コピーしました', link: 'この問題のリンクをコピー', resume: '再開', pause: '一時停止',
@@ -66,7 +66,7 @@
   };
   const lang = () => (document.documentElement.lang.startsWith('en') ? 'en' : 'ja');
   // the words for the two colors are written in their color
-  const paint = (html) => html.replace(/橙の部屋|orange rooms?/g, '<span class="dh-word-o">$&</span>').replace(/紫の部屋|violet rooms?/g, '<span class="dh-word-v">$&</span>');
+  const paint = (html) => html.replace(/オレンジの部屋|orange rooms?/g, '<span class="dh-word-o">$&</span>').replace(/紫の部屋|violet rooms?/g, '<span class="dh-word-v">$&</span>');
 
   // puzzles are made in a worker, so the screen never freezes; without workers, right here
   let worker = null, asked = 0;
