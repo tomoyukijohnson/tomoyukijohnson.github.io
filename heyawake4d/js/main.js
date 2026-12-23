@@ -1,12 +1,12 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612230350';
-import { createHints } from './hint.js?v=202612230350';
-import { View3D } from './view3d.js?v=202612230350';
-import { SlicesView } from './slices.js?v=202612230350';
-import { t } from './i18n.js?v=202612230350';
-import { FIGURES } from './figures.js?v=202612230350';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230350';
+} from './engine.js?v=202612230354';
+import { createHints } from './hint.js?v=202612230354';
+import { View3D } from './view3d.js?v=202612230354';
+import { SlicesView } from './slices.js?v=202612230354';
+import { t } from './i18n.js?v=202612230354';
+import { FIGURES } from './figures.js?v=202612230354';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230354';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -109,7 +109,7 @@ async function main() {
       window.pageDrawn?.(); // the page can appear (assets/steady.js)
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612230350');
+      const { generate } = await import('./generate.js?v=202612230354');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -135,9 +135,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612230350').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612230354').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612230350', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612230354', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -770,7 +770,15 @@ function start(puzzle, race = null) {
   function select(i) {
     selected = i;
     view.setSelected(i);
+    showChip();
   }
+  // phones: the ringed cell's coordinates, in a chip under the 3D | slices switch
+  function showChip() {
+    const chip = $('#cellchip');
+    if (selected !== null) chip.textContent = fmt(board.coords[selected]); // kept while it fades out
+    chip.classList.toggle('on', selected !== null);
+  }
+  showChip(); // a new puzzle starts without one
 
   // ---- hint state (see the #hint button) ----
   const findHint = puzzle.solution ? createHints(board, statesFromSolution(board, puzzle.solution)) : null;

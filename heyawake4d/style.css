@@ -421,10 +421,20 @@ button, a, input, label { touch-action: manipulation; }
   .view-switch button:first-child { padding: 0 0.65em; }
   .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(56px + env(safe-area-inset-top)); bottom: calc(58px + env(safe-area-inset-bottom)); }
 }
-/* phones, upright or turned: no coordinates, so the board gets their row and the toolbar stays centered */
+/* the ringed cell's coordinates, a chip under the 3D | slices switch (phones; a computer has them bottom right) */
+.cellchip {
+  display: none; position: absolute; top: calc(100% + 5px); left: 50%; transform: translate(-50%, -4px);
+  padding: 0 0.75em; height: 24px; line-height: 22px; border: 1px solid var(--box); border-radius: 999px; box-sizing: border-box;
+  background: var(--space); font-size: 0.86rem; font-variant-numeric: tabular-nums; white-space: nowrap;
+  pointer-events: none; opacity: 0; transition: opacity 0.2s, transform 0.2s;
+}
+.cellchip.on { opacity: 1; transform: translate(-50%, 0); }
+/* phones, upright or turned: the toolbar stays centered, and the chip's row is always kept free, so the board never moves */
 @media (max-width: 520px), (max-height: 520px) and (pointer: coarse) {
   .cellinfo { display: none; }
-  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .cellchip { display: block; }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(82px + env(safe-area-inset-top)); bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .message.message, .lost-view.lost-view { top: calc(86px + env(safe-area-inset-top)); }
 }
 @media (min-width: 375px) and (max-width: 389px) { :lang(ja) .view-switch { left: calc(50% - 7px); } } /* room for the time */
 @media (max-width: 374px) { .timer { display: none; } }
@@ -578,7 +588,7 @@ html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
 .paused .stage-wrap, .paused .slices-wrap { filter: blur(14px); pointer-events: none; }
 .paused #pause-btn { visibility: hidden; } /* its place stays, so the clock does not move */
 .paused .toolbar { opacity: 0.3; pointer-events: none; }
-.paused .cellinfo, .paused .message, .paused .lost-view { visibility: hidden; }
+.paused .cellinfo, .paused .cellchip, .paused .message, .paused .lost-view { visibility: hidden; }
 .resume-btn, .count-down { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; }
 .paused .resume-btn {
   display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.7rem 1.5rem 0.7rem 1.2rem; border: 0; border-radius: 999px;

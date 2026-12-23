@@ -91,7 +91,7 @@
   <link rel="stylesheet" href="/assets/site.css?v=8dc3f2c6">
   <script defer src="/assets/latex-spacing.js?v=23b2b523"></script>
   <link rel="stylesheet" href="/heyawake4d/fonts/latex.css?v=ed4a6b74">
-  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612230350">
+  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612230354">
   <script type="importmap">
     {
       "imports": {
@@ -103,14 +103,14 @@
   <!-- fetch the game's parts side by side, not one after the other -->
   <link rel="preload" href="/heyawake4d/fonts/lm-math.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/latin-modern/lmsans10-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="/heyawake4d/js/engine.js?v=202612230350">
-  <link rel="modulepreload" href="/heyawake4d/js/hint.js?v=202612230350">
-  <link rel="modulepreload" href="/heyawake4d/js/view3d.js?v=202612230350">
-  <link rel="modulepreload" href="/heyawake4d/js/slices.js?v=202612230350">
-  <link rel="modulepreload" href="/heyawake4d/js/i18n.js?v=202612230350">
-  <link rel="modulepreload" href="/heyawake4d/js/figures.js?v=202612230350">
-  <link rel="modulepreload" href="/heyawake4d/js/seeds.js?v=202612230350">
-  <link rel="modulepreload" href="/heyawake4d/js/palette.js?v=202612230350">
+  <link rel="modulepreload" href="/heyawake4d/js/engine.js?v=202612230354">
+  <link rel="modulepreload" href="/heyawake4d/js/hint.js?v=202612230354">
+  <link rel="modulepreload" href="/heyawake4d/js/view3d.js?v=202612230354">
+  <link rel="modulepreload" href="/heyawake4d/js/slices.js?v=202612230354">
+  <link rel="modulepreload" href="/heyawake4d/js/i18n.js?v=202612230354">
+  <link rel="modulepreload" href="/heyawake4d/js/figures.js?v=202612230354">
+  <link rel="modulepreload" href="/heyawake4d/js/seeds.js?v=202612230354">
+  <link rel="modulepreload" href="/heyawake4d/js/palette.js?v=202612230354">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegments2.js">
@@ -118,7 +118,7 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/Line2.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineGeometry.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js">
-  <script type="module" src="/heyawake4d/js/main.js?v=202612230350"></script>
+  <script type="module" src="/heyawake4d/js/main.js?v=202612230354"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -145,6 +145,7 @@
   <div id="view-switch" class="view-switch" role="group">
     <button type="button" data-view-pick="3d" data-i18n="view3dShort" data-i18n-title="to3d" data-no-tip aria-pressed="true">3D</button>
     <button type="button" data-view-pick="slices" data-i18n="viewSlicesShort" data-i18n-title="toSlices" data-no-tip aria-pressed="false">スライス</button>
+    <span id="cellchip" class="cellchip"></span> <!-- phones: where the ringed cell is -->
   </div>
   <script>
     // English readers: the switch gets its English word now, so its width never jumps
