@@ -969,7 +969,7 @@
       seedId = id;
       pz = puzzleFor(id, level); ({ W, H, N } = pz); E = engineFor(W, H);
       if (cur >= N) cur = N - 1;
-      st = new Int8Array(N).fill(UNK); undo = []; redo = []; root.classList.remove('solved'); saved = null; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
+      st = new Int8Array(N).fill(UNK); undo = []; redo = []; if (page && root.classList.contains('solved')) glideNew(() => root.classList.remove('solved')); else root.classList.remove('solved'); saved = null; clearMarks(); say(''); shown = false; endAt = 0; startAt = now();
       // solo play starts right away (no Start cover); only a race waits
       paused = false; pausedAt = startAt; counting = 0; resumed = false;
       root.classList.toggle('paused', paused); root.classList.remove('counting');
@@ -991,15 +991,25 @@
       for (const [i, v] of list) st[i] = v;
     };
     const move = (list) => { change(list, undo); redo = []; };
-    // the New puzzle button makes room for itself: the icons glide there from where they were
-    const makeRoom = (show) => {
-      const at = () => q('.hw-bar [data-act="undo"]').getBoundingClientRect().left, x = at();
-      show();
-      root.style.setProperty('--glide', x - at() + 'px');
+    // the New puzzle button opens like the fit-to-screen icon of 4D Heyawake: its width grows from 0,
+    // so the icons beside it move with it. A width in px is needed for that, only while it moves
+    let glideTimer = 0;
+    const glideNew = (change) => {
+      const b = q('.hw-bar [data-act="fresh"]');
+      b.style.cssText = 'transition: none; width: max-content';
+      root.style.setProperty('--new-w', b.getBoundingClientRect().width + 'px');
+      b.style.width = '';
+      root.classList.add('gliding');
+      void b.offsetWidth; // start from where it is now
+      b.style.transition = '';
+      change();
+      clearTimeout(glideTimer);
+      glideTimer = setTimeout(() => { root.classList.remove('gliding'); root.style.removeProperty('--new-w'); }, 300);
     };
     // back: the solved board of last time, opened again (the New puzzle button is simply there)
     const finish = (back = false) => {
-      makeRoom(() => { root.classList.add('solved'); root.classList.toggle('just-solved', !back); });
+      const show = () => root.classList.add('solved');
+      if (page && !back) glideNew(show); else show();
       endAt = now();
       if (!page) return say(shown ? 'shown' : 'solved', 'ok');
       say(shown ? 'shown' : { key: 'solvedIn', t: fmt(endAt - startAt) }, 'ok');

@@ -265,7 +265,8 @@
     };
     const load = (id = randomSeed(), then) => {
       busy = true; seedId = id;
-      root.classList.add('making'); root.classList.remove('paused', 'counting', 'solved');
+      root.classList.add('making'); root.classList.remove('paused', 'counting');
+      if (root.classList.contains('solved')) glideNew(() => root.classList.remove('solved'));
       paused = false; counting = 0; endAt = 0; startAt = pausedAt = now();
       clearMarks(); say('making');
       make(id, level, (made) => {
@@ -282,14 +283,23 @@
       });
     };
     const solved = () => E.full(st) && !E.breaks(pz, st).length;
-    // the New puzzle button makes room for itself: the icons glide there from where they were
-    const makeRoom = (show) => {
-      const at = () => q('.hw-bar [data-act="undo"]').getBoundingClientRect().left, x = at();
-      show();
-      root.style.setProperty('--glide', x - at() + 'px');
+    // the New puzzle button opens like the fit-to-screen icon of 4D Heyawake: its width grows from 0,
+    // so the icons beside it move with it. A width in px is needed for that, only while it moves
+    let glideTimer = 0;
+    const glideNew = (change) => {
+      const b = q('.hw-bar [data-act="fresh"]');
+      b.style.cssText = 'transition: none; width: max-content';
+      root.style.setProperty('--new-w', b.getBoundingClientRect().width + 'px');
+      b.style.width = '';
+      root.classList.add('gliding');
+      void b.offsetWidth; // start from where it is now
+      b.style.transition = '';
+      change();
+      clearTimeout(glideTimer);
+      glideTimer = setTimeout(() => { root.classList.remove('gliding'); root.style.removeProperty('--new-w'); }, 300);
     };
     // back: the solved board of last time, opened again (the New puzzle button is simply there)
-    const finish = (back = false) => { makeRoom(() => { root.classList.add('solved'); root.classList.toggle('just-solved', !back); }); endAt = now(); q('.hw-result').hidden = mode !== 'race'; say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
+    const finish = (back = false) => { const show = () => root.classList.add('solved'); if (back) show(); else glideNew(show); endAt = now(); q('.hw-result').hidden = mode !== 'race'; say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
     const setMode = (m) => {
       mode = m;
       root.classList.toggle('racing', m !== 'solo');
