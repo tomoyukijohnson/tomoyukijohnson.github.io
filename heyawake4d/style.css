@@ -209,15 +209,6 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .slices-svg { touch-action: none; user-select: none; -webkit-user-select: none; }
 .slices-wrap.zoomed .slices-svg { cursor: grab; }
 .slices-wrap.zoomed .slices-svg:active { cursor: grabbing; }
-/* when zoomed, the diagram fades out at the top and bottom edges instead of
-   being cut off hard under the icons */
-.slices-wrap::before, .slices-wrap::after {
-  content: ''; position: absolute; left: 0; right: 0; height: 28px; z-index: 1;
-  pointer-events: none; opacity: 0; transition: opacity 0.2s;
-}
-.slices-wrap::before { top: 0; background: linear-gradient(var(--space), transparent); }
-.slices-wrap::after { bottom: 0; background: linear-gradient(transparent, var(--space)); }
-.slices-wrap.zoomed::before, .slices-wrap.zoomed::after { opacity: 1; }
 .slices-svg { display: block; width: 100%; height: 100%; overflow: visible; } /* scales to fit, never scrolls; zoomed in, it runs on to the screen edges (the wrap cuts it there) */
 .slices-svg .math { font-family: 'LM Math', 'LM Roman', serif; font-size: 10px; fill: var(--fg); }
 .slices-svg .panel { fill: none; stroke: var(--box); stroke-width: 0.5; }
@@ -228,7 +219,6 @@ body:not([data-view='slices']) .only-slices { display: none; }
   .slices-svg .edge { stroke: var(--edge-d); }
 }
 /* a room with the wrong number of black cells: tinted red, with a red outline */
-.slices-svg .room { transition: fill 0.4s, stroke 0.4s; }
 .slices-svg .room.why { stroke-width: 2.4; }
 .slices-svg .room.bad { fill: color-mix(in srgb, #e01b1b 16%, var(--fill)); stroke: #e01b1b; stroke-width: 1.6; }
 @media (prefers-color-scheme: dark) { .slices-svg .room.bad { fill: color-mix(in srgb, #e01b1b 22%, var(--fill-d)); stroke: #ff5a5a; } }
@@ -247,6 +237,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .slices-svg .cell.over .clue { fill: #e01b1b; }
 /* check marks going away fade out (only then: normal moves stay instant) */
 .marks-fading .slices-svg .disc, .marks-fading .slices-svg .clue { transition: fill 0.5s, stroke 0.5s, stroke-width 0.5s; }
+.marks-fading .slices-svg .room { transition: fill 0.5s, stroke 0.5s, stroke-width 0.5s; }
 .marks-fading .slices-svg .halo { transition: opacity 0.5s, fill 0.5s; }
 .slices-svg .tag rect { fill: #fff; stroke-width: 0.5; }
 .slices-svg .tag text { font-family: 'LM Sans', sans-serif; font-weight: 700; font-size: 6.2px; }
