@@ -29,8 +29,8 @@
 .making .hw-bar .hw-icon { opacity: 0.3; pointer-events: none; }
 
 /* the figures of the rules */
-.dh-fig { gap: 0.8rem 1.4rem; }
-.dh-fig .ex { display: inline-flex; align-items: center; gap: 0.45rem; }
-.dh-fig .mk { width: 17px; height: 17px; flex: none; }
+.dh-fig { gap: 0.8rem 2.4rem; }
+.dh-fig .ex { display: inline-flex; align-items: center; gap: 0.65rem; }
+.dh-fig .mk { width: 16px; height: 16px; flex: none; }
 .dh-fig .op { font-size: 1.3rem; line-height: 1; }
 .dh-fig svg { display: block; max-width: 100%; height: auto; }

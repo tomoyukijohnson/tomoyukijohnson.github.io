@@ -192,8 +192,7 @@
             flex-direction: column;
             align-items: center;
             gap: 0;
-            margin: 0 0 2rem;
-            padding-top: 0.5rem;
+            margin: 1.4rem 0 1.8rem;
             clear: both;
         }
         .fish-tank {
@@ -225,6 +224,8 @@
         .fish-tank-wide {
             max-width: 700px;
             aspect-ratio: 16 / 9;
+            border-radius: 14px;
+            overflow: hidden;
         }
         .fish-tank canvas {
             width: 100% !important;
@@ -296,6 +297,7 @@
             height: 100vh;
             max-width: none;
             aspect-ratio: unset;
+            border-radius: 0;
         }
         .fish-tank-wrap:fullscreen .fish-fullscreen-btn,
         .fish-tank-wrap:-webkit-full-screen .fish-fullscreen-btn,
@@ -342,24 +344,37 @@
                 font-size: 19px;
             }
         }
-        .fish-reset {
-            font-size: 13px;
-            color: #007acc;
-            cursor: pointer;
-            text-decoration: none;
-            background: none;
-            border: none;
-            font-family: inherit;
-            margin: 0;
-            line-height: 1;
-            display: block;
+        /* the chips under a tank, side by side */
+        .fish-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-top: 1rem;
         }
-        .fish-reset:hover {
-            text-decoration: underline;
+        .fish-reset {
+            font: inherit;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: inherit;
+            cursor: pointer;
+            background: none;
+            border: 1px solid #bfc6cc;
+            border-radius: 999px;
+            margin: 0;
+            padding: 0.35rem 1.1rem;
+        }
+        .fish-chips .fish-reset:not(:only-child) {
+            min-width: 9.4em; /* the same width, also when the words change */
+        }
+        @media (hover: hover) {
+            .fish-reset:hover {
+                background: rgba(127, 127, 127, 0.14);
+            }
         }
         @media (prefers-color-scheme: dark) {
             .fish-reset {
-                color: #66b3ff;
+                border-color: #46505a;
             }
         }
     </style>
@@ -406,7 +421,7 @@
         <p style="margin-bottom: 0;" data-l="en" lang="en">This is what happens:</p>
         <div class="fish-diagram">
             <div id="fish-tank" class="fish-tank fish-tank-tall"></div>
-            <button type="button" id="fish-reset" class="fish-reset"><span data-l="ja">リセットする</span><span data-l="en" lang="en">Reset</span></button>
+            <div class="fish-chips"><button type="button" id="fish-reset" class="fish-reset"><span data-l="ja">リセットする</span><span data-l="en" lang="en">Reset</span></button></div>
         </div>
         <p data-l="ja">近づいたが、塊になった気体分子みたいな感じは否めない... 壁にぶつかっているからだろう。壁に近づくときに、離そうとする力を加えよう。</p>
         <p data-l="en" lang="en">Closer, but it still looks like a clump of gas molecules... probably because the fish keep hitting the walls. Let’s add a force that pushes them away as they approach a wall.</p>
@@ -438,13 +453,13 @@
         <p style="margin-bottom: 0;" data-l="en" lang="en">With this in place, it looks like this:</p>
         <div class="fish-diagram">
             <div id="fish-tank-2" class="fish-tank fish-tank-tall"></div>
-            <button type="button" id="fish-reset-2" class="fish-reset"><span data-l="ja">リセットする</span><span data-l="en" lang="en">Reset</span></button>
+            <div class="fish-chips"><button type="button" id="fish-reset-2" class="fish-reset"><span data-l="ja">リセットする</span><span data-l="en" lang="en">Reset</span></button></div>
         </div>
         <p style="margin-bottom: 0;" data-l="ja">試しに、球体の水槽の中にいくつか障害物を置いて実験してみる。</p>
         <p style="margin-bottom: 0;" data-l="en" lang="en">As an experiment, let’s put a few obstacles inside a spherical tank.</p>
         <div class="fish-diagram">
             <div id="fish-tank-3" class="fish-tank fish-tank-square"></div>
-            <button type="button" id="fish-reset-3" class="fish-reset"><span data-l="ja">リセットする</span><span data-l="en" lang="en">Reset</span></button>
+            <div class="fish-chips"><button type="button" id="fish-reset-3" class="fish-reset"><span data-l="ja">リセットする</span><span data-l="en" lang="en">Reset</span></button></div>
         </div>
         <p style="margin-bottom: 0;" data-l="ja">最後に、同じ物理モデルの群れを大きな金魚鉢に移して、群れの中の一匹の視点から泳いでみる。おもちゃのお城や宝箱も置いてみた。上の図で赤い印が付いているのが、下の視点の主だ。その魚から伸びる線が障害物を探すRayで、何かに当たると赤色に変わる。淡く光っているのは、群がる性質で参照している最も近い5匹だ。</p>
         <p style="margin-bottom: 0;" data-l="en" lang="en">Finally, I moved a school with the same physics into a large goldfish bowl and swam along from the point of view of one of its fish. I also added a toy castle and a treasure chest. The fish marked in red in the upper view is the one whose view you see below. The line from that fish is the ray that looks for obstacles; it turns red when it hits something. The faintly glowing fish are the five nearest ones that schooling refers to.</p>
@@ -459,8 +474,10 @@
                 <button type="button" class="fish-fullscreen-btn" aria-label="全画面表示にする" data-en-aria-label="Full screen">⛶</button>
                 <button type="button" class="fish-fullscreen-exit" aria-label="全画面表示を閉じる" data-en-aria-label="Close full screen">✕</button>
             </div>
-            <button type="button" id="fish-track-4" class="fish-reset" style="padding-top: 1rem;"><span data-l="ja">魚を追う</span><span data-l="en" lang="en">Follow a fish</span></button>
-            <button type="button" id="fish-reset-4" class="fish-reset" style="padding-top: 0.35rem;"><span data-l="ja">リセットする</span><span data-l="en" lang="en">Reset</span></button>
+            <div class="fish-chips">
+                <button type="button" id="fish-track-4" class="fish-reset"><span data-l="ja">魚を追う</span><span data-l="en" lang="en">Follow a fish</span></button>
+                <button type="button" id="fish-reset-4" class="fish-reset"><span data-l="ja">リセットする</span><span data-l="en" lang="en">Reset</span></button>
+            </div>
         </div>
         <h2 data-l="ja">視点のガタつきを直す</h2>
         <h2 data-l="en" lang="en">Fixing the shaky view</h2>

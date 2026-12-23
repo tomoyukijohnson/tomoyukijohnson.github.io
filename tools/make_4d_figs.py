@@ -228,8 +228,8 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
     W2 = lx0 + (48 if sw == 1 else 56)
     if mark:
         mxp, myp = W2 + 24, SY0 + (H2 - SY0) / 2
-        els.append(f'<path class="mk" d="M{mxp - 9} {myp - 9} l18 18 M{mxp + 9} {myp - 9} l-18 18"/>' if mark == 'ng'
-                   else f'<path class="mk" d="M{mxp - 11} {myp} l7 7 l15 -16"/>')
+        els.append(f'<path class="mk" d="M{mxp - 7.6} {myp - 7.6} l15.2 15.2 M{mxp + 7.6} {myp - 7.6} l-15.2 15.2"/>' if mark == 'ng'
+                   else f'<path class="mk" d="M{mxp - 8.6} {myp} l5.7 5.7 l11.5 -12.4"/>')
         W2 += 46
     open(OUT + name + '-sl.svg', 'w').write(assemble(els, W2, H2, board, used))
     sizes.append((name + '-sl', round(W2 * SCALE), round(H2 * SCALE)))
@@ -307,7 +307,7 @@ def assemble(els, width, height, board, used):
            '.cl{font-family:FgRoman;text-anchor:middle}.clb{fill:#fff!important}'
            '.lt,.tg text{font-family:FgSans;text-anchor:middle;font-weight:700}.tg text{font-size:10px}.tg rect{stroke-width:1}'
            '.co{font-family:FgRoman;font-size:15px;paint-order:stroke;stroke-width:5px;stroke-linejoin:round;text-anchor:middle}.ld{fill:none;stroke-width:1.3}'
-           '.mk{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sep{stroke-width:1;stroke-dasharray:2 4}'
+           '.mk{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.sep{stroke-width:1;stroke-dasharray:2 4}'
            '.it2{font-family:FgIt;font-size:16px}.ax{fill:none;stroke-width:2.4}'
            + ''.join(f'.a{i}{{stroke:{c};stroke-width:2}}.h{i},.t{i}{{fill:{c}}}' for i, c in enumerate(AXC))
            + base(LIGHT) + ''.join(rooms_css) +

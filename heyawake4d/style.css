@@ -68,7 +68,7 @@ body {
 /* ---- corners ---- */
 /* the corners sit above the 3D | Slices switch (z-index 3), so their menus can drop over it */
 .corner-tl { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 8px; z-index: 5; display: flex; align-items: center; gap: 2px; }
-.corner-tr { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 5; display: flex; align-items: center; gap: 2px; }
+.corner-tr { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 5; display: flex; align-items: center; gap: 2px; min-height: 40px; }
 .timer { font-family: 'LM Roman', var(--serif); font-variant-numeric: tabular-nums; font-size: 0.95rem; margin-right: 4px; }
 
 /* ---- board ---- */
@@ -130,7 +130,7 @@ body {
 body[data-view='slices'] .only-3d, body[data-view='slices'] .axes { display: none; }
 body:not([data-view='slices']) .only-slices { display: none; }
 /* zoom buttons for the slices view: mouse and trackpad only (touch screens pinch) */
-@media (pointer: coarse) { .only-fine { display: none; } }
+@media (pointer: coarse) { .more-menu .menuitem.only-fine { display: none; } }
 /* "fit to screen" appears only while zoomed in: it grows into place (fading in and sliding a little)
    so the centered toolbar widens smoothly instead of jumping */
 #slices-fit { transition: width 0.22s ease, margin 0.22s ease, opacity 0.22s ease, transform 0.22s ease; overflow: hidden; }
@@ -289,7 +289,9 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .f4 img { max-width: 100%; height: auto; }
 @media (min-width: 700px) { .help .f4 { flex-wrap: nowrap; gap: 1rem; } .help .f4 img { min-width: 0; flex: 0 1 auto; } }
 .help .f4 + .f4 { padding-top: 0.7rem; border-top: 1px dashed rgba(127, 127, 127, 0.35); }
-.help .fig-mark { fill: none; stroke: var(--fg); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.help .nobr { white-space: nowrap; }
+.help .mark-i { display: inline-block; width: 0.85em; height: 0.85em; vertical-align: -0.08em; margin: 0; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.help .fig-mark { fill: none; stroke: var(--fg); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .help .fig-arrow { fill: none; stroke: var(--fg); stroke-width: 1; }
 /* controls: the tap cycle, then the buttons (icon | name and what it does), then the rest */
 .help .ctl-lead { margin-bottom: 0.4rem; }
@@ -400,7 +402,7 @@ button, a, input, label { touch-action: manipulation; }
 
 /* ---- 3D | スライス switch, top center ---- */
 .view-switch {
-  position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3;
+  position: fixed; top: calc(9px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 3;
   display: inline-flex; padding: 3px; border: 1px solid var(--fg); border-radius: 999px; background: var(--space);
 }
 .view-switch button {
@@ -420,7 +422,6 @@ button, a, input, label { touch-action: manipulation; }
   .timer.long { font-size: 0.72rem; margin-right: 3px; }
   .level-btn { padding: 0 0.4rem; }
   .level-btn .lv-pre { display: none; }
-  .view-switch { top: calc(9px + env(safe-area-inset-top)); }
   .view-switch button { font-size: 0.84rem; min-width: 0; padding: 0 0.5em; }
   .view-switch button:first-child { padding: 0 0.65em; }
   .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(56px + env(safe-area-inset-top)); bottom: calc(64px + env(safe-area-inset-bottom)); }

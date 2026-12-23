@@ -91,7 +91,7 @@
   <script defer src="../assets/latex-spacing.js?v=23b2b523"></script>
   <script defer src="../assets/tap.js?v=12694300"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=ed4a6b74">
-  <link rel="stylesheet" href="style.css?v=202612231256">
+  <link rel="stylesheet" href="style.css?v=202612231533">
   <script type="importmap">
     {
       "imports": {
@@ -103,14 +103,14 @@
   <!-- fetch the game's parts side by side, not one after the other -->
   <link rel="preload" href="fonts/lm-math.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/latin-modern/lmsans10-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="js/engine.js?v=202612231256">
-  <link rel="modulepreload" href="js/hint.js?v=202612231256">
-  <link rel="modulepreload" href="js/view3d.js?v=202612231256">
-  <link rel="modulepreload" href="js/slices.js?v=202612231256">
-  <link rel="modulepreload" href="js/i18n.js?v=202612231256">
-  <link rel="modulepreload" href="js/figures.js?v=202612231256">
-  <link rel="modulepreload" href="js/seeds.js?v=202612231256">
-  <link rel="modulepreload" href="js/palette.js?v=202612231256">
+  <link rel="modulepreload" href="js/engine.js?v=202612231533">
+  <link rel="modulepreload" href="js/hint.js?v=202612231533">
+  <link rel="modulepreload" href="js/view3d.js?v=202612231533">
+  <link rel="modulepreload" href="js/slices.js?v=202612231533">
+  <link rel="modulepreload" href="js/i18n.js?v=202612231533">
+  <link rel="modulepreload" href="js/figures.js?v=202612231533">
+  <link rel="modulepreload" href="js/seeds.js?v=202612231533">
+  <link rel="modulepreload" href="js/palette.js?v=202612231533">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegments2.js">
@@ -118,7 +118,7 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/Line2.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineGeometry.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js">
-  <script type="module" src="js/main.js?v=202612231256"></script>
+  <script type="module" src="js/main.js?v=202612231533"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -254,7 +254,7 @@
         <span class="fig" data-fig="neighbors"></span><p class="cap">中央のマスと<wbr>隣り合うのは、<wbr>丸で囲んだ<wbr> 8 マス。<wbr>同じパネルの<wbr>上下左右に<wbr>加えて、<wbr>左右のパネル<wbr>（<var>𝑧</var> 方向）と<wbr>上下のパネル<wbr>（<var>𝑤</var> 方向）の<wbr>同じ位置の<wbr>マスも<wbr>隣り合う。<wbr>斜めは<wbr>隣り合わない。</p>
         <h3>ルール</h3>
         <ol class="rules">
-          <li><span class="tag-r">(R1)</span> 黒マス同士は隣り合わない。<span class="fig" data-fig="r1"></span><var>𝑧</var> 方向や <var>𝑤</var> 方向に並ぶ黒マスも隣り合っている（×）。座標が 2 つ以上違えば隣ではない（✓）。<span class="f4"><img loading="lazy" src="../article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) に反する例 (3D)"><img loading="lazy" src="../article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) に反する例 (スライス)"></span><span class="f4"><img loading="lazy" src="../article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) を満たす例 (3D)"><img loading="lazy" src="../article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) を満たす例 (スライス)"></span></li>
+          <li><span class="tag-r">(R1)</span> 黒マス同士は隣り合わない。<span class="fig" data-fig="r1"></span><var>𝑧</var> 方向や <var>𝑤</var> 方向に並ぶ黒マスも隣り合っている<span class="nobr">（<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg>）。</span>座標が 2 つ以上違えば隣ではない<span class="nobr">（<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg>）。</span><span class="f4"><img loading="lazy" src="../article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) に反する例 (3D)"><img loading="lazy" src="../article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) に反する例 (スライス)"></span><span class="f4"><img loading="lazy" src="../article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) を満たす例 (3D)"><img loading="lazy" src="../article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) を満たす例 (スライス)"></span></li>
           <li><span class="tag-r">(R2)</span> 黒でないマス（白マス）は、すべてひとつながりになっていなければならない。
             <ul class="r2-notes">
               <li>「つながる」とは、隣り合う白マスを順にたどって、どの白マスからどの白マスへも行けることである。</li>
@@ -307,7 +307,7 @@
         <span class="fig" data-fig="neighbors"></span><p class="cap"><span class="ph">The 8 circled cells</span> <span class="ph">touch the center cell:</span> <span class="ph">up, down, left and right</span> <span class="ph">in its own panel,</span> <span class="ph">plus the same position</span> <span class="ph">in the panels</span> <span class="ph">to the left and right (<var>𝑧</var>)</span> <span class="ph">and above and below (<var>𝑤</var>).</span> <span class="ph">Diagonal cells</span> <span class="ph">do not touch.</span></p>
         <h3>Rules</h3>
         <ol class="rules">
-          <li><span class="tag-r">(R1)</span> Black cells are never neighbors.<span class="fig" data-fig="r1"></span>Black cells next to each other along <var>𝑧</var> or <var>𝑤</var> are neighbors too (×). Cells that differ in two or more coordinates are not (✓).<span class="f4"><img loading="lazy" src="../article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) broken (3D)"><img loading="lazy" src="../article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) broken (slices)"></span><span class="f4"><img loading="lazy" src="../article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) kept (3D)"><img loading="lazy" src="../article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) kept (slices)"></span></li>
+          <li><span class="tag-r">(R1)</span> Black cells are never neighbors.<span class="fig" data-fig="r1"></span>Black cells next to each other along <var>𝑧</var> or <var>𝑤</var> are neighbors too <span class="nobr">(<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg>).</span> Cells that differ in two or more coordinates are not <span class="nobr">(<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg>).</span><span class="f4"><img loading="lazy" src="../article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) broken (3D)"><img loading="lazy" src="../article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) broken (slices)"></span><span class="f4"><img loading="lazy" src="../article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) kept (3D)"><img loading="lazy" src="../article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) kept (slices)"></span></li>
           <li><span class="tag-r">(R2)</span> All cells that are not black (white cells) must form one connected group.
             <ul class="r2-notes">
               <li>“Connected” means you can walk from any white cell to any other, one step at a time through touching white cells.</li>

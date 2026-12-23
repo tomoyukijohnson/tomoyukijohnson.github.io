@@ -1,6 +1,6 @@
 // Small figures for the help dialog, drawn with the same shapes and classes as
 // the slices view (slices.js), so they look cut out of the game.
-import { darkRoomColors } from './palette.js?v=202612231256';
+import { darkRoomColors } from './palette.js?v=202612231533';
 
 const D = 28.35, CR = 6.5, RPAD = 8.5;
 const ROOMS = {
@@ -16,7 +16,7 @@ const roomStyle = (r) => { const c = ROOMS[r], d = darkRoomColors(c.fill); retur
 function row(rooms, states, { err = [], mark = null } = {}) {
   const n = rooms.length, x0 = 16, y = 18;
   const cx = (k) => x0 + k * D;
-  const width = cx(n - 1) + 16 + (mark ? 30 : 0), height = 36;
+  const width = cx(n - 1) + (mark ? 29.5 : 16), height = 36;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" class="slices-svg fig" viewBox="0 0 ${width} ${height}" width="${width * 1.7}" height="${height * 1.7}" aria-hidden="true">`;
   // room rectangles (one per run of equal ids)
   const runs = [];
@@ -38,10 +38,10 @@ function row(rooms, states, { err = [], mark = null } = {}) {
       `<text x="${tx}" y="${ty + 2.3}" text-anchor="middle" fill="${ROOMS[r].edge}">${r}</text></g>`;
   }
   if (mark) {
-    const mx = cx(n - 1) + 30;
+    const mx = cx(n - 1) + 19.5; // the same marks as in the other games
     s += mark === 'ok'
-      ? `<path class="fig-mark" d="M${mx - 6} ${y} l4 4 l8 -9"/>`
-      : `<path class="fig-mark ng" d="M${mx - 5} ${y - 5} l10 10 M${mx + 5} ${y - 5} l-10 10"/>`;
+      ? `<path class="fig-mark" d="M${mx - 4.1} ${y} l2.8 2.8 l5.5 -6"/>`
+      : `<path class="fig-mark ng" d="M${mx - 3.7} ${y - 3.7} l7.4 7.4 M${mx + 3.7} ${y - 3.7} l-7.4 7.4"/>`;
   }
   return s + '</svg>';
 }
