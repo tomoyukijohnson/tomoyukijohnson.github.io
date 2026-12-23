@@ -188,7 +188,21 @@
       wrap.classList.toggle('on', !!text);
     };
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-    const say = (m, kind = '') => { msg = m && (typeof m === 'string' ? { keys: [m] } : m); msgKind = kind; label(); };
+    // a message stays long enough to read, then fades away together with its marks on the board.
+    // The solved message stays
+    const STAY = ['solved', 'shown', 'solvedIn', 'making'];
+    let fadeTimer = 0;
+    const fadeAway = () => {
+      msgEl.parentElement.classList.add('gone'); board.classList.add('fading');
+      fadeTimer = setTimeout(() => { clearMarks(); draw(); board.classList.remove('fading'); }, 600);
+    };
+    const keepReading = (stays) => {
+      clearTimeout(fadeTimer);
+      msgEl.parentElement.classList.remove('gone'); board.classList.remove('fading');
+      const n = msgEl.textContent.length;
+      if (n && !stays) fadeTimer = setTimeout(fadeAway, Math.min(14000, Math.max(/err|hint/.test(msgKind) ? 6000 : 3500, 2000 + n * (lang() === 'en' ? 80 : 160))));
+    };
+    const say = (m, kind = '') => { msg = m && (typeof m === 'string' ? { keys: [m] } : m); msgKind = kind; label(); keepReading(STAY.includes(msg?.keys?.[0])); };
     const clearMarks = () => { marks = new Set(); bad = [new Set(), new Set()]; why = new Set(); whyRoom = null; trap = []; cutOff = false; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
     clearMarks();
 

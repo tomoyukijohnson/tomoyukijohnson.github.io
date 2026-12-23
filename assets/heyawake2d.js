@@ -932,7 +932,21 @@
       persist();
     };
 
-    const say = (m, kind = '') => { msg = m; msgKind = kind; label(); };
+    // a message stays long enough to read, then fades away together with its marks on the board.
+    // The solved message stays
+    const STAY = ['solved', 'shown', 'solvedIn', 'making'];
+    let fadeTimer = 0;
+    const fadeAway = () => {
+      msgEl.parentElement.classList.add('gone'); board.classList.add('fading');
+      fadeTimer = setTimeout(() => { clearMarks(); draw(); board.classList.remove('fading'); }, 600);
+    };
+    const keepReading = (stays) => {
+      clearTimeout(fadeTimer);
+      msgEl.parentElement.classList.remove('gone'); board.classList.remove('fading');
+      const n = msgEl.textContent.length;
+      if (n && !stays) fadeTimer = setTimeout(fadeAway, Math.min(14000, Math.max(/err|hint/.test(msgKind) ? 6000 : 3500, 2000 + n * (lang() === 'en' ? 80 : 160))));
+    };
+    const say = (m, kind = '') => { msg = m; msgKind = kind; label(); keepReading(STAY.includes(m?.key ?? m)); };
     const clearMarks = () => { marks = new Set(); badRooms = new Set(); why = new Set(); whyRoom = -1; trap = []; cutOff = false; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
     const solvedNow = () => st.every((v) => v !== UNK) && !E.check(pz, st).length;
     // the link to a puzzle carries its level and seed (in English words: plain letters in the address)

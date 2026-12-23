@@ -10,6 +10,7 @@ import {
 } from '../js/engine.js';
 import { createHints } from '../js/hint.js';
 import { countSolutions } from '../js/solver.js';
+import { generate } from '../js/generate.js';
 
 const dir = fileURLToPath(new URL('../puzzles/', import.meta.url));
 const load = (f) => JSON.parse(readFileSync(dir + f, 'utf8'));
@@ -101,11 +102,11 @@ test('R4: an empty board has long runs; runs only count marked-white cells in li
 });
 
 test('R3: too many black cells in a clue room is reported live', () => {
-  const b = createBoard(example);
-  const states = new Uint8Array(b.n).fill(UNKNOWN);
-  const d = b.rooms.findIndex((r) => r.id === 'D'); // clue 0
-  states[b.rooms[d].cells[0]] = BLACK;
-  assert.deepEqual(liveCheck(b, states).overRooms, [d]);
+  const p = structuredClone(example);
+  p.rooms[1].clue = 0;
+  const b = createBoard(p), states = new Uint8Array(b.n).fill(UNKNOWN);
+  states[b.rooms[1].cells[0]] = BLACK;
+  assert.deepEqual(liveCheck(b, states).overRooms, [1]);
 });
 
 test('invalid rooms are rejected', () => {
@@ -183,4 +184,24 @@ test('hints: every step is right, and they solve each puzzle from an empty board
     const h = find(st);
     assert.ok(h.kind === 'wrong' && h.why.length === 1 && h.why[0] === 0);
   }
+});
+
+test('Standard generator: one answer, rooms of many shapes, the same puzzle from the same seed', () => {
+  const make = (seed) => generate({ id: 't', size: [3, 3, 3, 3], keep: 0.25, layout: 'joined', seed, title: {} });
+  for (let seed = 1; seed <= 12; seed++) {
+    const p = make(seed), b = createBoard(p), sol = blackSetOf(b, p.solution);
+    assert.ok(checkSolution(b, (i) => sol.has(i)).ok);
+    assert.equal(countSolutions(b, 2).count, 1);
+    const len = p.rooms.map((r) => r.max.map((v, a) => v - r.min[a] + 1));
+    const alone = len.filter((e) => e[0] * e[1] === 1).reduce((n, e) => n + e[2] * e[3], 0);
+    assert.ok(alone <= 3, 'squares that look alone in a slice: ' + alone);
+    assert.ok(Math.max(...len.map((e) => e[0] * e[1] * e[2] * e[3])) <= 12);
+    assert.deepEqual(make(seed), p);
+  }
+});
+
+test('the answer count gives up at its budget, and says so', () => {
+  const p = JSON.parse(JSON.stringify(example));
+  p.rooms.forEach((r) => { delete r.clue; });
+  assert.equal(countSolutions(createBoard(p), Infinity, 5).count, -1);
 });

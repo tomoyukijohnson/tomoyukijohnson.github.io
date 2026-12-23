@@ -17,6 +17,9 @@
 /* a room with the wrong number: a red outline, and an orange room is also light red inside */
 .dh-o.bad { stroke: var(--err); stroke-width: 3; fill: color-mix(in srgb, var(--err) 22%, var(--room)); }
 .dh-v.bad { stroke: var(--err); stroke-width: 4; }
+/* the message has faded: the marks fade with it (assets/heyawake2d.css has the rest) */
+.fading .dh-o.bad, .fading .dh-o.why { stroke: var(--room-edge); stroke-width: 1.4; fill: var(--room); transition: stroke 0.6s, stroke-width 0.6s, fill 0.6s; }
+.fading .dh-v.bad, .fading .dh-v.why { stroke: var(--violet); stroke-width: 1.8; transition: stroke 0.6s, stroke-width 0.6s; }
 .dh-clue { font-family: 'LM Sans', 'LaTeX Latin', sans-serif; font-weight: 700; font-size: 23px; text-anchor: middle; pointer-events: none; }
 .dh-clue.o { fill: var(--clue-o); }
 .dh-clue.v { fill: var(--clue-v); }

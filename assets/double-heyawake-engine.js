@@ -8,11 +8,12 @@
   const UNK = -1, WHITE = 0, BLACK = 1;
 
   // the levels. trials: how many assumptions the puzzle needs, [least, most], always taking the
-  // shortest contradiction. most: how many the quick solver may use while numbers are taken away
+  // shortest contradiction. most: how many the quick solver may use while numbers are taken away.
+  // numbers: at most this many are shown (two: one orange, one violet)
   const LEVELS = {
     easy: { W: 6, H: 6, room: 6, trials: [0, 0], drop: 0.6, alone: 0.4, i: 0 },
     normal: { W: 7, H: 7, room: 7, trials: [1, 6], most: 3, drop: 1, alone: 0.4, i: 1 },
-    oni: { W: 8, H: 8, room: 8, trials: [22, 99], most: 99, drop: 1, alone: 0.4, i: 2 },
+    oni: { W: 7, H: 7, room: 8, trials: [18, 99], most: 99, numbers: 2, drop: 1, alone: 0.4, i: 2 },
   };
 
   const mulberry32 = (a) => () => {
@@ -352,6 +353,7 @@
           const k = r.clue; r.clue = null;
           if (solves()) { dropped++; left[L]--; } else r.clue = k;
         }
+        if (level.numbers && left[0] + left[1] > level.numbers) continue;
         // 5. the difficulty: how many assumptions, always taking the shortest contradiction
         const rate = solve(pz, { fine: true });
         if (!rate || !full(rate.st) || rate.trials < lo || rate.trials > hi) continue;

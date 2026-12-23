@@ -69,6 +69,7 @@ has a valid solution. The same file also runs under Deno: `deno test --allow-rea
 | field | meaning |
 |---|---|
 | `id` | unique id; also the localStorage key for saved progress |
+| `rev` | optional number: raise it when a puzzle file changes, so progress saved on the old one is not put on the new one |
 | `title` | optional, shown next to the page title |
 | `size` | `[x, y, z, w]` cells per axis, each 1 to 4 (up to 4×4×4×4 = 256 cells) |
 | `rooms[].id` | letter shown on every cell of the room (so rooms are not told apart by color alone) |

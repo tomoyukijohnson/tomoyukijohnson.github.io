@@ -1,12 +1,12 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612230517';
-import { createHints } from './hint.js?v=202612230517';
-import { View3D } from './view3d.js?v=202612230517';
-import { SlicesView } from './slices.js?v=202612230517';
-import { t } from './i18n.js?v=202612230517';
-import { FIGURES } from './figures.js?v=202612230517';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230517';
+} from './engine.js?v=202612230543';
+import { createHints } from './hint.js?v=202612230543';
+import { View3D } from './view3d.js?v=202612230543';
+import { SlicesView } from './slices.js?v=202612230543';
+import { t } from './i18n.js?v=202612230543';
+import { FIGURES } from './figures.js?v=202612230543';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230543';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -98,7 +98,8 @@ async function main() {
       setMessage('generating');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = await makePuzzle({
-        id: `seed-${entry.id}-${seedId}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
+        // the layout is in the id: a board kept from before Standard changed is not put on a new puzzle
+        id: `seed-${entry.id}${entry.gen.layout ? '-' + entry.gen.layout : ''}-${seedId}`, size, ...entry.gen,
         seed: hash(seedId * 7 + list.indexOf(entry) + 1) ^ 0x5EED5EED, title: { ja: 'シード', en: 'Seed' },
       });
       await loadFonts();
@@ -109,10 +110,10 @@ async function main() {
       window.pageDrawn?.(); // the page can appear (assets/steady.js)
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612230517');
+      const { generate } = await import('./generate.js?v=202612230543');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
-        id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
+        id: `race-${slot}-${entry.id}`, size, ...entry.gen,
         seed: hash(slot * 7 + list.indexOf(entry) + 1), title: { ja: '対戦', en: 'Race' },
       });
       await loadFonts();
@@ -135,9 +136,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612230517').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612230543').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612230517', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612230543', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -618,7 +619,8 @@ function fillHelp() {
 
 function start(puzzle, race = null) {
   const board = createBoard(puzzle);
-  const key = `heyawake4d:${board.id}`;
+  // rev: a new number when a puzzle file changes, so a board kept from the old one is not put on it
+  const key = `heyawake4d:${board.id}${puzzle.rev ? '-' + puzzle.rev : ''}`;
 
   const game = {
     states: new Uint8Array(board.n),
@@ -974,12 +976,12 @@ function start(puzzle, race = null) {
     savedBoard = Uint8Array.from(game.states);
     save();
     if (hintMarks) { clearHint(); refresh(false); }
-    setMessages([['saved', {}]], 'ok');
+    setMessages([['saved', {}]], 'ok', 4);
   };
   const loadBoard = () => {
-    if (!savedBoard) { setMessages([['noSave', {}]], ''); return; }
+    if (!savedBoard) { setMessages([['noSave', {}]], '', 4); return; }
     setAll(savedBoard);
-    setMessages([['loaded', {}]], 'ok');
+    setMessages([['loaded', {}]], 'ok', 4);
   };
   $('#save-board').onclick = saveBoard;
   $('#load-board').onclick = loadBoard;
