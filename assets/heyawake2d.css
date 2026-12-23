@@ -248,7 +248,7 @@ html:has(.hw-app) { scroll-behavior: smooth; }
 .hw-topnew { padding: 0.32rem 0.95rem; margin-left: 6px; }
 .hw-lv-seed, .hw-top-lv .hw-levels .hw-race, .hw-top-lv .hw-levels .hw-new { display: none; } /* a computer has these on the page */
 /* a phone: the menu is the levels, then a seed to play, compete, and a new puzzle, one row each */
-@media (max-width: 720px) {
+@media (max-width: 720px), (orientation: landscape) and (min-width: 560px) and (max-height: 520px) and (pointer: coarse) {
   .hw-topnew { display: none; }
   .hw-top-lv .hw-levels { min-width: 14rem; padding: 6px; }
   .hw-top-lv .hw-levels button { padding: 0.6rem 0.8rem; }
@@ -268,3 +268,32 @@ html:has(.hw-app) { scroll-behavior: smooth; }
 /* keyboard shortcuts in the help: only where there is a keyboard and mouse */
 .only-keys { display: none; }
 @media (pointer: fine) { .only-keys { display: list-item; } }
+
+/* a phone on its side: the board in the middle at full height, the seed and messages left of it,
+   the buttons right of it. The top row lies over the two sides */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 520px) and (pointer: coarse) {
+  .hw-app { position: relative; }
+  .hw-app .hw-top { position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+  .hw-app .hw-top > :not(.hw-top-gap) { pointer-events: auto; }
+  .hw-app .hw2d { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(100svh - 12px, 54vw, 100vw - 346px) minmax(0, 1fr); column-gap: 10px; padding: 0 10px; }
+  .hw-app .hw-stage { grid-area: 1 / 2 / 3 / 3; margin: 6px 0; }
+  .hw-app .hw-board { width: calc(100% + 80px); }
+  .hw-app .hw-board svg { padding: 40px; max-width: none; }
+  .hw-app .hw-status { grid-area: 1 / 1; margin: 54px 0 0; }
+  .hw-app .hw-seed { flex-wrap: wrap; justify-content: center; row-gap: 0; }
+  .hw-app .hw-seed-k { flex-basis: 100%; }
+  .hw-app .hw-seed b { white-space: normal; }
+  .hw-app .hw-msgwrap { grid-area: 2 / 1; height: auto; margin-bottom: 38px; position: relative; z-index: 1; }
+  .hw-app .hw-msg .ph { white-space: normal; } /* a phrase longer than the side may break */
+  .hw-app .hw-bar { grid-area: 2 / 3; align-self: end; margin: 0 0 8px; gap: 0; }
+  .hw-app .hw-bar .hw-icon { width: 36px; }
+  .hw-app .hw-bar .hw-sep { margin: 0 3px; }
+  .hw-app .hw-bar .hw-text { order: -2; margin: 0 3px 10px; } /* New puzzle, once solved: a row of its own above the icons */
+  .hw-app .hw-bar::before { content: ''; order: -1; flex: 0 0 100%; }
+  .hw-app .hw-menu { left: auto; right: 0; bottom: 48px; transform: none; animation: none; }
+  .hw-top-lv .hw-levels { max-height: calc(100svh - 58px); box-sizing: border-box; overflow-y: auto; }
+  .hw-top-lv .hw-levels button { padding: 0.45rem 0.8rem; }
+  .hw-top-lv .hw-levels .hw-race { padding: 0.5rem 0.8rem; }
+  .hw-top-lv .hw-levels .hw-new { padding: 0.45rem 0.9rem; }
+  .hw-app .hw-down { position: absolute; left: 10px; bottom: 4px; z-index: 1; }
+}
