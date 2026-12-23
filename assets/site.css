@@ -107,6 +107,15 @@ html a.back-top:focus-visible { outline: 2px solid currentColor; outline-offset:
   html a.back-top, html a.back-top:visited, html a.back-top:hover { color: #fff; } /* black would vanish on the dark page */
 }
 
+/* ---- a page appears in one piece (assets/steady.js): hidden until its fonts,
+   spacing and first pictures are ready; only its background shows ---- */
+html.steady-wait body, html.steady-wait dialog, html.steady-wait ::backdrop { visibility: hidden !important; }
+/* the browser keeps the old page up until this one paints, so its background waits as well */
+html.steady-hold, html.steady-hold body { background: none !important; }
+/* a game board that came after the page was already shown fades in */
+html.steady-late :is(.view3d-canvas, .slices-svg, .hw-board svg) { animation: steady-in 0.3s ease-out; }
+@keyframes steady-in { from { opacity: 0; } }
+
 /* ---- languages (assets/site-lang.js): only the current language is shown ---- */
 html[lang='ja'] [data-l='en'], html[lang='en'] [data-l='ja'] { display: none !important; }
 

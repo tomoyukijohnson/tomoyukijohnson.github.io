@@ -80,13 +80,12 @@
   if (document.readyState !== 'complete') window.addEventListener('load', run);
 
   // Text that scripts add or change later (messages, tooltips, a language
-  // switch, ...) gets the same spacing: changed blocks are re-processed once
-  // per frame. Re-processing is idempotent, so our own insertions settle at once.
+  // switch, ...) gets the same spacing: changed blocks are re-processed right away,
+  // before the browser paints them, so text never shifts a frame later.
+  // Re-processing is idempotent, so our own insertions settle at once.
   const BLOCKS = 'p, li, dt, dd, h1, h2, h3, h4, h5, h6, td, th, figcaption, label, button, caption, blockquote, div, section, body';
   const pending = new Set();
-  let queued = false;
   const flush = () => {
-    queued = false;
     const roots = [...pending].filter((el) => el.isConnected);
     pending.clear();
     // skip roots inside another pending root
@@ -99,6 +98,6 @@
       if (r.type === 'childList' && [...r.addedNodes].every((a) => a.nodeType === 1 && a.classList.contains('xks'))) continue;
       pending.add(n.closest(BLOCKS) || document.body);
     }
-    if (pending.size && !queued) { queued = true; requestAnimationFrame(flush); }
+    if (pending.size) flush();
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 })();

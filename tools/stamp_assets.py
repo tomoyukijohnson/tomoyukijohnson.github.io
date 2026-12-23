@@ -12,6 +12,8 @@ jump while they load:
   - a page with title images gets a small <script data-title-preload> in its
     <head>, which starts downloading the one title the reader will see
     (language: titleJ / titleE, dark mode: …D) before anything else.
+And it puts assets/steady.js into the <head> of every page (inline, before the
+stylesheets), so each page appears in one piece, without text or buttons jumping.
 Nothing to do by hand: name the files titleJ.svg, titleE.svg, titleJD.svg,
 titleED.svg (any subset) next to the article.
 
@@ -45,7 +47,24 @@ def stamped(page, html):
             return m.group(0)
         v = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
         return f'{m.group(1)}{m.group(2)}?v={v}{m.group(3)}'
-    return titled(page, LINK.sub(fix, html))
+    return steady(titled(page, LINK.sub(fix, html)))
+
+
+STEADY = re.compile(r'[ \t]*<!-- the page appears in one piece[^\n]*-->\n[ \t]*<meta name="color-scheme"[^>]*>\n[ \t]*<script data-steady>.*?</script>\n', re.S)
+
+
+def steady(html):
+    """assets/steady.js, without its comments, in front of the first stylesheet"""
+    html = STEADY.sub('', html)
+    m = re.search(r'^([ \t]*)<link rel="stylesheet"', html, re.M)
+    if not m or 'assets/site.css' not in html:
+        return html
+    js = (ROOT / 'assets/steady.js').read_text(encoding='utf-8')
+    js = ' '.join(re.sub(r'(^|\s)//.*', '', line).strip() for line in js.splitlines())
+    js = re.sub(r'\s+', ' ', js).strip()
+    i = m.group(1)
+    return (html[:m.start()] + f'{i}<!-- the page appears in one piece: assets/steady.js, put here by tools/stamp_assets.py -->\n'
+            f'{i}<meta name="color-scheme" content="light dark">\n{i}<script data-steady>{js}</script>\n' + html[m.start():])
 
 
 TITLE_IMG = re.compile(r'<img\b[^>]*\bsrc="(title[^"/]*\.svg)"[^>]*>')

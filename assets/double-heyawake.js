@@ -264,6 +264,7 @@
         say(null);
         then?.();
         draw(); tick();
+        window.pageDrawn?.(); // the page can appear (assets/steady.js)
       });
     };
     const solved = () => E.full(st) && !E.breaks(pz, st).length;
@@ -504,7 +505,7 @@
     const first = params.get('s') !== null ? parseSeed(params.get('s')) : null, old = keep.get();
     const same = old && old.v === 1 && LEVELS[old.level] && Number.isInteger(old.seed) && (first === null || first === old.seed) && (!params.get('d') || params.get('d') === old.level);
     const slot = raceSlot(params);
-    if (slot) startRace(false, slot);
+    if (slot) { startRace(false, slot); window.pageDrawn?.(); }
     else if (same) {
       level = old.level;
       load(old.seed, () => {

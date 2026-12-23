@@ -43,8 +43,9 @@ MOVED = ('<!DOCTYPE html>\n<!-- Made by tools/make_en.py: the English page moved
          '<html lang="en"><head><meta charset="UTF-8"><title>Moved</title>'
          '<meta name="robots" content="noindex"><link rel="canonical" href="{url}">'
          '<meta http-equiv="refresh" content="0; url={to}">'
+         '<meta name="color-scheme" content="light dark"><style>html {{ background: #f9f9f9; }} @media (prefers-color-scheme: dark) {{ html {{ background: #1e1e1e; }} }}</style>'
          '<script>location.replace("{to}" + location.search + location.hash);</script>'
-         '</head><body><p><a href="{to}">{url}</a></p></body></html>\n')
+         '</head><body><noscript><p><a href="{to}">{url}</a></p></noscript></body></html>\n')
 NOTE = '<!-- Made by tools/make_en.py from /{p}index.html: edit that page, not this one. -->\n'
 
 

@@ -940,6 +940,7 @@
         history.replaceState(null, '', urlFor(false));
       }
       draw();
+      if (page) window.pageDrawn?.(); // the page can appear (assets/steady.js)
     };
     // making a hard puzzle takes a moment: say so first
     const load = (id, then) => {
@@ -1240,7 +1241,7 @@
     const fits = old && old.v === 1 && LEVELS[old.level] && Number.isInteger(old.seed) && !params.get('race') &&
       (first === null ? !(page && params.get('d') && dParam !== old.level) : first === old.seed && (!params.get('d') || dParam === old.level));
     const slot = page ? raceSlot(params) : 0;
-    if (slot) startRace(false, slot);
+    if (slot) { startRace(false, slot); window.pageDrawn?.(); }
     else if (fits) {
       level = old.level;
       restoring = true;

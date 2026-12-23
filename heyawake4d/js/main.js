@@ -1,12 +1,12 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612230309';
-import { createHints } from './hint.js?v=202612230309';
-import { View3D } from './view3d.js?v=202612230309';
-import { SlicesView } from './slices.js?v=202612230309';
-import { t } from './i18n.js?v=202612230309';
-import { FIGURES } from './figures.js?v=202612230309';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230309';
+} from './engine.js?v=202612230329';
+import { createHints } from './hint.js?v=202612230329';
+import { View3D } from './view3d.js?v=202612230329';
+import { SlicesView } from './slices.js?v=202612230329';
+import { t } from './i18n.js?v=202612230329';
+import { FIGURES } from './figures.js?v=202612230329';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230329';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -26,7 +26,13 @@ if (!['ja', 'en'].includes(lang)) lang = 'en';
 const GROUP_COLORS = ['#ff7f0e', '#9467bd', '#17becf', '#e377c2', '#8c564b', '#bcbd22'];
 const coarse = window.matchMedia('(pointer: coarse)').matches;
 
-async function fetchJSON(url) {
+const early = new Map(); // files asked for ahead of time
+function fetchJSON(url) {
+  const p = early.get(url) || getJSON(url);
+  early.delete(url);
+  return p;
+}
+async function getJSON(url) {
   // from this file's folder, so the English address (/en/heyawake4d/) finds the same puzzles
   const r = await fetch(new URL('../' + url, import.meta.url), { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
@@ -52,6 +58,13 @@ document.addEventListener('touchmove', (e) => {
 }, { passive: false });
 
 async function main() {
+  // the list and (most likely) the puzzle played last, side by side rather than one after the other
+  const likely = params.get('p') || store.get('heyawake4d:puzzle') || 'nyumon-2222';
+  for (const f of ['index', ...(/^[\w-]+$/.test(likely) && !params.get('race') && !params.get('s') && !store.get('heyawake4d:seed:' + likely) ? [likely] : [])]) {
+    const p = getJSON(`puzzles/${f}.json`);
+    p.catch(() => {}); // reported where it is used
+    early.set(`puzzles/${f}.json`, p);
+  }
   setupTooltips();
   setupSeedDialog();
   fillHelp();
@@ -93,9 +106,10 @@ async function main() {
       start(puzzle);
     } else if (race) {
       const cover = raceCover(race);
+      window.pageDrawn?.(); // the page can appear (assets/steady.js)
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612230309');
+      const { generate } = await import('./generate.js?v=202612230329');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -109,9 +123,11 @@ async function main() {
       await loadFonts();
       start(puzzle);
     }
+    window.pageDrawn?.();
   } catch (e) {
     console.error(e);
     setMessage('loadError', { e: e.message }, 'err');
+    window.pageDrawn?.();
   }
 }
 
@@ -119,9 +135,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612230309').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612230329').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612230309', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612230329', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
