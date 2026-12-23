@@ -4,7 +4,7 @@
 //   1. split the board into rectangular rooms,
 //   2. place black cells (never touching, white cells all connected, no white run across 3 rooms),
 //   3. give the rooms their numbers, then drop numbers while the puzzle can still be solved by
-//      sure deductions (simple rules; on the hard level also one assumption at a time). Solving
+//      sure deductions (simple rules; on the normal level also a few short assumptions). Solving
 //      by sure deductions only means the solution is also the only one.
 // The same seed and level give the same puzzle on every device.
 // Put <div data-heyawake2d></div> in a page (data-heyawake2d="page" for the full game),
@@ -14,10 +14,11 @@
   const D = 40, PAD = 20, CR = 13, RPAD = 15, M = 8; // whole numbers: a 6 x 6 board is 256 x 256
   const NS = 'http://www.w3.org/2000/svg';
 
-  // the levels: board size, how many numbers may go, and whether one assumption at a time is allowed
+  // the levels: board size, how many numbers may go, and whether solving may take assumptions
   const LEVELS = {
     easy: { W: 6, H: 6, drop: 1 / 3, trial: false, i: 0 },
-    normal: { W: 8, H: 8, drop: 1, trial: true, i: 2 },
+    // it takes 1 to `most` assumptions, and each contradiction shows within `deep` cells
+    normal: { W: 7, H: 7, drop: 1, trial: true, most: 6, deep: 12, i: 2 },
     // 鬼: as many numbers removed as the answer allows, bigger rooms, and it cannot be solved
     // with one assumption at a time: somewhere it needs an assumption inside an assumption
     oni: { W: 8, H: 8, oni: true, room: 9, i: 3 },
@@ -160,6 +161,28 @@
       }
     }
     if (st.every((v) => v !== UNK) && check(pz, st).length) return null;
+    return { st };
+  }
+  // the normal level: solved with a few short assumptions? Always takes the one whose
+  // contradiction shows soonest, as a player would; null when it needs more than level.most
+  function fewTrials(pz, from, level) {
+    let st = from;
+    for (let used = 0; st.some((v) => v === UNK); used++) {
+      if (used >= level.most) return null;
+      let best = -1, to = 0, len = level.deep + 1;
+      for (let i = 0; i < N; i++) if (st[i] === UNK) for (const v of [BLACK, WHITE]) {
+        const t = Int8Array.from(st); t[i] = v;
+        if (propagate(pz, t)) continue;
+        let d = 0;
+        for (let c = 0; c < N; c++) if (t[c] !== st[c]) d++;
+        if (d < len) { len = d; best = i; to = v === BLACK ? WHITE : BLACK; }
+      }
+      if (best < 0) return null;
+      const u = Int8Array.from(st); u[best] = to;
+      const r = propagate(pz, u);
+      if (!r) return null;
+      st = r.st;
+    }
     return { st };
   }
   // how many answers (up to 2): the simple rules, then try both colors of an undecided cell
@@ -314,12 +337,12 @@
         if (dropped >= Math.floor(rooms.length * level.drop)) break;
         const k = r.clue; r.clue = null;
         let res = solve(pz); // the simple rules first: much faster
-        if (level.trial && res && res.st.some((v) => v === UNK)) res = solve(pz, true, res.st);
+        if (level.trial && res && res.st.some((v) => v === UNK)) res = fewTrials(pz, res.st, level);
         if (res && res.st.every((v, i) => v === st[i])) dropped++;
         else r.clue = k;
       }
-      // the hard level needs at least one assumption
-      if (level.trial && tries < 8 && solve(pz).st.every((v) => v !== UNK)) continue;
+      // the normal level needs at least one assumption
+      if (level.trial && solve(pz).st.every((v) => v !== UNK)) continue;
       return { ...pz, W, H, N, solution: st };
     }
     return null;
@@ -936,7 +959,7 @@
       paused = false; pausedAt = startAt; counting = 0; resumed = false;
       root.classList.toggle('paused', paused); root.classList.remove('counting');
       if (page) {
-        el.style.setProperty('--hw-max', `${W === 6 ? 360 : 440}px`);
+        el.style.setProperty('--hw-max', `${{ 6: 360, 7: 400 }[W] || 440}px`);
         history.replaceState(null, '', urlFor(false));
       }
       draw();

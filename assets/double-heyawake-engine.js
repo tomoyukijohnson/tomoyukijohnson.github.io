@@ -11,7 +11,7 @@
   // shortest contradiction. most: how many the quick solver may use while numbers are taken away
   const LEVELS = {
     easy: { W: 6, H: 6, room: 6, trials: [0, 0], drop: 0.6, alone: 0.4, i: 0 },
-    normal: { W: 8, H: 8, room: 8, trials: [1, 6], most: 3, drop: 1, alone: 0.4, i: 1 },
+    normal: { W: 7, H: 7, room: 7, trials: [1, 6], most: 3, drop: 1, alone: 0.4, i: 1 },
     oni: { W: 8, H: 8, room: 8, trials: [22, 99], most: 99, drop: 1, alone: 0.4, i: 2 },
   };
 
