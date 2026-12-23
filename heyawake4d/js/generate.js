@@ -3,15 +3,9 @@
 // Same steps as tools/make-puzzle.mjs: random box-shaped rooms, a random valid set of
 // black cells (R1, R2, R4), every room numbered, then numbers removed one at a time
 // while the solution stays unique and at least `keep` of the rooms keep theirs.
-import { createBoard, checkSolution } from './engine.js?v=202612230359';
-import { countSolutions } from './solver.js?v=202612230359';
-
-const PALETTE = [
-  ['#FFB2FF', '#9E189E'], ['#B2FFCC', '#189E45'], ['#B2E5FF', '#18719E'], ['#FFE6B2', '#9E7118'],
-  ['#CCB2FF', '#45189E'], ['#FFB2B2', '#9E1818'], ['#E6FFB2', '#719E18'], ['#B2FFFF', '#189E9E'],
-  ['#FFCCB2', '#9E4518'], ['#B2B2FF', '#18189E'], ['#FFFFB2', '#9E9E18'], ['#FFB2CC', '#9E1845'],
-  ['#B2FFE5', '#189E71'], ['#E6B2FF', '#71189E'], ['#CCFFB2', '#459E18'], ['#B2CCFF', '#18459E'],
-];
+import { createBoard, checkSolution } from './engine.js?v=202612230449';
+import { countSolutions } from './solver.js?v=202612230449';
+import { colorRooms } from './palette.js?v=202612230449';
 
 export function generate({ id, size, keep, seed, maxVol, title }) {
   let s = seed | 0 || 1;
@@ -47,7 +41,6 @@ export function generate({ id, size, keep, seed, maxVol, title }) {
     if (boxes.length > 26) return null;
     const rooms = boxes.map((b, k) => ({
       id: String.fromCharCode(65 + k), min: b.min.map((v) => v + 1), max: b.max.map((v) => v + 1),
-      fill: PALETTE[k % PALETTE.length][0], edge: PALETTE[k % PALETTE.length][1],
     }));
     const board = createBoard({ id, size, rooms });
     const black = new Set(), isBlack = (i) => black.has(i);
@@ -80,7 +73,7 @@ export function generate({ id, size, keep, seed, maxVol, title }) {
     }
     rooms.forEach((r, k) => { if (board.rooms[k].clue !== null) r.clue = board.rooms[k].clue; });
     const solution = [...black].sort((a, b) => a - b).map((i) => board.coords[i].map((v) => v + 1));
-    return { id, title, size, rooms, solution };
+    return { id, title, size, rooms: colorRooms(rooms), solution };
   };
 
   for (let t = 0; t < 5000; t++) { const p = attempt(); if (p) return p; }

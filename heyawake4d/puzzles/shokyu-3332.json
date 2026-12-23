@@ -10,139 +10,139 @@
       "id": "A",
       "min": [1, 1, 1, 1],
       "max": [2, 3, 1, 1],
-      "fill": "#B2FFCC",
-      "edge": "#189E45"
+      "fill": "#E9B3FF",
+      "edge": "#77189E"
     },
     {
       "id": "B",
       "min": [3, 1, 1, 1],
       "max": [3, 3, 1, 1],
-      "fill": "#FFB2FF",
-      "edge": "#9E189E",
+      "fill": "#F2FFB3",
+      "edge": "#879E18",
       "clue": 0
     },
     {
       "id": "C",
       "min": [1, 1, 2, 1],
       "max": [1, 1, 2, 1],
-      "fill": "#FFFFB2",
-      "edge": "#9E9E18",
+      "fill": "#B3FFF9",
+      "edge": "#189E93",
       "clue": 1
     },
     {
       "id": "D",
       "min": [2, 1, 2, 1],
       "max": [2, 1, 2, 1],
-      "fill": "#E6FFB2",
-      "edge": "#719E18"
+      "fill": "#FFE0B3",
+      "edge": "#9E6718"
     },
     {
       "id": "E",
       "min": [3, 1, 2, 1],
       "max": [3, 3, 3, 1],
-      "fill": "#FFE6B2",
-      "edge": "#9E7118"
+      "fill": "#B3CCFF",
+      "edge": "#18449E"
     },
     {
       "id": "F",
       "min": [1, 2, 2, 1],
       "max": [1, 2, 2, 1],
-      "fill": "#B2B2FF",
-      "edge": "#18189E",
+      "fill": "#FFB3B3",
+      "edge": "#9E1818",
       "clue": 0
     },
     {
       "id": "G",
       "min": [2, 2, 2, 1],
       "max": [2, 3, 2, 1],
-      "fill": "#FFB2B2",
-      "edge": "#9E1818",
+      "fill": "#B3FFD4",
+      "edge": "#189E52",
       "clue": 1
     },
     {
       "id": "H",
       "min": [1, 3, 2, 1],
       "max": [1, 3, 2, 1],
-      "fill": "#FFCCB2",
-      "edge": "#9E4518",
+      "fill": "#FFE0B3",
+      "edge": "#9E6718",
       "clue": 1
     },
     {
       "id": "I",
       "min": [1, 1, 3, 1],
       "max": [1, 3, 3, 1],
-      "fill": "#B2FFFF",
-      "edge": "#189E9E"
+      "fill": "#B3DFFF",
+      "edge": "#18669E"
     },
     {
       "id": "J",
       "min": [2, 1, 3, 1],
       "max": [2, 3, 3, 1],
-      "fill": "#CCB2FF",
-      "edge": "#45189E",
+      "fill": "#FFB3D7",
+      "edge": "#9E1858",
       "clue": 0
     },
     {
       "id": "K",
       "min": [1, 1, 1, 2],
       "max": [1, 3, 1, 2],
-      "fill": "#B2CCFF",
-      "edge": "#18459E",
+      "fill": "#C6FFB3",
+      "edge": "#3A9E18",
       "clue": 2
     },
     {
       "id": "L",
       "min": [2, 1, 1, 2],
       "max": [3, 1, 1, 2],
-      "fill": "#CCFFB2",
-      "edge": "#459E18",
+      "fill": "#B3DFFF",
+      "edge": "#18669E",
       "clue": 1
     },
     {
       "id": "M",
       "min": [2, 2, 1, 2],
       "max": [3, 2, 1, 2],
-      "fill": "#E6B2FF",
-      "edge": "#71189E",
+      "fill": "#FFCBB3",
+      "edge": "#9E4218",
       "clue": 1
     },
     {
       "id": "N",
       "min": [2, 3, 1, 2],
       "max": [2, 3, 1, 2],
-      "fill": "#B2FFE5",
-      "edge": "#189E71",
+      "fill": "#B3F0FF",
+      "edge": "#18849E",
       "clue": 0
     },
     {
       "id": "O",
       "min": [3, 3, 1, 2],
       "max": [3, 3, 1, 2],
-      "fill": "#FFB2CC",
-      "edge": "#9E1845",
+      "fill": "#CDB3FF",
+      "edge": "#46189E",
       "clue": 1
     },
     {
       "id": "P",
       "min": [1, 1, 2, 2],
       "max": [1, 3, 3, 2],
-      "fill": "#B2E5FF",
-      "edge": "#18719E",
+      "fill": "#B3B8FF",
+      "edge": "#18219E",
       "clue": 0
     },
     {
       "id": "Q",
       "min": [2, 1, 2, 2],
       "max": [3, 3, 2, 2],
-      "fill": "#B2FFCC",
-      "edge": "#189E45"
+      "fill": "#FFB3F7",
+      "edge": "#9E1890"
     },
     {
       "id": "R",
       "min": [2, 1, 3, 2],
       "max": [3, 3, 3, 2],
-      "fill": "#FFB2FF",
-      "edge": "#9E189E",
+      "fill": "#FFF4B3",
+      "edge": "#9E8B18",
       "clue": 2
     }
   ],

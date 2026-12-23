@@ -11,6 +11,7 @@
 // solution stays unique and at least `keep` of the rooms are still numbered.
 import { createBoard, checkSolution } from '../js/engine.js';
 import { countSolutions } from '../js/solver.js';
+import { colorRooms } from '../js/palette.js';
 
 const args = typeof Deno !== 'undefined' ? Deno.args : process.argv.slice(2);
 const [id, sizeArg, keepArg, seedArg, titleJa, titleEn, maxVolArg] = args;
@@ -25,13 +26,6 @@ const rand = () => { // mulberry32: small, fast, reproducible for a given seed
 };
 const pick = (a) => a[Math.floor(rand() * a.length)];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-const PALETTE = [
-  ['#FFB2FF', '#9E189E'], ['#B2FFCC', '#189E45'], ['#B2E5FF', '#18719E'], ['#FFE6B2', '#9E7118'],
-  ['#CCB2FF', '#45189E'], ['#FFB2B2', '#9E1818'], ['#E6FFB2', '#719E18'], ['#B2FFFF', '#189E9E'],
-  ['#FFCCB2', '#9E4518'], ['#B2B2FF', '#18189E'], ['#FFFFB2', '#9E9E18'], ['#FFB2CC', '#9E1845'],
-  ['#B2FFE5', '#189E71'], ['#E6B2FF', '#71189E'], ['#CCFFB2', '#459E18'], ['#B2CCFF', '#18459E'],
-];
 
 // rooms: split boxes until each is small (1 to maxVol cells)
 function makeRooms(maxVol) {
@@ -57,7 +51,6 @@ function attempt(maxVol) {
   boxes.sort((a, b) => a.min[3] - b.min[3] || a.min[2] - b.min[2] || a.min[1] - b.min[1] || a.min[0] - b.min[0]);
   const rooms = boxes.map((b, k) => ({
     id: String.fromCharCode(65 + k), min: b.min.map((v) => v + 1), max: b.max.map((v) => v + 1),
-    fill: PALETTE[k % PALETTE.length][0], edge: PALETTE[k % PALETTE.length][1],
   }));
   if (rooms.length > 26) return null;
   const board = createBoard({ id, size, rooms });
@@ -90,7 +83,7 @@ function attempt(maxVol) {
   }
   rooms.forEach((r, k) => { if (board.rooms[k].clue !== null) r.clue = board.rooms[k].clue; });
   const solution = [...black].sort((a, b) => a - b).map((i) => board.coords[i].map((v) => v + 1));
-  return { id, title: { ja: titleJa, en: titleEn }, size, rooms, solution };
+  return { id, title: { ja: titleJa, en: titleEn }, size, rooms: colorRooms(rooms), solution };
 }
 
 // rooms are at most this many cells (optional last argument)
