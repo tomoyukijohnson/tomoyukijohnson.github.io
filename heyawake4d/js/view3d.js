@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612230226';
+import { BLACK, WHITE } from './engine.js?v=202612230231';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -780,6 +780,7 @@ export class View3D {
     const aspect = this.aspect || 1;
     this.camera.zoom = Math.min((V * aspect) / halfW, V / halfH) * 0.95;
     this.camera.updateProjectionMatrix();
+    this.fitZoom = this.camera.zoom;
     this.controls.minZoom = this.camera.zoom * 0.5;
     this.controls.maxZoom = this.camera.zoom * 8;
     this.controls.update();
@@ -836,14 +837,20 @@ export class View3D {
     });
   }
 
-  // tells opts.onLost(true) once no cell has been on screen for a moment (panned or
-  // zoomed away), and opts.onLost(false) as soon as one is back
+  // tells opts.onLost('off') once no cell has been on screen for a moment (panned or zoomed
+  // away), opts.onLost('far') once the board is too small to read, and opts.onLost(null) as
+  // soon as it can be seen again. Only when a reset would really help: 'far' compares with
+  // the size a reset gives, so a big board on a small phone does not count by itself
   checkOnScreen() {
     const v = new THREE.Vector3();
     const on = this.sprites.some((s) => { v.copy(s.position).project(this.camera); return Math.abs(v.x) < 1 && Math.abs(v.y) < 1; });
+    const cell = 2 * R * this.renderer.domElement.clientHeight * this.camera.zoom / (this.camera.top - this.camera.bottom); // px across
+    const part = this.camera.zoom / this.fitZoom;
+    const lost = !on ? 'off' : part < 0.6 || (part < 0.8 && cell < 14) ? 'far' : null;
+    if (lost === this.lostNext) return; // already told, or waiting to (redraws must not restart the wait)
+    this.lostNext = lost;
     clearTimeout(this.lostTimer);
-    if (on) { if (this.lost) { this.lost = false; this.h.onLost?.(false); } return; }
-    if (!this.lost) this.lostTimer = setTimeout(() => { this.lost = true; this.h.onLost?.(true); }, 700);
+    if (lost) this.lostTimer = setTimeout(() => this.h.onLost?.(lost), 700); else this.h.onLost?.(null);
   }
 
   // disc size shrinks with depth inside each cube (front 100%, back 80%), as in the diagram
