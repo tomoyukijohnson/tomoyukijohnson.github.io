@@ -69,7 +69,7 @@ body {
 /* the corners sit above the 3D | Slices switch (z-index 3), so their menus can drop over it */
 .corner-tl { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 8px; z-index: 5; display: flex; align-items: center; gap: 2px; }
 .corner-tr { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 5; display: flex; align-items: center; gap: 2px; }
-.timer { font-family: 'LM Roman', var(--serif); font-variant-numeric: tabular-nums; font-size: 0.95rem; margin-right: 6px; }
+.timer { font-family: 'LM Roman', var(--serif); font-variant-numeric: tabular-nums; font-size: 0.95rem; margin-right: 10px; }
 
 /* ---- board ---- */
 .stage-wrap { position: fixed; top: 56px; bottom: 64px; left: 0; right: 0; }
@@ -418,8 +418,9 @@ button, a, input, label { touch-action: manipulation; }
   .corner-tl { left: 4px; gap: 0; }
   .corner-tr { right: 4px; gap: 0; }
   .corner-tl .iconbtn, .corner-tr .iconbtn { width: 34px; }
-  .timer { font-size: 0.9rem; margin-right: 3px; }
-  .timer.long { font-size: 0.72rem; }
+  .timer { font-size: 0.9rem; margin-right: 8px; }
+  .timer.mid { font-size: 0.8rem; margin-right: 7px; }
+  .timer.long { font-size: 0.72rem; margin-right: 5px; }
   .level-btn { padding: 0 0.4rem; }
   .level-btn .lv-pre { display: none; }
   .view-switch { top: calc(9px + env(safe-area-inset-top)); }
