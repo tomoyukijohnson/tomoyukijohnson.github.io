@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612221416';
-import { View3D } from './view3d.js?v=202612221416';
-import { SlicesView } from './slices.js?v=202612221416';
-import { t } from './i18n.js?v=202612221416';
-import { FIGURES } from './figures.js?v=202612221416';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612221416';
+} from './engine.js?v=202612230206';
+import { View3D } from './view3d.js?v=202612230206';
+import { SlicesView } from './slices.js?v=202612230206';
+import { t } from './i18n.js?v=202612230206';
+import { FIGURES } from './figures.js?v=202612230206';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230206';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -94,7 +94,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612221416');
+      const { generate } = await import('./generate.js?v=202612230206');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -118,9 +118,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612221416').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612230206').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612221416', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612230206', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -420,25 +420,20 @@ function setupLevels(list, current, race, seedId = null) {
           }
         };
         box.append(cur);
+      } else {
+        const k = document.createElement('span');
+        k.className = 'seed-k';
+        k.textContent = t(lang, 'seedK');
+        box.append(k);
       }
-      const chips = document.createElement('div');
-      chips.className = 'seed-chips';
-      const nb = document.createElement('button');
-      nb.type = 'button';
-      nb.className = 'seed-chip seed-new';
-      nb.setAttribute('role', 'menuitem');
-      nb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span></span>';
-      nb.querySelector('span').textContent = t(lang, 'seedNew');
-      nb.onclick = () => { location.href = seedURL(current, randomSeed()); };
       const tb = document.createElement('button');
       tb.type = 'button';
-      tb.className = 'seed-chip seed-type';
+      tb.className = 'seed-chip';
       tb.setAttribute('role', 'menuitem');
-      tb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg><span></span>';
-      tb.querySelector('span').textContent = t(lang, 'seedType');
+      tb.setAttribute('aria-label', t(lang, 'seedType'));
+      tb.textContent = t(lang, 'seedPlay');
       tb.onclick = () => { open(false); openSeedDialog(current); };
-      chips.append(nb, tb);
-      box.append(chips);
+      box.append(tb);
       menu.append(box);
     }
     if (current.gen) {
@@ -453,8 +448,19 @@ function setupLevels(list, current, race, seedId = null) {
       b.querySelector('small').textContent = t(lang, 'raceMenuNote');
       b.onclick = () => { location.href = raceURL(Math.ceil((now() + 8000) / 30000), current, true); };
       menu.append(b);
+      // a new puzzle: the last row on a phone; on a computer it is beside the level instead (#new-btn)
+      const nb = document.createElement('button');
+      nb.type = 'button';
+      nb.className = 'seed-new';
+      nb.setAttribute('role', 'menuitem');
+      nb.textContent = t(lang, 'seedNew');
+      nb.onclick = newPuzzle;
+      menu.append(nb);
     }
   };
+  const newPuzzle = () => { location.href = seedURL(current, randomSeed()); };
+  $('#new-btn').onclick = newPuzzle;
+  $('#new-btn').hidden = !!race || !current.gen;
   const open = (o) => { menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
   btn.onclick = (ev) => { ev.stopPropagation(); if (menu.hidden) renderLevels(); open(menu.hidden); };
   document.addEventListener('pointerdown', (ev) => { if (!menu.hidden && !menu.contains(ev.target) && !btn.contains(ev.target)) open(false); });

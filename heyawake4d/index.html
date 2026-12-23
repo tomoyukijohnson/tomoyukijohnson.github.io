@@ -87,7 +87,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=c99f89fa"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=54d66c6c">
-  <link rel="stylesheet" href="style.css?v=202612221416">
+  <link rel="stylesheet" href="style.css?v=202612230206">
   <script type="importmap">
     {
       "imports": {
@@ -96,7 +96,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612221416"></script>
+  <script type="module" src="js/main.js?v=202612230206"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -107,6 +107,7 @@
       <button id="level-btn" type="button" class="level-btn" data-i18n-title="level" data-no-tip aria-haspopup="menu" aria-expanded="false"></button>
       <div id="level-menu" class="lang-menu level-menu" role="menu" hidden></div>
     </div>
+    <button id="new-btn" type="button" class="new-btn" data-i18n="seedNew" data-no-tip>新しい問題</button>
     <script>
       // the level's name now, before the scripts load, so the button never starts empty and jumps
       (function () {
@@ -255,7 +256,7 @@
           <li>スライス表示では<span class="only-touch">ピンチで拡大縮小、ドラッグで移動</span><span class="only-mouse">ホイールか拡大・縮小ボタンで拡大縮小、ドラッグで移動</span>。</li>
           <li class="only-mouse">スライス表示では、矢印キーでマスを選び、スペースキーで色を変えられる。カーソルを乗せたマスもスペースキーで変わる。</li>
           <li>左上のレベル（入門・初級・標準）でパズルを選ぶ。</li>
-          <li>同じメニューの「新しい問題」で、シード（「あかい ねこ 42」のような言葉と数字）から新しい問題が作られる。シードを入れれば、ほかの人と同じ問題で遊べる。</li>
+          <li>「新しい問題」を押すと、シード（「あかい ねこ 42」のような言葉と数字）から新しい問題が作られる。レベルのメニューの「シード」に入れれば、ほかの人と同じ問題で遊べる。</li>
         </ul>
       </section>
       <section data-lang="en">
@@ -307,7 +308,7 @@
           <li>In the slices view, <span class="only-touch">pinch to zoom and drag to move</span><span class="only-mouse">scroll or use the zoom buttons to zoom, and drag to move</span>.</li>
           <li class="only-mouse">In the slices view, the arrow keys pick a cell and Space changes it. Space also changes the cell under the pointer.</li>
           <li>Choose a puzzle with the level menu at the top left (Beginner, Easy, Standard).</li>
-          <li>“New puzzle” in the same menu makes a new one from a seed (words and a number, like “red cat 42”). Type in a seed to play the same puzzle as someone else.</li>
+          <li>“New puzzle” makes a new one from a seed (words and a number, like “red cat 42”). Type one in under “Seed” in the level menu to play the same puzzle as someone else.</li>
         </ul>
       </section>
       <button id="help-close" type="button" class="iconbtn help-close" data-i18n-title="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>

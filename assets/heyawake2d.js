@@ -679,6 +679,25 @@
   const clockText = (ms) => new Date(ms - clockOffset).toTimeString().slice(0, 8);
   const LINK = '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/>';
 
+  // the rest of the level menu on a phone: play a seed, compete, a new puzzle. On a computer
+  // these are in the page itself, and the new puzzle button sits beside the level
+  const menuRows = (race) => '<div class="hw-lv-seed"><span></span><button type="button" class="hw-lv-play"></button></div>' +
+    (race ? '<button type="button" class="hw-race hw-lv-race" data-act="race"></button>' : '') + '<button type="button" class="hw-new" data-act="fresh"></button>';
+  const setupMenuRows = () => {
+    const top = document.querySelector('.hw-top-lv');
+    top.insertAdjacentHTML('afterend', '<button type="button" class="hw-new hw-topnew" data-act="fresh"></button>');
+    // to the seed boxes below the game; the focus comes first, inside the tap, so the keyboard opens
+    top.querySelector('.hw-lv-play').addEventListener('click', () => {
+      const code = document.querySelector('.hw-code');
+      code.querySelector('input').focus({ preventScroll: true });
+      code.scrollIntoView({ block: 'center' });
+    });
+  };
+  const labelMenuRows = (t) => {
+    document.querySelector('.hw-lv-seed span').textContent = t.seedK;
+    document.querySelector('.hw-lv-play').textContent = t.go;
+  };
+
   function run(el) {
     const page = el.dataset.heyawake2d === 'page';
     const params = new URLSearchParams(location.search);
@@ -711,7 +730,7 @@
     // things up (and set state classes) on the whole page
     const root = page ? document.body : el;
     el.innerHTML =
-      (page ? '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + '<button type="button" class="hw-new" data-act="fresh"></button></div>' +
+      (page ? '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + menuRows(true) + '</div>' +
         `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span></div>` : '') +
       '<div class="hw-stage"><div class="hw-board"></div>' +
       // a new puzzle stays blurred until Start: the timer starts with it
@@ -735,6 +754,7 @@
         btn.type = 'button'; btn.className = 'hw-lv-btn'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
         btn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
         put('.hw-top-lv', btn); put('.hw-top-lv', lv);
+        setupMenuRows();
         const close = () => { lv.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
         btn.addEventListener('click', (e) => { e.stopPropagation(); const o = !lv.classList.contains('open'); lv.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); });
         lv.addEventListener('click', close);
@@ -758,7 +778,7 @@
       });
       if (page) {
         root.querySelectorAll('[data-lv]').forEach((b) => { b.textContent = t.lv[b.dataset.lv]; b.setAttribute('aria-pressed', b.dataset.lv === level); });
-        if (q('.hw-lv-btn b')) q('.hw-lv-btn b').textContent = t.lv[level];
+        if (q('.hw-lv-btn b')) { q('.hw-lv-btn b').textContent = t.lv[level]; labelMenuRows(t); }
         q('.hw-seed-k').textContent = Date.now() - copiedAt < 1500 ? t.copied : t.seedK;
         q('.hw-seed b').textContent = seedText(seedId, l);
         q('.hw-seed').dataset.tip = t.link; q('.hw-seed').removeAttribute('title');
@@ -1186,7 +1206,7 @@
 
   globalThis.Heyawake2D = { LEVELS, puzzleFor, seedText, parseSeed, engineFor, SEEDS }; // for tests
   // shared with Double Heyawake (assets/double-heyawake.js): seeds, messages, icons
-  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, barTools, setupMore, LINK, setupTips: () => setupTips() });
+  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, LINK, setupTips: () => setupTips() });
   // hover labels, the same as 4D Heyawake's: a small dark label after 0.25 s,
   // under the icons at the top of the screen and over the ones lower down (mouse only)
   const setupTips = () => {

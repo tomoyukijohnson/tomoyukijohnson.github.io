@@ -471,19 +471,27 @@ button, a, input, label { touch-action: manipulation; }
 /* English readers: hide the built-in Japanese words until they are swapped (js/main.js applyLang) */
 html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
 
-/* seeds, in the level menu: the current seed, then two chips (a new puzzle, a seed typed in) */
-.level-menu .seed-box { border-top: 1px solid var(--box); margin-top: 4px; padding-top: 4px; }
+/* the level menu under the levels: a seed to play, compete, and (on a phone) a new puzzle, one row each */
+.level-menu .seed-box { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; border-top: 1px solid var(--box); margin-top: 4px; padding: 0.45rem 0.4rem 0.45rem 0; }
+.level-menu .seed-k { padding-left: 1.7rem; font-size: 0.9rem; }
 .level-menu .seed-cur { text-align: left; }
 .level-menu .seed-cur > span { display: flex; flex-direction: column; gap: 0.1rem; }
 .level-menu .seed-cur small { color: var(--faint); font-size: 0.78rem; white-space: nowrap; }
 .level-menu .seed-cur strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.level-menu .seed-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px 8px; }
-.level-menu .seed-chip { display: inline-flex; align-items: center; gap: 0.3rem; width: auto; padding: 0.3rem 0.8rem 0.3rem 0.6rem;
-  font-size: 0.86rem; white-space: nowrap; border-radius: 999px; border: 1px solid var(--fg); }
-.level-menu .seed-chip svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.level-menu .seed-chip.seed-new { background: var(--fg); color: var(--space); }
-.level-menu .seed-chip.seed-new:hover { background: var(--fg); opacity: 0.85; }
-.level-menu .seed-chip[aria-checked]::before, .level-menu .seed-chip::before { content: none; }
+.level-menu .seed-chip { flex: none; padding: 0.28rem 1.05rem; font-size: 0.86rem; border-radius: 999px; border: 1px solid var(--fg); }
+.level-menu .seed-new { display: none; }
+.new-btn, .level-menu .seed-new { font: inherit; font-size: 0.88rem; white-space: nowrap; cursor: pointer; border: 0; border-radius: 999px; background: var(--fg); color: var(--space); }
+.new-btn { padding: 0.32rem 0.95rem; margin-left: 6px; }
+.new-btn[hidden] { display: none; }
+.new-btn:hover, .level-menu .seed-new:hover { background: var(--fg); opacity: 0.85; }
+@media (max-width: 720px) {
+  .new-btn { display: none; }
+  .level-menu { min-width: 15rem; }
+  .level-menu button { padding-top: 0.55rem; padding-bottom: 0.55rem; }
+  .level-menu .seed-chip { padding: 0.28rem 1.05rem; }
+  .level-menu .race-item { padding-bottom: 0.65rem; border-radius: 0; }
+  .level-menu .seed-new { display: block; margin: 5px 4px 4px; padding: 0.6rem 0.9rem; font-size: 0.95rem; text-align: center; }
+}
 
 /* the seed popup, in the middle of the screen: the same boxes as Heyawake's */
 .seed-dlg { --undecided: #cfe5f7; --room: #FBE3D6; --room-edge: #B0603A; --err: #e01b1b; --muted: var(--faint);

@@ -4,7 +4,7 @@
 // shared with Heyawake (assets/heyawake2d.js).
 (() => {
   const { LEVELS, engineFor, puzzleFor, unpack, UNK, WHITE, BLACK } = globalThis.DoubleHeyawake;
-  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, setupTips } = globalThis.Heyawake2D;
+  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, setupTips } = globalThis.Heyawake2D;
   const D = 40, PAD = 20, CR = 13, M = 3; // whole numbers; M: room for the outer violet line
   const ENGINE = document.querySelector('script[src*="double-heyawake-engine.js"]').src;
 
@@ -114,7 +114,7 @@
     };
 
     el.innerHTML =
-      '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + '<button type="button" class="hw-new" data-act="fresh"></button></div>' +
+      '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + menuRows(false) + '</div>' +
       `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span></div>` +
       '<div class="hw-stage"><div class="hw-board"></div><button type="button" class="hw-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button><b class="hw-cd" aria-live="assertive"></b></div>' +
       '<div class="hw-bar"><button type="button" class="hw-text" data-act="fresh"></button>' +
@@ -127,6 +127,7 @@
     lvBtn.type = 'button'; lvBtn.className = 'hw-lv-btn'; lvBtn.setAttribute('aria-haspopup', 'true');
     lvBtn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
     q('.hw-top-lv').append(lvBtn, lv);
+    setupMenuRows();
     const openLv = (o) => { lv.classList.toggle('open', o); lvBtn.setAttribute('aria-expanded', String(o)); };
     openLv(false);
     lvBtn.addEventListener('click', (e) => { e.stopPropagation(); openLv(!lv.classList.contains('open')); });
@@ -152,6 +153,7 @@
       root.querySelectorAll('[data-act="fresh"]').forEach((b) => { b.textContent = t.fresh; });
       root.querySelectorAll('[data-lv]').forEach((b) => { b.textContent = t.lv[b.dataset.lv]; b.setAttribute('aria-pressed', b.dataset.lv === level); });
       lvBtn.firstChild.textContent = t.lv[level];
+      labelMenuRows(t);
       q('.hw-seed-k').textContent = copiedAt ? t.copied : t.seedK;
       q('.hw-seed b').textContent = seedText(seedId, l);
       q('.hw-seed').dataset.tip = t.link;
