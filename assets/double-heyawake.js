@@ -4,7 +4,7 @@
 // shared with Heyawake (assets/heyawake2d.js).
 (() => {
   const { LEVELS, engineFor, puzzleFor, unpack, UNK, WHITE, BLACK } = globalThis.DoubleHeyawake;
-  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips } = globalThis.Heyawake2D;
+  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, lockSize, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips } = globalThis.Heyawake2D;
   const D = 40, PAD = 20, CR = 13, M = 3; // whole numbers; M: room for the outer violet line
   const ENGINE = document.querySelector('script[src*="double-heyawake-engine.js"]').src;
 
@@ -52,7 +52,7 @@
       saved: 'この盤面を|一時保存しました。', loaded: '保存した盤面に|戻しました。', noSave: 'まだ保存した|盤面がありません。',
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ',
       badSeed: 'シードが|読み取れません。', copied: 'コピーしました', link: 'この問題のリンクをコピー', resume: '再開', pause: '一時停止',
-      race: '対戦', quit: '対戦をやめる', invite: 'URL をコピー', raceReplay: 'この対戦は|もう始まっています。|今から|同じ問題を解きます。', result: '結果をコピー', startAt: '{t} に開始', raceOn: '対戦中は|ヒントを|使えません。',
+      race: '対戦', quit: '対戦をやめる', quitAsk: '対戦をやめますか？', invite: 'URL をコピー', raceReplay: 'この対戦は|もう始まっています。|今から|同じ問題を解きます。', result: '結果をコピー', startAt: '{t} に開始', raceOn: '対戦中は|ヒントを|使えません。',
       waitNote: '同じ難易度で|「対戦」を押した人は、|同じ問題で|同時に始まります。|この間に URL を送れば、|相手も同じ対戦に|入れます。', resultText: 'ダブルへやわけ 対戦（{lv}・{at} 開始）{t}',
       tip: { more: 'その他', undo: '取り消し', redo: 'やり直し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)', race: '対戦をやめる' },
       top: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
@@ -63,7 +63,7 @@
       saved: 'Board saved.', loaded: 'Back to the|saved board.', noSave: 'No board|saved yet.',
       lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play',
       badSeed: 'That seed|cannot be read.', copied: 'Copied', link: 'Copy a link to this puzzle', resume: 'Resume', pause: 'Pause',
-      race: 'Compete', quit: 'Quit the race', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}', raceOn: 'Hints are off|while competing.',
+      race: 'Compete', quit: 'Quit the race', quitAsk: 'Quit the race?', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}', raceOn: 'Hints are off|while competing.',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.|Send the link now|and they can join|this race too.', resultText: 'Double Heyawake race ({lv}, started {at}): {t}',
       tip: { more: 'More', undo: 'Undo', redo: 'Redo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)', race: 'Quit the race' },
       top: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
@@ -132,6 +132,7 @@
     lvBtn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
     q('.hw-top-lv').append(lvBtn, lv);
     setupMenuRows();
+    lockSize();
     const openLv = (o) => { lv.classList.toggle('open', o); lvBtn.setAttribute('aria-expanded', String(o)); };
     openLv(false);
     lvBtn.addEventListener('click', (e) => { e.stopPropagation(); openLv(!lv.classList.contains('open')); });
@@ -341,6 +342,7 @@
     const tool = async (act) => {
       if (act === 'race') {
         if (mode === 'solo') return startRace();
+        if (mode === 'race' && !endAt && !confirm(TEXT[lang()].quitAsk)) return; // easy to hit by mistake
         raceToken++; setMode('solo'); return load();
       }
       if (mode === 'wait' && (act !== 'invite' || !raceReady)) return;

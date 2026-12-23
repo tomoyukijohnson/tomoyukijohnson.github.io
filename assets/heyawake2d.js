@@ -553,7 +553,7 @@
       // the full game (heyawake/): levels, seeds, compete mode
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, making: '問題を|作っています…', solvedIn: '正解です！|{t}',
       seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ', badSeed: 'シードが|読み取れません。', copied: 'コピーしました',
-      link: 'この問題のリンクをコピー', race: '対戦', quit: '対戦をやめる', invite: 'URL をコピー', raceReplay: 'この対戦は|もう始まっています。|今から|同じ問題を解きます。', result: '結果をコピー', startAt: '{t} に開始',
+      link: 'この問題のリンクをコピー', race: '対戦', quit: '対戦をやめる', quitAsk: '対戦をやめますか？', invite: 'URL をコピー', raceReplay: 'この対戦は|もう始まっています。|今から|同じ問題を解きます。', result: '結果をコピー', startAt: '{t} に開始',
       waitNote: '同じ難易度で|「対戦」を押した人は、|同じ問題で|同時に始まります。|この間に URL を送れば、|相手も同じ対戦に|入れます。', raceOn: '対戦中は|ヒントと正解を|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
       resultText: 'へやわけ 対戦（{lv}・{at} 開始）{t}',
       tip: { more: 'その他', redo: 'やり直し', undo: '取り消し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)', race: '対戦をやめる' },
@@ -564,7 +564,7 @@
       undo: 'Undo', reset: 'Reset', hint: 'Hint', check: 'Check', save: 'Save', load: 'Restore',
       lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
       seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
-      link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit the race', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}',
+      link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit the race', quitAsk: 'Quit the race?', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.|Send the link now|and they can join|this race too.', raceOn: 'Hints and the solution|are off while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
       resultText: 'Heyawake race ({lv}, started {at}): {t}',
       tip: { more: 'More', redo: 'Redo', undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)', race: 'Quit the race' },
@@ -697,6 +697,24 @@
       code.scrollIntoView({ block: 'center' });
     });
   };
+  // touch screens: the game keeps the size it had at first. While scrolling, the browser's bars
+  // slide away and the safe area under the page changes, which would resize the board mid-scroll.
+  // Measured again only when the width changes (the phone was turned)
+  const lockSize = () => {
+    const app = document.querySelector('.hw-app');
+    if (!app || !matchMedia('(pointer: coarse)').matches) return;
+    let width = 0;
+    const lock = () => {
+      if (innerWidth === width) return;
+      width = innerWidth;
+      const top = app.querySelector('.hw-top');
+      app.style.height = app.style.paddingBottom = top.style.paddingTop = '';
+      const a = getComputedStyle(app), size = [a.height, a.paddingBottom, getComputedStyle(top).paddingTop];
+      [app.style.height, app.style.paddingBottom, top.style.paddingTop] = size;
+    };
+    lock();
+    addEventListener('resize', lock);
+  };
   const labelMenuRows = (t) => {
     document.querySelector('.hw-lv-seed span').textContent = t.seedK;
     document.querySelector('.hw-lv-play').textContent = t.go;
@@ -759,6 +777,7 @@
         btn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
         put('.hw-top-lv', btn); put('.hw-top-lv', lv);
         setupMenuRows();
+        lockSize();
         const close = () => { lv.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
         btn.addEventListener('click', (e) => { e.stopPropagation(); const o = !lv.classList.contains('open'); lv.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); });
         lv.addEventListener('click', close);
@@ -1127,7 +1146,7 @@
       if (act === 'pause') { pause(); return; }
       if (paused && !['fresh', 'race', 'link'].includes(act)) return;
       if (act === 'link' || act === 'invite') { if (act === 'invite' && !raceReady) return; if (await copy(urlFor(true))) { copiedAt = Date.now(); label(); } return; }
-      if (act === 'race') { if (mode === 'solo') startRace(); else { raceToken++; setMode('solo'); load(); } return; }
+      if (act === 'race') { if (mode === 'solo') startRace(); else if (mode === 'wait' || endAt || confirm(TEXT[lang()].quitAsk)) { raceToken++; setMode('solo'); load(); } return; }
       if (act === 'result') {
         const t = TEXT[lang()];
         const text = t.resultText.replace('{lv}', t.lv[level]).replace('{at}', clockText(raceStart).slice(0, 5)).replace('{t}', fmt(endAt - startAt)) + '\n' + urlFor(true);
@@ -1221,7 +1240,7 @@
 
   globalThis.Heyawake2D = { LEVELS, puzzleFor, seedText, parseSeed, engineFor, SEEDS }; // for tests
   // shared with Double Heyawake (assets/double-heyawake.js): seeds, messages, icons
-  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, LINK, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips: () => setupTips() });
+  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, lockSize, LINK, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips: () => setupTips() });
   // hover labels, the same as 4D Heyawake's: a small dark label after 0.25 s,
   // under the icons at the top of the screen and over the ones lower down (mouse only)
   const setupTips = () => {
