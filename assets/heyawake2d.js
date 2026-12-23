@@ -178,7 +178,10 @@
     return found;
   }
   const unique = (pz) => count(pz, new Int8Array(N).fill(UNK), { n: 400 }) === 1;
-  // the simple rules, from the board st (changed in place)
+  // the simple rules, from the board st (changed in place); null on a contradiction, whose
+  // kind is then in `fail`: { end: 'touch' | 'room' | 'span' | 'cut', room }
+  let fail = null;
+  const no = (end, room = -1) => { fail = { end, room }; return null; };
   function propagate(pz, st) {
     const { rooms, roomOf, spans } = pz;
     let steps = 0;
@@ -186,51 +189,53 @@
     for (let round = 0; round < 200; round++) {
       const before = steps;
       // black cells: neighbors are white
-      for (let i = 0; i < N; i++) if (st[i] === BLACK) for (const d of nbrs[i]) if (!set(d, WHITE)) return null;
+      for (let i = 0; i < N; i++) if (st[i] === BLACK) for (const d of nbrs[i]) if (!set(d, WHITE)) return no('touch');
       // numbered rooms: count, and every way the remaining black cells can go
-      for (const r of rooms) {
+      for (let k = 0; k < rooms.length; k++) {
+        const r = rooms[k];
         if (r.clue === null) continue;
         const unk = r.cells.filter((c) => st[c] === UNK);
         const need = r.clue - r.cells.filter((c) => st[c] === BLACK).length;
-        if (need < 0 || need > unk.length) return null;
+        if (need < 0 || need > unk.length) return no('room', k);
         if (!unk.length) continue;
         const always = unk.map(() => true), never = unk.map(() => true);
         let ways = 0;
-        const pick = (k, left, chosen) => {
+        const pick = (from, left, chosen) => {
           if (left === 0) {
             ways++;
             unk.forEach((c, j) => { if (chosen.includes(c)) never[j] = false; else always[j] = false; });
             return;
           }
-          for (let j = k; j <= unk.length - left; j++) {
+          for (let j = from; j <= unk.length - left; j++) {
             const c = unk[j];
             if (chosen.some((o) => nbrs[c].includes(o))) continue;
             chosen.push(c); pick(j + 1, left - 1, chosen); chosen.pop();
           }
         };
         pick(0, need, []);
-        if (!ways) return null;
+        if (!ways) return no('room', k);
         for (let j = 0; j < unk.length; j++) {
-          if (always[j] && !set(unk[j], BLACK)) return null;
-          if (never[j] && !set(unk[j], WHITE)) return null;
+          if (always[j] && !set(unk[j], BLACK)) return no('room', k);
+          if (never[j] && !set(unk[j], WHITE)) return no('room', k);
         }
       }
       // a run that would cross 3 rooms needs a black cell: the last undecided one in it
       for (const sp of spans) {
         if (sp.some((c) => st[c] === BLACK)) continue;
         const unk = sp.filter((c) => st[c] === UNK);
-        if (!unk.length) return null;
-        if (unk.length === 1 && !set(unk[0], BLACK)) return null;
+        if (!unk.length) return no('span');
+        if (unk.length === 1 && !set(unk[0], BLACK)) return no('span');
       }
       // white cells stay connected: a cell whose blackening would cut some white cell off is white
-      if (!whitesConnected(st)) return null;
+      if (!whitesConnected(st)) return no('cut');
       if (steps === before) {
         for (const i of cutCells(st)) set(i, WHITE);
       }
       if (steps === before) break;
     }
     // a final check of the whole board, when it is fully decided
-    if (st.every((v) => v !== UNK) && check(pz, st).length) return null;
+    const broken = st.every((v) => v !== UNK) && check(pz, st)[0];
+    if (broken) return no(['', 'touch', 'cut', 'room', 'span'][broken.rule], broken.room);
     return { st, steps };
   }
 
@@ -386,7 +391,7 @@
     for (let i = 0; i < N; i++) if (st[i] === UNK) {
       for (const v of [BLACK, WHITE]) {
         const t = Int8Array.from(st); t[i] = v;
-        if (!propagate(pz, t)) return H0({ kind: v === BLACK ? 'tryB' : 'tryW', cells: [i], to: v === BLACK ? WHITE : BLACK, why: [i] });
+        if (!propagate(pz, t)) return H0({ kind: v === BLACK ? 'tryB' : 'tryW', cells: [i], to: v === BLACK ? WHITE : BLACK, why: [i], ...fail });
       }
     }
     // 7. an assumption inside an assumption (the 鬼 level): a color where even one more
@@ -519,10 +524,11 @@
       waysB: '太枠の部屋に|黒マスを {k} 個|置く方法を|全部考えると、|黄色のマスは|どの置き方でも|黒になります。',
       waysW: '太枠の部屋に|黒マスを {k} 個|置く方法を|全部考えると、|黄色のマスは|どの置き方でも|白になります。',
       r2: '点線のマスを|黒にすると、|黄色く光った部分の|白マスが|閉じ込められて|しまいます。|なので、|このマスは|白です。',
-      tryB: '点線のマスを|黒と仮定して|ルールを当てはめていくと、|矛盾が起きます。|なので、|このマスは|白です。',
-      tryW: '点線のマスを|白と仮定して|ルールを当てはめていくと、|矛盾が起きます。|なので、|このマスは|黒です。',
+      tryB: '点線のマスを|黒と仮定すると、|{e}。|なので、|このマスは|白です。',
+      tryW: '点線のマスを|白と仮定すると、|{e}。|なので、|このマスは|黒です。',
       try2B: '点線のマスを|黒と仮定し、|さらに|もう 1 つ|仮定を置いて|調べていくと、|どの場合も|矛盾が起きます。|なので、|このマスは|白です。',
       try2W: '点線のマスを|白と仮定し、|さらに|もう 1 つ|仮定を置いて|調べていくと、|どの場合も|矛盾が起きます。|なので、|このマスは|黒です。',
+      end: { touch: 'やがて|黒マスが|隣り合います', room: 'やがて|太枠の部屋の|数字が|合わなくなります', span: 'やがて|白マスの直線が|3 つの部屋に|またがります', cut: 'やがて|白マスが|分断されます' },
       give: '簡単な手がかりが|見つからないので、|1 マスだけ|答えを|入れました。',
     },
     en: {
@@ -536,10 +542,11 @@
       waysB: 'In every way|of placing {k} black cells|in the outlined room,|the highlighted cells|are black.',
       waysW: 'In every way|of placing {k} black cells|in the outlined room,|the highlighted cells|are white.',
       r2: 'If the circled cell|were black,|the white cells|in the flashing area|would be shut in.|So it is white.',
-      tryB: 'If the circled cell|were black,|following the rules|leads to a contradiction.|So it is white.',
-      tryW: 'If the circled cell|were white,|following the rules|leads to a contradiction.|So it is black.',
+      tryB: 'If the circled cell|were black,|{e}.|So it is white.',
+      tryW: 'If the circled cell|were white,|{e}.|So it is black.',
       try2B: 'If the circled cell|were black,|then even with|one more assumption|every way|leads to a contradiction.|So it is white.',
       try2W: 'If the circled cell|were white,|then even with|one more assumption|every way|leads to a contradiction.|So it is black.',
+      end: { touch: 'two black cells|would end up touching', room: 'the outlined room|would end up|with the wrong number', span: 'a white line|would end up|crossing 3 rooms', cut: 'the white cells|would end up|cut apart' },
       give: 'No simple step left,|so one cell|of the solution|was filled in.',
     },
   };
@@ -554,7 +561,7 @@
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, making: '問題を|作っています…', solvedIn: '正解です！|{t}',
       seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ', badSeed: 'シードが|読み取れません。', copied: 'コピーしました',
       link: 'この問題のリンクをコピー', race: '対戦', quit: '対戦をやめる', quitAsk: '対戦をやめますか？', invite: 'URL をコピー', raceReplay: 'この対戦は|もう始まっています。|今から|同じ問題を解きます。', result: '結果をコピー', startAt: '{t} に開始',
-      waitNote: '同じ難易度で|「対戦」を押した人は、|同じ問題で|同時に始まります。|この間に URL を送れば、|相手も同じ対戦に|入れます。', raceOn: '対戦中は|ヒントと正解を|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
+      waitNote: '同じ難易度で|「対戦」を押した人は、|同じ問題で|同時に始まります。|この間に URL を送れば、|相手も同じ対戦に|入れます。', raceOn: '対戦中は|ヒントを|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
       resultText: 'へやわけ 対戦（{lv}・{at} 開始）{t}',
       tip: { more: 'その他', redo: 'やり直し', undo: '取り消し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)', race: '対戦をやめる' },
       tipTop: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
@@ -565,7 +572,7 @@
       lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
       seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit the race', quitAsk: 'Quit the race?', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}',
-      waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.|Send the link now|and they can join|this race too.', raceOn: 'Hints and the solution|are off while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
+      waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.|Send the link now|and they can join|this race too.', raceOn: 'Hints are off|while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
       resultText: 'Heyawake race ({lv}, started {at}): {t}',
       tip: { more: 'More', redo: 'Redo', undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)', race: 'Quit the race' },
       tipTop: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
@@ -829,7 +836,7 @@
         balance(q('.hw-note'));
       }
       const h = HINT[l];
-      const text = !msg ? '' : msg.hint ? h[msg.hint].replace('{k}', msg.k) : msg.key ? t[msg.key].replace('{t}', msg.t)
+      const text = !msg ? '' : msg.hint ? h[msg.hint].replace('{e}', msg.end ? h.end[msg.end] : '').replace('{k}', msg.k) : msg.key ? t[msg.key].replace('{t}', msg.t)
         : Array.isArray(msg) ? msg.map((k) => t[k]).join(l === 'en' ? ' |' : '|') : t[msg];
       msgEl.innerHTML = phrases(text, l);
       msgEl.className = 'hw-msg ' + msgKind;
@@ -1179,7 +1186,7 @@
         clearMarks();
         const h = E.findHint(pz, st);
         why = new Set(h.why); whyRoom = h.room; trap = h.trap;
-        say({ hint: h.kind, k: h.k }, h.kind === 'wrong' ? 'err' : 'hint');
+        say({ hint: h.kind, k: h.k, end: h.end }, h.kind === 'wrong' ? 'err' : 'hint');
         draw();
         if (h.cells.length) hintFill = () => {
           clearTimeout(hintTimer); hintFill = null;

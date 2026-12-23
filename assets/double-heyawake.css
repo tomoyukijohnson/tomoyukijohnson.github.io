@@ -14,8 +14,8 @@
 /* the room a hint is about: a bold outline in its own color */
 .dh-o.why { stroke-width: 4; }
 .dh-v.why { stroke-width: 4.2; }
-/* a room with the wrong number: an orange room turns red inside, a violet one gets a red outline */
-.dh-o.bad { fill: color-mix(in srgb, var(--err) 38%, var(--room)); }
+/* a room with the wrong number: a red outline, and an orange room is also light red inside */
+.dh-o.bad { stroke: var(--err); stroke-width: 3; fill: color-mix(in srgb, var(--err) 22%, var(--room)); }
 .dh-v.bad { stroke: var(--err); stroke-width: 4; }
 .dh-clue { font-family: 'LM Sans', 'LaTeX Latin', sans-serif; font-weight: 700; font-size: 23px; text-anchor: middle; pointer-events: none; }
 .dh-clue.o { fill: var(--clue-o); }

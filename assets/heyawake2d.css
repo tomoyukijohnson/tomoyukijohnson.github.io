@@ -256,3 +256,6 @@ html:has(.hw-app) { scroll-behavior: smooth; }
 .racing:not(.waiting) .hw-lv-btn svg, .racing:not(.waiting) .hw-levels { visibility: hidden; }
 .hw-bar .hw-icon[data-act='race'] { display: none; }
 .racing:not(.waiting) .hw-bar .hw-icon[data-act='race'] { display: grid; }
+/* keyboard shortcuts in the help: only where there is a keyboard and mouse */
+.only-keys { display: none; }
+@media (pointer: fine) { .only-keys { display: list-item; } }
