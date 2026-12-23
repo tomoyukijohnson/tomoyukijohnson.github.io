@@ -202,10 +202,14 @@
 .hw-app .hw-status { flex: none; justify-content: center; gap: 0.9rem; max-width: none; margin: 0.35rem auto 0.4rem; }
 .hw-app .hw-status .hw-race { font: inherit; font-size: 0.85rem; color: inherit; cursor: pointer; padding: 0.22rem 0.9rem; border-radius: 999px; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
 .hw-app .hw-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
-/* the page's 12px side margins are inside the drawing's own box, so the blur of a paused board
-   runs on to the screen edges instead of stopping short of them */
-.hw-app .hw-board { flex: none; width: calc(100% + 24px); height: 100%; display: flex; align-items: center; justify-content: center; }
-.hw-app .hw-board svg { box-sizing: border-box; padding: 0 12px; width: 100%; height: 100%; max-width: 584px; }
+/* the drawing's own box reaches past the board (12px to the phone's edges, 40px elsewhere), so the
+   blur of a paused board fades out on every side instead of being cut; what lies there stays on top */
+.hw-app .hw-board { flex: none; width: calc(100% + 24px); height: calc(100% + 80px); margin: -40px 0; display: flex; align-items: center; justify-content: center; }
+.hw-app .hw-board svg { box-sizing: border-box; padding: 40px 12px; width: 100%; height: 100%; max-width: 584px; }
+@media (min-width: 721px) { .hw-app .hw-board svg { padding: 40px; max-width: 640px; } }
+.hw-top { position: relative; z-index: 2; }
+.hw-app .hw-status, .hw-app .hw-bar { position: relative; z-index: 1; }
+.hw-app .hw-bar:has(.hw-menu:not([hidden])) { z-index: 3; } /* its open menu may reach up to the top row */
 .hw-app .hw-bar { flex: none; margin-top: 0.5rem; }
 .hw-app .hw-msgwrap { flex: none; height: 5.4rem; align-content: start; } /* a fixed slot (three lines): a message never moves the board */
 .hw-app .hw-stage { align-items: flex-end; } /* the board sits just above the buttons */
