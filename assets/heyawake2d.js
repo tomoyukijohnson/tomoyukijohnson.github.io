@@ -570,6 +570,10 @@
       tip: { more: 'More', redo: 'Redo', undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)', race: 'Quit the race' },
       tipTop: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
   };
+  // no keyboard on phones: leave out the (S) and (L) of save and restore
+  if (globalThis.matchMedia && !matchMedia('(pointer: fine)').matches) {
+    for (const { tip } of Object.values(TEXT)) for (const k of ['save', 'load']) tip[k] = tip[k].replace(/ \([SL]\)$/, '');
+  }
   // even out the lines of a message: the narrowest width that keeps the same number of lines.
   // Done here, not with CSS text-wrap: balance, because Safari's balance broke short
   // messages into too many narrow lines.

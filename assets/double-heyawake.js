@@ -68,6 +68,10 @@
       tip: { more: 'More', undo: 'Undo', redo: 'Redo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)', race: 'Quit the race' },
       top: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
   };
+  // no keyboard on phones: leave out the (S) and (L) of save and restore
+  if (globalThis.matchMedia && !matchMedia('(pointer: fine)').matches) {
+    for (const { tip } of Object.values(TEXT)) for (const k of ['save', 'load']) tip[k] = tip[k].replace(/ \([SL]\)$/, '');
+  }
   const lang = () => (document.documentElement.lang.startsWith('en') ? 'en' : 'ja');
   // the words for the two colors are written in their color
   const paint = (html) => html.replace(/オレンジの部屋|orange rooms?/g, '<span class="dh-word-o">$&</span>').replace(/紫の部屋|violet rooms?/g, '<span class="dh-word-v">$&</span>');

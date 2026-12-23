@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612230232';
-import { View3D } from './view3d.js?v=202612230232';
-import { SlicesView } from './slices.js?v=202612230232';
-import { t } from './i18n.js?v=202612230232';
-import { FIGURES } from './figures.js?v=202612230232';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230232';
+} from './engine.js?v=202612230233';
+import { View3D } from './view3d.js?v=202612230233';
+import { SlicesView } from './slices.js?v=202612230233';
+import { t } from './i18n.js?v=202612230233';
+import { FIGURES } from './figures.js?v=202612230233';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230233';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -94,7 +94,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612230232');
+      const { generate } = await import('./generate.js?v=202612230233');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -118,9 +118,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612230232').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612230233').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612230232', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612230233', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -933,10 +933,11 @@ function start(puzzle, race = null) {
     const b = e.target.closest('.menuitem');
     if (b && b.id !== 'zoom-in' && b.id !== 'zoom-out') setMore(false);
   });
-  // view options popover
+  // view options popover: takes the menu's place
   const opts = $('#opts'), optsBtn = $('#opts-btn');
   const setOpts = (open) => { opts.hidden = !open; optsBtn.setAttribute('aria-expanded', String(open)); };
-  optsBtn.onclick = (e) => { e.stopPropagation(); setOpts(opts.hidden); };
+  optsBtn.onclick = (e) => { e.stopPropagation(); setMore(false); setOpts(true); };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpts(false); });
   document.addEventListener('pointerdown', (e) => {
     if (!opts.hidden && !opts.contains(e.target) && !optsBtn.contains(e.target)) setOpts(false);
   });

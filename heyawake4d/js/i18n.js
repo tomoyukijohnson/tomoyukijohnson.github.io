@@ -171,6 +171,10 @@ export const STRINGS = {
     zoomOut: 'Zoom out',
   },
 };
+// no keyboard on phones: leave out the (S) and (L) of save and restore
+if (globalThis.matchMedia && !matchMedia('(pointer: fine)').matches) {
+  for (const d of Object.values(STRINGS)) for (const k of ['saveBoard', 'loadBoard']) d[k] = d[k].replace(/ \([SL]\)$/, '');
+}
 
 export function t(lang, key, vars = {}) {
   const s = (STRINGS[lang] && STRINGS[lang][key]) ?? STRINGS.en[key] ?? key;
