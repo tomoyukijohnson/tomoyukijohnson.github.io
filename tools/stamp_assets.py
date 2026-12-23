@@ -13,7 +13,8 @@ jump while they load:
     <head>, which starts downloading the one title the reader will see
     (language: titleJ / titleE, dark mode: …D) before anything else.
 And it puts assets/steady.js into the <head> of every page (inline, before the
-stylesheets), so each page appears in one piece, without text or buttons jumping.
+stylesheets), so each page appears in one piece, without text or buttons jumping,
+and links assets/tap.js, so two quick taps never zoom the page on an iPhone.
 Nothing to do by hand: name the files titleJ.svg, titleE.svg, titleJD.svg,
 titleED.svg (any subset) next to the article.
 
@@ -47,10 +48,20 @@ def stamped(page, html):
             return m.group(0)
         v = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
         return f'{m.group(1)}{m.group(2)}?v={v}{m.group(3)}'
-    return steady(titled(page, LINK.sub(fix, html)))
+    return steady(titled(page, LINK.sub(fix, tapped(html))))
 
 
 STEADY = re.compile(r'[ \t]*<!-- the page appears in one piece[^\n]*-->\n[ \t]*<meta name="color-scheme"[^>]*>\n[ \t]*<script data-steady>.*?</script>\n', re.S)
+
+
+SPACING = re.compile(r'^([ \t]*<script defer src="[^"]*assets/)latex-spacing\.js[^"]*("></script>)', re.M)
+
+
+def tapped(html):
+    """assets/tap.js (no zoom on a double tap, iPhone) after latex-spacing.js"""
+    if 'assets/tap.js' in html:
+        return html
+    return SPACING.sub(lambda m: f'{m.group(0)}\n{m.group(1)}tap.js{m.group(2)}', html, count=1)
 
 
 def steady(html):
