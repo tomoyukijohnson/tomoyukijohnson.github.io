@@ -595,7 +595,8 @@ html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
 
 /* ---- pause, the same look as in Heyawake ---- */
 .stage-wrap, .slices-wrap { transition: filter 0.2s; }
-.paused .stage-wrap, .paused .slices-wrap { filter: blur(14px); pointer-events: none; }
+.paused .stage-wrap, .paused .slices-wrap { filter: blur(28px); pointer-events: none; }
+@media (min-width: 600px) { .paused .stage-wrap, .paused .slices-wrap { filter: blur(42px); } }
 .paused #pause-btn { visibility: hidden; } /* its place stays, so the clock does not move */
 .paused .toolbar { opacity: 0.3; pointer-events: none; }
 .paused .cellinfo, .paused .cellchip, .paused .message, .paused .lost-view { visibility: hidden; }
