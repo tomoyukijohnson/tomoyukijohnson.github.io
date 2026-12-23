@@ -678,15 +678,16 @@
     race: '<path d="M9.5 4H5v16h4.5M14 8l4 4-4 4M18 12H9.5"/>',
     more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
   };
-  // the bar, as in 4D Heyawake: undo, redo | hint, and the less used tools in the menu under "..."
+  // the bar: undo, redo | save, restore, and the hint and the less used tools in the menu under "...".
+  // In a race it is undo, redo | the way out, and save and restore are in the menu (.in-race)
   const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
   const barTools = () => {
     const b = (k) => `<button type="button" class="hw-icon" data-act="${k}">${icon(k)}</button>`;
-    return b('undo') + b('redo') + '<span class="hw-sep" aria-hidden="true"></span>' + b('hint') +
-      b('race') + // the way out, in the hint's place: shown only during a race
+    return b('undo') + b('redo') + '<span class="hw-sep" aria-hidden="true"></span>' + b('save') + b('load') +
+      b('race') +
       `<button type="button" class="hw-icon hw-more-btn" aria-haspopup="menu" aria-expanded="false">${icon('more')}</button>` +
       '<div class="hw-menu" role="menu" hidden>' +
-      ['check', 'reset', 'save', 'load'].map((k) => `<button type="button" class="hw-item" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') + '</div>';
+      ['hint', 'check', 'reset', 'save', 'load'].map((k) => `<button type="button" class="hw-item${k === 'save' || k === 'load' ? ' in-race' : ''}" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') + '</div>';
   };
   const setupMore = (bar) => {
     const btn = bar.querySelector('.hw-more-btn'), menu = bar.querySelector('.hw-menu');

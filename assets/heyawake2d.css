@@ -52,14 +52,14 @@
 .hw-trap { fill: #f2b705; opacity: 0; pointer-events: none; animation: hw-flash 0.55s ease-in-out 0.15s 2; }
 .hw-trap.still { animation: none; opacity: 0.6; } /* Check: a shut-in area stays yellow */
 @keyframes hw-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
-.hw-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.2rem; }
+.hw-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; --bar-gap: 0.2rem; gap: var(--bar-gap); }
 .hw-bar button { font: inherit; cursor: pointer; color: inherit; background: transparent; }
 .hw-bar .hw-text { font-size: 0.88rem; padding: 0.3rem 0.9rem; border-radius: 999px; border: 1px solid var(--box); margin-right: 0.5rem; }
 /* icon buttons, as in 4D Heyawake's toolbar */
 .hw-bar .hw-icon { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; }
 .hw-bar .hw-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .hw-bar .hw-icon:disabled { opacity: 0.25; cursor: default; }
-.hw-bar .hw-icon:enabled:hover { background: rgba(127, 127, 127, 0.14); }
+.hw-bar .hw-icon:enabled:not([aria-expanded='true']):hover { background-color: rgba(127, 127, 127, 0.14); }
 .hw-bar button[data-act='fresh'] { background: #111; border-color: #111; color: #fff; } /* the main button: filled */
 @media (prefers-color-scheme: dark) { .hw-bar button[data-act='fresh'] { background: #f2f2f2; border-color: #f2f2f2; color: #111; } }
 
@@ -244,11 +244,18 @@
 html:has(.hw-app) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html:has(.hw-app) { scroll-behavior: auto; } }
 
-/* the bar, as in 4D Heyawake: undo, redo | hint, ... and a small menu above it */
+/* the bar, as in 4D Heyawake: undo, redo | save, restore, ... and a small menu above it */
 .hw-bar { position: relative; }
 .hw-bar .hw-sep { width: 1px; height: 22px; background: currentColor; opacity: 0.25; margin: 0 6px; }
+/* narrow phones: closer together, so the icons stay in one row beside the New puzzle button */
+@media (max-width: 400px) {
+  .hw-bar { --bar-gap: 0px; }
+  .hw-bar .hw-sep { margin: 0 3px; }
+  .hw-bar .hw-text { margin-right: 6px; }
+}
+@media (max-width: 355px) { .hw-bar .hw-icon { width: 33px; padding: 3.5px 0; background-clip: content-box; } }
 .hw-more-btn svg circle { fill: currentColor; stroke: none; }
-.hw-bar .hw-more-btn[aria-expanded='true'] { background: var(--fg, #111); color: var(--bg, #f9f9f9); }
+.hw-bar .hw-more-btn[aria-expanded='true'] { background-color: var(--fg, #111); color: var(--bg, #f9f9f9); }
 .hw-menu { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 15; display: flex; flex-direction: column; min-width: 11.5rem; padding: 4px;
   background: var(--bg, #f9f9f9); border: 1px solid var(--box); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); animation: hw-menu-in 0.16s ease-out; }
 .hw-menu[hidden] { display: none; }
@@ -260,7 +267,7 @@ html:has(.hw-app) { scroll-behavior: smooth; }
 .hw-app .hw-bar [data-act='fresh'] { display: flex; justify-content: center; box-sizing: border-box; width: max-content; padding: calc(0.3rem + 1px) 0; border: 0; overflow: hidden; white-space: nowrap; }
 .hw-app .hw-bar [data-act='fresh']::before, .hw-app .hw-bar [data-act='fresh']::after { content: ''; flex: none; width: 0.95rem; }
 /* closed until then. It opens and closes like the fit-to-screen icon of 4D Heyawake (--new-w: glideNew in the scripts) */
-body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: -0.2rem; opacity: 0; transform: translateX(-8px); visibility: hidden; pointer-events: none; }
+body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: calc(-1 * var(--bar-gap)); opacity: 0; transform: translateX(-8px); visibility: hidden; pointer-events: none; }
 .racing .hw-app .hw-bar [data-act='fresh'] { display: none; }
 .solved.gliding .hw-app .hw-bar [data-act='fresh'] { width: var(--new-w); }
 .gliding .hw-app .hw-bar [data-act='fresh'] { transition: width 0.22s ease, margin 0.22s ease, opacity 0.22s ease, transform 0.22s ease, visibility 0.22s; }
@@ -297,6 +304,7 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: -
 .racing:not(.waiting) .hw-lv-btn svg, .racing:not(.waiting) .hw-levels { visibility: hidden; }
 .hw-bar .hw-icon[data-act='race'] { display: none; }
 .racing:not(.waiting) .hw-bar .hw-icon[data-act='race'] { display: grid; }
+.racing .hw-bar .hw-icon:is([data-act='save'], [data-act='load']), body:not(.racing) .hw-bar .hw-item.in-race { display: none; }
 /* keyboard shortcuts in the help: only where there is a keyboard and mouse */
 .only-keys { display: none; }
 @media (pointer: fine) { .only-keys { display: list-item; } }
@@ -319,8 +327,8 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: -
   .hw-app .hw-msgwrap { grid-area: 2 / 1; height: auto; margin-bottom: 38px; position: relative; z-index: 1; }
   .hw-app .hw-msg { --hw-lines: 3; }
   .hw-app .hw-msg .ph { white-space: normal; } /* a phrase longer than the side may break */
-  .hw-app .hw-bar { grid-area: 2 / 3; align-self: end; margin: 0 0 8px; gap: 0; }
-  .hw-app .hw-bar .hw-icon { width: 36px; }
+  .hw-app .hw-bar { grid-area: 2 / 3; align-self: end; margin: 0 0 8px; --bar-gap: 0px; }
+  .hw-app .hw-bar .hw-icon { width: 36px; padding: 2px 0; background-clip: content-box; } /* what lights up stays a circle */
   .hw-app .hw-bar .hw-sep { margin: 0 3px; }
   .hw-app .hw-bar .hw-text { order: -2; margin: 0 3px 10px; } /* New puzzle, once solved: a row of its own above the icons */
   .hw-app .hw-bar::before { content: ''; order: -1; flex: 0 0 100%; }
