@@ -738,7 +738,7 @@
     let level = page && LEVELS[dParam] ? dParam : 'easy';
     let pz = null, st = null, W = 6, H = 6, N = 36, E = null, seedId = 0;
     let undo = [], redo = [], marks = new Set(), badRooms = new Set(), msg = '', msgKind = '';
-    let why = new Set(), whyRoom = -1, trap = [], fresh = new Set(), hintTimer = 0, hintFill = null;
+    let why = new Set(), whyRoom = -1, trap = [], cutOff = false, fresh = new Set(), hintTimer = 0, hintFill = null;
     let saved = null; // the board kept by Save (in this tab only), for Restore
     // The board is kept in this browser (localStorage, never sent anywhere), so a reload or a
     // closed tab carries on where it was: level, seed, cells, undo, Save, and the clock.
@@ -874,7 +874,7 @@
       if (trap.length) {
         const set = new Set(trap), h = D / 2 - 4, R = 8;
         const at = (x, y) => x >= 0 && y >= 0 && x < W && y < H && set.has(y * W + x);
-        s += '<g class="hw-trap">';
+        s += `<g class="hw-trap${cutOff ? ' still' : ''}">`;
         for (const i of trap) {
           const x = i % W, y = (i / W) | 0, X = cx(x), Y = cy(y);
           s += `<rect x="${X - h}" y="${Y - h}" width="${2 * h}" height="${2 * h}" rx="${R}"/>`;
@@ -909,7 +909,7 @@
     };
 
     const say = (m, kind = '') => { msg = m; msgKind = kind; label(); };
-    const clearMarks = () => { marks = new Set(); badRooms = new Set(); why = new Set(); whyRoom = -1; trap = []; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
+    const clearMarks = () => { marks = new Set(); badRooms = new Set(); why = new Set(); whyRoom = -1; trap = []; cutOff = false; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
     const solvedNow = () => st.every((v) => v !== UNK) && !E.check(pz, st).length;
     // the link to a puzzle carries its level and seed (in English words: plain letters in the address)
     const urlFor = (full) => {
@@ -1223,7 +1223,12 @@
           if (r.rule === 4) return r.cells.every((c) => st[c] !== UNK);
           return true;
         });
-        for (const r of res) { r.cells.forEach((c) => marks.add(c)); if (r.rule === 3) badRooms.add(r.room); }
+        for (const r of res) {
+          // (R2) the shut-in area turns yellow, with the black cells around it; the rest is marked red
+          if (r.rule === 2) { trap = [...new Set(r.cells.flatMap((c) => [c, ...E.nbrs[c].filter((d) => st[d] === BLACK)]))]; cutOff = true; continue; }
+          r.cells.forEach((c) => marks.add(c));
+          if (r.rule === 3) badRooms.add(r.room);
+        }
         const rules = [...new Set(res.map((r) => r.rule))].sort();
         say(rules.length ? rules.map((n) => 'r' + n) : 'good', rules.length ? 'err' : 'ok');
         draw();

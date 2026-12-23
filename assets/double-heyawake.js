@@ -102,7 +102,7 @@
     let level = LEVELS[params.get('d')] ? params.get('d') : 'easy';
     let pz = null, E = null, st = null, W = 6, H = 6, N = 36, seedId = 0, busy = false;
     let undo = [], redo = [], saved = null, msg = null, msgKind = '';
-    let marks, bad, why, whyRoom, trap, fresh, hintTimer = 0, hintFill = null; // set in clearMarks
+    let marks, bad, why, whyRoom, trap, cutOff, fresh, hintTimer = 0, hintFill = null; // set in clearMarks
     let cur = -1, showCur = false;
     let mode = 'solo', raceStart = 0, raceReady = false, raceToken = 0; // solo, wait (for the start) or race
     let startAt = now(), endAt = 0, paused = false, pausedAt = 0, counting = 0, shownCount = 0, copiedAt = 0;
@@ -189,7 +189,7 @@
     };
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     const say = (m, kind = '') => { msg = m && (typeof m === 'string' ? { keys: [m] } : m); msgKind = kind; label(); };
-    const clearMarks = () => { marks = new Set(); bad = [new Set(), new Set()]; why = new Set(); whyRoom = null; trap = []; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
+    const clearMarks = () => { marks = new Set(); bad = [new Set(), new Set()]; why = new Set(); whyRoom = null; trap = []; cutOff = false; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
     clearMarks();
 
     // nothing to undo or redo: the arrow is grayed out
@@ -210,7 +210,7 @@
       vi.rooms.forEach((r) => { s += box(r, 'dh-v', 0, 11); });
       s += '<g>' + vi.rooms.map((r, k) => (cls(1, k) ? box(r, 'dh-v' + cls(1, k), 0, 11) : '')).join('') + '</g>';
       // the area a black cell would wall off: one rounded shape, flashing in yellow
-      s += '<g' + (trap.length ? ' class="hw-trap"' : '') + '>';
+      s += '<g' + (trap.length ? ` class="hw-trap${cutOff ? ' still' : ''}"` : '') + '>';
       const set = new Set(trap), h = D / 2 - 4, inTrap = (x, y) => x < W && y < H && set.has(y * W + x);
       for (const i of trap) {
         const x = i % W, y = (i / W) | 0, X = at(x), Y = at(y);
@@ -413,7 +413,9 @@
         });
         const keys = [];
         for (const r of res) {
-          r.cells.forEach((c) => marks.add(c));
+          // (R2) the shut-in area turns yellow, with the black cells around it; the rest is marked red
+          if (r.rule === 2) { trap = [...new Set(r.cells.flatMap((c) => [c, ...E.nbrs[c].filter((d) => st[d] === BLACK)]))]; cutOff = true; }
+          else r.cells.forEach((c) => marks.add(c));
           if (r.rule === 3) bad[r.layer].add(r.room);
           const k = r.rule > 2 ? ['r' + r.rule, r.layer] : 'r' + r.rule;
           if (!keys.some((o) => String(o) === String(k))) keys.push(k);

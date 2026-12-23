@@ -43,6 +43,7 @@
 .hw-room.why { stroke-width: 3; }
 .hw-halo { fill: none; stroke: #f2b705; stroke-width: 3; opacity: 0.9; pointer-events: none; }
 .hw-trap { fill: #f2b705; opacity: 0; pointer-events: none; animation: hw-flash 0.55s ease-in-out 0.15s 2; }
+.hw-trap.still { animation: none; opacity: 0.6; } /* Check: a shut-in area stays yellow */
 @keyframes hw-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
 .hw-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.2rem; }
 .hw-bar button { font: inherit; cursor: pointer; color: inherit; background: transparent; }
