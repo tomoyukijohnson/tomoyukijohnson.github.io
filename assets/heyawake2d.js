@@ -764,7 +764,7 @@
     const root = page ? document.body : el;
     el.innerHTML =
       (page ? '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + menuRows(true) + '</div>' +
-        `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span></div>` : '') +
+        `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span></div>` : '') +
       '<div class="hw-stage"><div class="hw-board"></div>' +
       // a new puzzle stays blurred until Start: the timer starts with it
       (page ? '<button type="button" class="hw-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button>' : '') +
@@ -984,7 +984,7 @@
     };
     let shownCount = 0;
     const pause = () => {
-      if (!page || paused || mode !== 'solo' || endAt) return;
+      if (!page || !pz || paused || mode !== 'solo' || endAt) return;
       paused = true; pausedAt = now(); resumed = true; root.classList.add('paused'); label(); tick();
     };
     const tick = () => {

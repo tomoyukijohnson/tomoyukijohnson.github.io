@@ -313,7 +313,7 @@
           if (n !== shownCount) { shownCount = n; cd.textContent = n; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); }
         }
       }
-      q('.hw-pause').hidden = paused || busy || !!endAt || mode !== 'solo';
+      q('.hw-pause').hidden = paused || !!endAt || mode !== 'solo';
       if (mode === 'wait') {
         const left = raceStart - now();
         q('.hw-count').textContent = raceReady ? Math.max(1, Math.ceil(left / 1000)) : '…';
