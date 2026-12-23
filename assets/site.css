@@ -45,6 +45,8 @@ html {
   font-variant-ligatures: common-ligatures;
   -webkit-text-size-adjust: 100%;
 }
+/* two quick taps never zoom the page (iPhone); pinching with two fingers still does */
+html, body { touch-action: manipulation; }
 body {
   margin: 0;
   font-family: var(--font-text);
