@@ -259,6 +259,13 @@ html:has(.hw-app) { scroll-behavior: smooth; }
 /* the game page: a new puzzle is in the level menu, and by the bar once the board is solved */
 .hw-app .hw-bar [data-act='fresh'] { display: none; }
 .solved:not(.racing) .hw-app .hw-bar [data-act='fresh'] { display: inline-block; }
+/* it rises into place just after the solved message, while the icons glide aside (--glide is set in the script) */
+.just-solved .hw-app .hw-bar > :not([data-act='fresh'], .hw-menu) { animation: hw-glide 0.45s cubic-bezier(0.3, 0, 0.2, 1); }
+@keyframes hw-glide { from { transform: translateX(var(--glide, 0)); } }
+.just-solved .hw-app .hw-bar [data-act='fresh'] { animation: hw-new-in 0.6s 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes hw-new-in { 0% { opacity: 0; transform: translateY(12px) scale(0.88); } 65% { opacity: 1; transform: translateY(-2px) scale(1.05); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .just-solved .hw-app .hw-bar [data-act='fresh'] { animation-name: hw-new-fade; } }
+@keyframes hw-new-fade { from { opacity: 0; } }
 .hw-top .hw-new { font: inherit; font-size: 0.88rem; cursor: pointer; border: 0; border-radius: 999px; background: #111; color: #fff; text-align: center; white-space: nowrap; }
 .hw-top .hw-new:hover { opacity: 0.85; }
 @media (prefers-color-scheme: dark) { .hw-top .hw-new { background: #f2f2f2; color: #111; } }

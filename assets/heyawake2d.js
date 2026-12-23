@@ -991,8 +991,15 @@
       for (const [i, v] of list) st[i] = v;
     };
     const move = (list) => { change(list, undo); redo = []; };
-    const finish = () => {
-      root.classList.add('solved');
+    // the New puzzle button makes room for itself: the icons glide there from where they were
+    const makeRoom = (show) => {
+      const at = () => q('.hw-bar [data-act="undo"]').getBoundingClientRect().left, x = at();
+      show();
+      root.style.setProperty('--glide', x - at() + 'px');
+    };
+    // back: the solved board of last time, opened again (the New puzzle button is simply there)
+    const finish = (back = false) => {
+      makeRoom(() => { root.classList.add('solved'); root.classList.toggle('just-solved', !back); });
       endAt = now();
       if (!page) return say(shown ? 'shown' : 'solved', 'ok');
       say(shown ? 'shown' : { key: 'solvedIn', t: fmt(endAt - startAt) }, 'ok');
@@ -1291,7 +1298,7 @@
           undo = Array.isArray(old.u) ? old.u : []; redo = Array.isArray(old.r) ? old.r : [];
           const t = Math.max(0, Number(old.t) || 0);
           startAt = now() - t; pausedAt = startAt;
-          if (old.done && solvedNow()) finish(); // solved: the time stays as it was
+          if (old.done && solvedNow()) finish(true); // solved: the time stays as it was
         }
         restoring = false;
         draw(); tick();

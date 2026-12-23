@@ -282,7 +282,14 @@
       });
     };
     const solved = () => E.full(st) && !E.breaks(pz, st).length;
-    const finish = () => { root.classList.add('solved'); endAt = now(); q('.hw-result').hidden = mode !== 'race'; say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
+    // the New puzzle button makes room for itself: the icons glide there from where they were
+    const makeRoom = (show) => {
+      const at = () => q('.hw-bar [data-act="undo"]').getBoundingClientRect().left, x = at();
+      show();
+      root.style.setProperty('--glide', x - at() + 'px');
+    };
+    // back: the solved board of last time, opened again (the New puzzle button is simply there)
+    const finish = (back = false) => { makeRoom(() => { root.classList.add('solved'); root.classList.toggle('just-solved', !back); }); endAt = now(); q('.hw-result').hidden = mode !== 'race'; say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
     const setMode = (m) => {
       mode = m;
       root.classList.toggle('racing', m !== 'solo');
@@ -528,7 +535,7 @@
         st = cells; saved = dec(old.saved, N);
         undo = Array.isArray(old.u) ? old.u : []; redo = Array.isArray(old.r) ? old.r : [];
         startAt = now() - Math.max(0, Number(old.t) || 0);
-        if (old.done && solved()) finish();
+        if (old.done && solved()) finish(true);
       });
     } else load(first ?? undefined);
   }
