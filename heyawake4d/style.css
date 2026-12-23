@@ -139,17 +139,17 @@ body:not([data-view='slices']) .only-slices { display: none; }
 /* ---- ⋯ menu: the less used tools, above the toolbar ---- */
 .more-menu {
   position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 4;
-  display: flex; flex-direction: column; min-width: 11.5rem; padding: 6px;
-  background: var(--paper); border: 1px solid var(--fg); border-radius: 10px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); animation: more-in 0.16s ease-out;
+  display: flex; flex-direction: column; min-width: 11.5rem; padding: 4px;
+  background: var(--space); border: 1px solid var(--box); border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); animation: more-in 0.16s ease-out;
 }
 .more-menu[hidden] { display: none; }
 @keyframes more-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 .more-menu .menuitem {
-  display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.7rem; border: 0; border-radius: 6px;
+  display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.7rem; border: 0; border-radius: 10px;
   background: none; color: var(--fg); font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer; white-space: nowrap;
 }
-.more-menu .menuitem:hover, .more-menu .menuitem:focus-visible { background: color-mix(in srgb, var(--fg) 8%, transparent); outline: none; }
+.more-menu .menuitem:hover, .more-menu .menuitem:focus-visible { background: var(--hover); outline: none; }
 .more-menu .menuitem:disabled { opacity: 0.35; cursor: default; background: none; }
 .more-menu .menuitem svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .more-menu .menuitem[hidden] { display: none; }
@@ -346,7 +346,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 
 /* language drop-down under the globe icon */
 .corner-tr { position: fixed; }
-.corner-tr .iconbtn { width: 34px; }
+.corner-tr .iconbtn { width: 34px; padding: 3px 0; background-clip: content-box; } /* what lights up is a circle, without the padding */
 .level { position: relative; }
 .level-btn {
   font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--fg); background: transparent; border: 0;
@@ -365,12 +365,12 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .lang-menu {
   position: absolute; top: 44px; right: 44px; z-index: 5; min-width: 8.5rem;
   display: flex; flex-direction: column; padding: 4px;
-  background: var(--paper); border: 1px solid var(--fg); border-radius: 6px;
+  background: var(--space); border: 1px solid var(--box); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
 }
 .lang-menu[hidden] { display: none; }
 .lang-menu button {
   font: inherit; font-size: 0.9rem; color: var(--fg); background: transparent; border: 0;
-  text-align: left; padding: 0.4rem 0.6rem 0.4rem 1.7rem; border-radius: 4px; cursor: pointer; position: relative;
+  text-align: left; padding: 0.4rem 0.6rem 0.4rem 1.7rem; border-radius: 10px; cursor: pointer; position: relative;
 }
 .lang-menu button:hover { background: var(--hover); }
 .lang-menu button[aria-checked='true']::before {
@@ -410,7 +410,7 @@ button, a, input, label { touch-action: manipulation; }
   .corner-tl { left: 4px; gap: 0; }
   .corner-tr { right: 4px; gap: 0; }
   .corner-tl .iconbtn { width: 34px; }
-  .corner-tr .iconbtn { width: 32px; }
+  .corner-tr .iconbtn { width: 32px; padding: 4px 0; }
   .timer { font-size: 0.9rem; margin-right: 6px; }
   .timer.mid { font-size: 0.8rem; }
   .timer.long { font-size: 0.72rem; margin-right: 3px; }
@@ -469,7 +469,7 @@ button, a, input, label { touch-action: manipulation; }
 }
 .lost-view.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .lost-btn { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.8rem; border-radius: 999px; border: 0; cursor: pointer; background: var(--fg); color: var(--space); white-space: nowrap; }
-.lost-x { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg); cursor: pointer; }
+.lost-x { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--fg); cursor: pointer; }
 .lost-x:hover { background: var(--hover); }
 .lost-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
@@ -494,7 +494,7 @@ button, a, input, label { touch-action: manipulation; }
 .race-btn.race-quit { background: transparent; border-color: var(--box); color: var(--fg); font-weight: 400; }
 @media (prefers-color-scheme: dark) { .race-btn { background: #5a3324; border-color: #c98a69; color: #f2f2f2; } }
 .message .race-copy { pointer-events: auto; margin-top: 0.4rem; }
-.level-menu .race-item { border-top: 1px solid var(--box); margin-top: 4px; padding-top: 0.55rem; text-align: left; }
+.level-menu .race-item { text-align: left; }
 .level-menu .race-item > span { display: flex; flex-direction: column; gap: 0.1rem; }
 
 /* English readers: hide the built-in Japanese words until they are swapped (js/main.js applyLang) */
@@ -518,7 +518,6 @@ html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
   .level-menu { min-width: 15rem; }
   .level-menu button { padding-top: 0.55rem; padding-bottom: 0.55rem; }
   .level-menu .seed-chip { padding: 0.28rem 1.05rem; }
-  .level-menu .race-item { padding-bottom: 0.65rem; border-radius: 0; }
   .level-menu .seed-new { display: block; margin: 5px 4px 4px; padding: 0.6rem 0.9rem; font-size: 0.95rem; text-align: center; }
 }
 
@@ -565,7 +564,7 @@ html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
 @keyframes hw-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 
 /* ---- level menu, the same look as in Heyawake (assets/heyawake2d.css) ---- */
-.level-menu.level-menu { padding: 4px; border: 0; border-radius: 14px; background: var(--space); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); animation: menu-pop 0.18s ease-out; }
+.level-menu.level-menu { padding: 4px; border: 1px solid var(--box); border-radius: 14px; background: var(--space); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); animation: menu-pop 0.18s ease-out; }
 @keyframes menu-pop { from { opacity: 0; transform: translateY(-6px); } }
 .level-menu button[role='menuitemradio'], .level-menu .race-item { padding: 0.45rem 0.8rem; border-radius: 10px; font-size: 0.95rem; }
 .level-menu button[aria-checked='true'] { background: var(--room); font-weight: 700; }
@@ -575,13 +574,24 @@ html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
 .level-menu .seed-box { border-color: rgba(127, 127, 127, 0.3); }
 .level-menu .seed-k { padding-left: 0.8rem; font-size: 0.95rem; }
 .level-menu .seed-cur { padding-left: 0.8rem; }
-.level-menu .race-item { border-top: 1px solid rgba(127, 127, 127, 0.3); border-radius: 0; margin-top: 0; }
+/* the line above it is drawn apart from the button, so what lights up on hover keeps its round corners */
+.level-menu .race-item { position: relative; margin-top: 9px; }
+.level-menu .race-item::before { content: ''; position: absolute; left: 0; right: 0; top: -5px; border-top: 1px solid rgba(127, 127, 127, 0.3); }
 .level-menu .race-item strong { font-weight: 400; }
 @media (max-width: 720px) {
-  .level-menu.level-menu { padding: 6px; }
+  .level-menu.level-menu { padding: 6px; border-radius: 16px; }
   .level-menu button[role='menuitemradio'] { padding: 0.6rem 0.8rem; }
-  .level-menu .race-item { padding: 0.75rem 0.8rem; }
+  .level-menu .race-item { padding: 0.6rem 0.8rem; }
 }
+/* every button answers the mouse */
+@media (hover: hover) {
+  .race-btn:hover { background: color-mix(in srgb, #b5653e 20%, #fbe1d3); }
+  .race-btn.race-quit:hover, .hw-code-sug button:hover { background: var(--hover); }
+  .hw-code-sug button:first-child:hover { background: color-mix(in srgb, var(--room-edge) 20%, var(--room)); }
+  .lost-btn:hover, .hw-code-go:enabled:hover { opacity: 0.85; }
+  .paused .resume-btn:hover { transform: translate(-50%, -50%) scale(1.04); }
+}
+@media (hover: hover) and (prefers-color-scheme: dark) { .race-btn:not(.race-quit):hover { background: color-mix(in srgb, #c98a69 20%, #5a3324); } }
 
 /* ---- pause, the same look as in Heyawake ---- */
 .stage-wrap, .slices-wrap { transition: filter 0.2s; }

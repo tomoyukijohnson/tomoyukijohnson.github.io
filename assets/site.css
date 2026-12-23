@@ -134,12 +134,12 @@ html[lang='ja'] [data-l='en'], html[lang='en'] [data-l='ja'] { display: none !im
 .site-lang-menu {
   position: absolute; top: 46px; right: 0; z-index: 10; min-width: 8.5rem;
   display: flex; flex-direction: column; padding: 4px;
-  background: var(--bg); border: 1px solid var(--fg); border-radius: 6px;
+  background: var(--bg); border: 1px solid rgba(127, 127, 127, 0.45); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
 }
 .site-lang-menu[hidden] { display: none; }
 .site-lang-menu button {
   font: inherit; font-size: 0.95rem; color: var(--fg); background: transparent; border: 0; text-align: left;
-  padding: 0.4rem 0.6rem 0.4rem 1.7rem; border-radius: 4px; cursor: pointer; position: relative;
+  padding: 0.4rem 0.6rem 0.4rem 1.7rem; border-radius: 10px; cursor: pointer; position: relative;
 }
 .site-lang-menu button:hover { background: rgba(127, 127, 127, 0.12); }
 .site-lang-menu button[aria-checked='true']::before {
