@@ -133,7 +133,7 @@
     // the level menu and the clock go to the top bar, the seed boxes to the section below
     const lv = el.querySelector('.hw-levels'), lvBtn = document.createElement('button');
     lvBtn.type = 'button'; lvBtn.className = 'hw-lv-btn'; lvBtn.setAttribute('aria-haspopup', 'true');
-    lvBtn.innerHTML = '<b></b>';
+    lvBtn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
     q('.hw-top-lv').append(lvBtn, lv);
     setupMenuRows();
     lockSize();

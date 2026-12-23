@@ -822,7 +822,7 @@
       if (document.querySelector('.hw-top-lv')) {
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'hw-lv-btn'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
-        btn.innerHTML = '<b></b>';
+        btn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
         put('.hw-top-lv', btn); put('.hw-top-lv', lv);
         setupMenuRows();
         lockSize();

@@ -198,10 +198,12 @@
 .hw-ib { width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: inherit; text-decoration: none; }
 .hw-ib:hover { background: rgba(127, 127, 127, 0.12); }
 .hw-ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-/* level menu: the current level, the three levels drop down under it */
+/* level menu: the current level with a chevron, the three levels drop down under it */
 .hw-top-lv { position: relative; }
-.hw-lv-btn { font: inherit; font-size: 0.95rem; color: inherit; background: transparent; border: 0; border-radius: 999px; height: 40px; padding: 0 0.7rem; display: inline-flex; align-items: center; cursor: pointer; }
+.hw-lv-btn { font: inherit; font-size: 0.95rem; color: inherit; background: transparent; border: 0; border-radius: 999px; height: 40px; padding: 0 0.55rem 0 0.7rem; display: inline-flex; align-items: center; gap: 0.2rem; cursor: pointer; }
 .hw-lv-btn:hover, .hw-lv-btn[aria-expanded='true'] { background: rgba(127, 127, 127, 0.12); }
+.hw-lv-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
+.hw-lv-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
 .hw-top-lv .hw-levels { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; flex-direction: column; width: max-content; min-width: 8.5rem; margin: 0; padding: 4px; border-radius: 14px; background: var(--bg, #f9f9f9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); display: none; }
 .hw-top-lv .hw-levels.open { display: flex; animation: hw-pop 0.18s ease-out; }
 .hw-top-lv .hw-levels button { text-align: left; border-radius: 10px; padding: 0.45rem 0.8rem; font-size: 0.95rem; }
@@ -301,7 +303,7 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
    the level until the start, and after it there is nothing to open */
 .racing .hw-app .hw-status .hw-race, .racing .hw-lv-seed, .racing .hw-top-lv .hw-levels .hw-race, .racing .hw-top-lv .hw-levels .hw-new { display: none; }
 .racing:not(.waiting) .hw-lv-btn { pointer-events: none; }
-.racing:not(.waiting) .hw-levels { visibility: hidden; }
+.racing:not(.waiting) .hw-lv-btn svg, .racing:not(.waiting) .hw-levels { visibility: hidden; }
 .hw-bar .hw-icon[data-act='race'] { display: none; }
 .racing:not(.waiting) .hw-bar .hw-icon[data-act='race'] { display: grid; }
 .racing .hw-bar .hw-icon:is([data-act='save'], [data-act='load']), body:not(.racing) .hw-bar .hw-item.in-race { display: none; }

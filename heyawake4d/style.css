@@ -160,6 +160,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 /* in a race the bar is undo, redo | quit, ... : no hints */
 .racing #hint, .racing #nb-btn, #race-quit[hidden] { display: none; }
 #nb-btn[aria-checked='true']::after { content: ''; width: 0.72em; height: 0.36em; margin: -0.25em 0.2em 0 auto; border: solid currentColor; border-width: 0 0 1.6px 1.6px; transform: rotate(-45deg); }
+.race-live .level-btn::after { visibility: hidden; }
 #more-btn[aria-expanded='true'] { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); border-radius: 50%; }
 
 /* ---- view options popover ---- */
@@ -353,10 +354,15 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .level { position: relative; }
 .level-btn {
   font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--fg); background: transparent; border: 0;
-  height: 40px; padding: 0 0.7rem; border-radius: 20px; cursor: pointer;
+  height: 40px; padding: 0 0.55rem 0 0.7rem; border-radius: 20px; cursor: pointer;
   display: inline-flex; align-items: center; gap: 0.3rem;
 }
 .level-btn:hover, .level-btn[aria-expanded='true'] { background: rgba(127, 127, 127, 0.12); }
+.level-btn::after { /* small chevron */
+  content: ''; width: 0.35rem; height: 0.35rem; margin: 0 0.1rem 0.15rem 0.15rem;
+  border: solid currentColor; border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); transform-origin: 70% 70%; transition: transform 0.2s;
+}
+.level-btn[aria-expanded='true']::after { transform: rotate(225deg); }
 .level-menu { left: 0; right: auto; width: max-content; min-width: 11rem; } /* size to the content, not to the small button */
 .level-menu button { display: flex; justify-content: space-between; align-items: baseline; gap: 1.2em; white-space: nowrap; }
 .level-menu .size { color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -436,7 +442,7 @@ button, a, input, label { touch-action: manipulation; }
 }
 @media (min-width: 375px) and (max-width: 389px) { :lang(ja) .view-switch { left: calc(50% - 7px); } } /* room for the time */
 @media (max-width: 374px) { .timer { display: none; } }
-@media (max-width: 340px) { .view-switch { left: calc(50% + 6px); } .level-btn { font-size: 0.86rem; padding: 0 0.3rem; } }
+@media (max-width: 340px) { .view-switch { left: calc(50% + 6px); } .level-btn { font-size: 0.86rem; padding: 0 0.3rem; } .level-btn::after { display: none; } }
 
 /* ---- touch tip: the 3D gestures, shown once on touch screens ---- */
 .touch-tip {
