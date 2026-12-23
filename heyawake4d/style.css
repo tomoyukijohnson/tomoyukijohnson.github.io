@@ -69,7 +69,7 @@ body {
 /* the corners sit above the 3D | Slices switch (z-index 3), so their menus can drop over it */
 .corner-tl { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 8px; z-index: 5; display: flex; align-items: center; gap: 2px; }
 .corner-tr { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 5; display: flex; align-items: center; gap: 2px; }
-.timer { font-family: 'LM Roman', var(--serif); font-variant-numeric: tabular-nums; font-size: 0.95rem; margin-right: 10px; }
+.timer { font-family: 'LM Roman', var(--serif); font-variant-numeric: tabular-nums; font-size: 0.95rem; margin-right: 4px; }
 
 /* ---- board ---- */
 .stage-wrap { position: fixed; top: 56px; bottom: 64px; left: 0; right: 0; }
@@ -346,6 +346,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 
 /* language drop-down under the globe icon */
 .corner-tr { position: fixed; }
+.corner-tr .iconbtn { width: 34px; }
 .level { position: relative; }
 .level-btn {
   font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--fg); background: transparent; border: 0;
@@ -408,10 +409,11 @@ button, a, input, label { touch-action: manipulation; }
 @media (max-width: 520px) {
   .corner-tl { left: 4px; gap: 0; }
   .corner-tr { right: 4px; gap: 0; }
-  .corner-tl .iconbtn, .corner-tr .iconbtn { width: 34px; }
-  .timer { font-size: 0.9rem; margin-right: 8px; }
-  .timer.mid { font-size: 0.8rem; margin-right: 7px; }
-  .timer.long { font-size: 0.72rem; margin-right: 5px; }
+  .corner-tl .iconbtn { width: 34px; }
+  .corner-tr .iconbtn { width: 32px; }
+  .timer { font-size: 0.9rem; margin-right: 6px; }
+  .timer.mid { font-size: 0.8rem; }
+  .timer.long { font-size: 0.72rem; margin-right: 3px; }
   .level-btn { padding: 0 0.4rem; }
   .level-btn .lv-pre { display: none; }
   .view-switch { top: calc(9px + env(safe-area-inset-top)); }
@@ -424,6 +426,7 @@ button, a, input, label { touch-action: manipulation; }
   .cellinfo { display: none; }
   .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { bottom: calc(58px + env(safe-area-inset-bottom)); }
 }
+@media (min-width: 375px) and (max-width: 389px) { :lang(ja) .view-switch { left: calc(50% - 7px); } } /* room for the time */
 @media (max-width: 374px) { .timer { display: none; } }
 @media (max-width: 340px) { .view-switch { left: calc(50% + 6px); } .level-btn { font-size: 0.86rem; padding: 0 0.3rem; } .level-btn::after { display: none; } }
 
@@ -571,13 +574,9 @@ html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
 }
 
 /* ---- pause, the same look as in Heyawake ---- */
-.pause-btn { width: 26px; height: 26px; flex: none; display: grid; place-items: center; padding: 0; margin-right: 2px; border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
-.pause-btn:hover { border-color: #b0b0b0; }
-.pause-btn svg { width: 13px; height: 13px; fill: currentColor; }
-.ico-fill svg { fill: currentColor; stroke: none; }
 .stage-wrap, .slices-wrap { transition: filter 0.2s; }
 .paused .stage-wrap, .paused .slices-wrap { filter: blur(14px); pointer-events: none; }
-.paused .pause-btn { visibility: hidden; } /* its place stays, so the clock does not move */
+.paused #pause-btn { visibility: hidden; } /* its place stays, so the clock does not move */
 .paused .toolbar { opacity: 0.3; pointer-events: none; }
 .paused .cellinfo, .paused .message, .paused .lost-view { visibility: hidden; }
 .resume-btn, .count-down { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; }

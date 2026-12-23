@@ -87,7 +87,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=c99f89fa"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=54d66c6c">
-  <link rel="stylesheet" href="style.css?v=202612230306">
+  <link rel="stylesheet" href="style.css?v=202612230309">
   <script type="importmap">
     {
       "imports": {
@@ -96,7 +96,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612230306"></script>
+  <script type="module" src="js/main.js?v=202612230309"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -130,7 +130,7 @@
   </script>
   <div class="corner-tr">
     <span id="timer" class="timer">0:00</span>
-    <button id="pause-btn" type="button" class="pause-btn" data-i18n-title="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button>
+    <button id="pause-btn" type="button" class="iconbtn" data-i18n-title="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 8.8v6.4M14.2 8.8v6.4"/></svg></button>
     <button id="lang" type="button" class="iconbtn" data-i18n-title="langSwitch" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg></button>
     <div id="lang-menu" class="lang-menu" role="menu" hidden>
       <button type="button" role="menuitemradio" data-lang-pick="ja" lang="ja">日本語</button>
@@ -245,7 +245,7 @@
         <p class="ctl-lead">マスを<span class="only-touch">タップ</span><span class="only-mouse">クリック</span>するたびに色が変わる。</p>
         <span class="fig ctl-cycle" data-fig="states"></span>
         <dl class="ctl-btns">
-          <dt><i class="ico ico-fill" data-ico="#pause-btn svg"></i></dt><dd><strong>一時停止</strong>盤面をぼかして、時間を止める。</dd>
+          <dt><i class="ico" data-ico="#pause-btn svg"></i></dt><dd><strong>一時停止</strong>盤面をぼかして、時間を止める。</dd>
           <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>ヒント</strong>次に決まるマスを、理由と一緒に光らせてから埋める。</dd>
           <dt><i class="ico" data-ico="#nb-btn svg"></i></dt><dd><strong>隣のマスを光らせる</strong><span class="only-touch">最後にタップしたマス</span><span class="only-mouse">カーソルを乗せたマス</span>の隣を光らせる。もう一度押すと消える。</dd>
           <dt><i class="ico" data-ico="#more-btn svg"></i></dt><dd><strong>その他</strong>押すとメニューが開く。下の操作とリセットは、この中にある<span class="only-mouse">（スライス表示では拡大・縮小も）</span>。</dd>
@@ -298,7 +298,7 @@
         <p class="ctl-lead">Each <span class="only-touch">tap</span><span class="only-mouse">click</span> on a cell changes its color.</p>
         <span class="fig ctl-cycle" data-fig="states"></span>
         <dl class="ctl-btns">
-          <dt><i class="ico ico-fill" data-ico="#pause-btn svg"></i></dt><dd><strong>Pause</strong>Blur the board and stop the clock.</dd>
+          <dt><i class="ico" data-ico="#pause-btn svg"></i></dt><dd><strong>Pause</strong>Blur the board and stop the clock.</dd>
           <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>Hint</strong>Lights up the cells you can decide next and says why, then fills them in.</dd>
           <dt><i class="ico" data-ico="#nb-btn svg"></i></dt><dd><strong>Light up neighbors</strong>Lights up the neighbors of <span class="only-touch">the last cell you tapped</span><span class="only-mouse">the cell under the pointer</span>. Press again to turn it off.</dd>
           <dt><i class="ico" data-ico="#more-btn svg"></i></dt><dd><strong>More</strong>Opens a menu with the tools below and reset<span class="only-mouse"> (and zoom, in the slices view)</span>.</dd>

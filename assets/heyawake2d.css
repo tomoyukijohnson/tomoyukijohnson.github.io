@@ -88,11 +88,14 @@
 .hw-seed:hover svg { opacity: 1; }
 .hw-timer { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hw-clock { display: inline-flex; align-items: center; gap: 0.3rem; }
-.hw-pause { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(127, 127, 127, 0.35); border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: border-color 0.15s; }
-.hw-pause:hover { border-color: #b0b0b0; }
+/* pause, language and help: the same size of icon, the same step apart (4D Heyawake has the same) */
+.hw-pause, .hw-top .site-lang-btn, .hw-top #site-lang + .hw-ib { width: 34px; height: 40px; }
+.hw-pause { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.hw-pause:hover { background: rgba(127, 127, 127, 0.12); }
+.hw-pause svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 520px) { .hw-pause, .hw-top .site-lang-btn, .hw-top #site-lang + .hw-ib { width: 30px; } }
 .hw-pause[hidden] { visibility: hidden; } /* its place stays, so the clock never moves */
 .racing .hw-pause { display: none; }
-.hw-pause svg { width: 13px; height: 13px; fill: currentColor; }
 .hw-timer.done { font-weight: 700; }
 .hw-stage { position: relative; }
 /* waiting for a race: the board is hidden behind a countdown */
@@ -193,9 +196,7 @@
 .hw-top-lv .hw-levels button { text-align: left; border-radius: 10px; padding: 0.45rem 0.8rem; font-size: 0.95rem; }
 /* timer, pause, globe and ? sit the same distance apart (about 14px between what you see):
    the icons are 16.5px drawings inside 40px buttons, so the buttons pull together */
-.hw-top-clock .hw-clock { font-size: 0.95rem; gap: 14px; margin-right: 0; }
-.hw-top #site-lang + .hw-ib { margin-left: -11.5px; }
-.hw-top .site-lang-btn { width: 40px; height: 40px; }
+.hw-top-clock .hw-clock { font-size: 0.95rem; gap: 6px; margin-right: 0; }
 /* the game: seed and compete on one line, the board as large as fits, the buttons at the bottom */
 .hw-app .hw2d { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 0 12px; }
 .hw-app .hw-status { flex: none; justify-content: center; gap: 0.9rem; max-width: none; margin: 0.35rem auto 0.4rem; }
