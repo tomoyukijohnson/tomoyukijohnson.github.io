@@ -101,7 +101,11 @@
 .hw-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; }
 .hw-note .ph { white-space: nowrap; }
 .racing [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-code { display: none; }
-.racing:not(.waiting) .hw-levels button { pointer-events: none; opacity: 0.55; } /* the level can change until the start */
+.racing:not(.waiting) .hw-levels [data-lv] { display: none; } /* the level can change until the start */
+.hw-cover-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.7rem; }
+.hw-cover-btns button { font: inherit; font-size: 0.88rem; padding: 0.35rem 1rem; border-radius: 999px; cursor: pointer; color: inherit; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
+.hw-cover-btns .hw-quit { background: transparent; border-color: rgba(127, 127, 127, 0.5); font-weight: 400; }
+.waiting .hw-seed { visibility: hidden; } /* the seed would give the puzzle away */
 .waiting .hw-bar .hw-icon, .waiting .hw-bar .hw-sep { display: none; }
 .hw-row2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1rem; }
 .hw-row2 .hw-race { font: inherit; font-size: 0.88rem; color: inherit; cursor: pointer; padding: 0.3rem 1rem; border-radius: 999px; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
@@ -242,6 +246,10 @@ html:has(.hw-app) { scroll-behavior: smooth; }
   .hw-top-lv .hw-levels .hw-lv-play { padding: 0.3rem 1.1rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.88rem; }
   .hw-top-lv .hw-levels .hw-race { display: block; padding: 0.75rem 0.8rem; border-top: 1px solid rgba(127, 127, 127, 0.3); border-radius: 0; }
   .hw-top-lv .hw-levels .hw-new { display: block; margin: 5px 4px 4px; padding: 0.6rem 0.9rem; border-radius: 999px; font-size: 0.95rem; text-align: center; }
-  body:not(.racing) .hw-app .hw-status .hw-race { display: none; } /* it is in the menu; in a race this is the way out */
-  .racing .hw-lv-seed, .racing .hw-top-lv .hw-levels .hw-race, .racing .hw-top-lv .hw-levels .hw-new { display: none; }
+  .hw-app .hw-status .hw-race { display: none; } /* it is in the menu */
 }
+/* in a race, as in 4D Heyawake: the way out is under the countdown, and in the level menu */
+.racing .hw-app .hw-status .hw-race, .racing .hw-lv-seed, .racing .hw-top-lv .hw-levels .hw-new { display: none; }
+.racing .hw-top-lv .hw-levels .hw-race { display: block; }
+.waiting .hw-top-lv .hw-levels .hw-race { border-top: 1px solid rgba(127, 127, 127, 0.3); border-radius: 0; }
+.racing:not(.waiting) .hw-top-lv .hw-levels .hw-race { border-top: 0; }
