@@ -87,7 +87,7 @@
   <link rel="stylesheet" href="../assets/site.css?v=bd4201a1">
   <script defer src="../assets/latex-spacing.js?v=c99f89fa"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=54d66c6c">
-  <link rel="stylesheet" href="style.css?v=202612230234">
+  <link rel="stylesheet" href="style.css?v=202612230243">
   <script type="importmap">
     {
       "imports": {
@@ -96,7 +96,7 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=202612230234"></script>
+  <script type="module" src="js/main.js?v=202612230243"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -130,6 +130,7 @@
   </script>
   <div class="corner-tr">
     <span id="timer" class="timer">0:00</span>
+    <button id="pause-btn" type="button" class="pause-btn" data-i18n-title="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button>
     <button id="lang" type="button" class="iconbtn" data-i18n-title="langSwitch" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg></button>
     <div id="lang-menu" class="lang-menu" role="menu" hidden>
       <button type="button" role="menuitemradio" data-lang-pick="ja" lang="ja">日本語</button>
@@ -144,6 +145,8 @@
       <svg id="axes" class="axes" width="300" height="112" aria-hidden="true"></svg>
     </div>
     <div id="slices-wrap" class="slices-wrap" hidden></div>
+    <button id="resume-btn" type="button" class="resume-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span data-i18n="resume"></span></button>
+    <b id="count-down" class="count-down" aria-live="assertive"></b>
   </main>
   <script>
     // the view chosen last time, set before the page is drawn (no 3D flash on reload)
@@ -182,7 +185,7 @@
     <button id="undo" type="button" class="iconbtn" data-i18n-title="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button id="redo" type="button" class="iconbtn" data-i18n-title="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <span class="sep" aria-hidden="true"></span>
-    <button id="hint" type="button" class="iconbtn" data-i18n-title="hint" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
+    <button id="hint" type="button" class="iconbtn" data-i18n-title="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg></button>
     <button id="race-quit" type="button" class="iconbtn" data-i18n-title="raceQuit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4H5v16h4.5M14 8l4 4-4 4M18 12H9.5"/></svg></button>
     <button id="more-btn" type="button" class="iconbtn" data-i18n-title="more" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>
     <button id="slices-fit" type="button" class="iconbtn only-slices off" data-i18n-title="fitView" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
@@ -192,7 +195,7 @@
       <button id="reset" type="button" class="menuitem" data-no-tip data-i18n-title="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i18n="reset"></span></button>
       <button id="save-board" type="button" class="menuitem" data-no-tip data-i18n-title="saveBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg><span data-i18n="saveBoard"></span></button>
       <button id="load-board" type="button" class="menuitem" data-no-tip data-i18n-title="loadBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.3l2.8 1.7"/></svg><span data-i18n="loadBoard"></span></button>
-      <button id="show-solution" type="button" class="menuitem" data-no-tip data-i18n-title="showSolution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="showSolution"></span></button>
+      <button id="nb-btn" type="button" class="menuitem" role="menuitemcheckbox" aria-checked="false" data-no-tip data-i18n-title="neighbors"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/></svg><span data-i18n="neighbors"></span></button>
       <button id="opts-btn" type="button" class="menuitem only-3d" data-no-tip data-i18n-title="viewOptions" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-i18n="viewOptions"></span></button>
       <button id="zoom-in" type="button" class="menuitem only-slices only-fine" data-no-tip data-i18n-title="zoomIn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6M10.5 7.5v6"/></svg><span data-i18n="zoomIn"></span></button>
       <button id="zoom-out" type="button" class="menuitem only-slices only-fine" data-no-tip data-i18n-title="zoomOut"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6"/></svg><span data-i18n="zoomOut"></span></button>
@@ -242,13 +245,14 @@
         <p class="ctl-lead">マスを<span class="only-touch">タップ</span><span class="only-mouse">クリック</span>するたびに色が変わる。</p>
         <span class="fig ctl-cycle" data-fig="states"></span>
         <dl class="ctl-btns">
-          <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>ヒント</strong>マスの隣を光らせる（<span class="only-touch">最後にタップしたマス</span><span class="only-mouse">カーソルを乗せたマス</span>）。</dd>
+          <dt><i class="ico ico-fill" data-ico="#pause-btn svg"></i></dt><dd><strong>一時停止</strong>盤面をぼかして、時間を止める。</dd>
+          <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>ヒント</strong>次に決まるマスを、理由と一緒に光らせてから埋める。</dd>
+          <dt><i class="ico" data-ico="#nb-btn svg"></i></dt><dd><strong>隣のマスを光らせる</strong><span class="only-touch">最後にタップしたマス</span><span class="only-mouse">カーソルを乗せたマス</span>の隣を光らせる。もう一度押すと消える。</dd>
           <dt><i class="ico" data-ico="#more-btn svg"></i></dt><dd><strong>その他</strong>押すとメニューが開く。下の操作とリセットは、この中にある<span class="only-mouse">（スライス表示では拡大・縮小も）</span>。</dd>
           <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>表示の設定</strong>ライン表示・点線・透視・間隔・注目・視点リセット。</dd>
           <dt><i class="ico" data-ico="#save-board svg"></i></dt><dd><strong>一時保存<span class="only-mouse"> (S)</span></strong>今の盤面を保存する。</dd>
           <dt><i class="ico" data-ico="#load-board svg"></i></dt><dd><strong>保存に戻す<span class="only-mouse"> (L)</span></strong>保存した盤面に戻る。</dd>
           <dt><i class="ico" data-ico="#check svg"></i></dt><dd><strong>チェック</strong>盤面がルールを満たしているか調べる。</dd>
-          <dt><i class="ico" data-ico="#show-solution svg"></i></dt><dd><strong>正解</strong>正解の盤面を表示する。</dd>
         </dl>
         <ul class="ctl-more">
           <li>上の「3D｜スライス」で表示を切り替える。</li>
@@ -294,13 +298,14 @@
         <p class="ctl-lead">Each <span class="only-touch">tap</span><span class="only-mouse">click</span> on a cell changes its color.</p>
         <span class="fig ctl-cycle" data-fig="states"></span>
         <dl class="ctl-btns">
-          <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>Hint</strong>Light up the neighbors of a cell (<span class="only-touch">the last one you tapped</span><span class="only-mouse">the one under the pointer</span>).</dd>
+          <dt><i class="ico ico-fill" data-ico="#pause-btn svg"></i></dt><dd><strong>Pause</strong>Blur the board and stop the clock.</dd>
+          <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>Hint</strong>Lights up the cells you can decide next and says why, then fills them in.</dd>
+          <dt><i class="ico" data-ico="#nb-btn svg"></i></dt><dd><strong>Light up neighbors</strong>Lights up the neighbors of <span class="only-touch">the last cell you tapped</span><span class="only-mouse">the cell under the pointer</span>. Press again to turn it off.</dd>
           <dt><i class="ico" data-ico="#more-btn svg"></i></dt><dd><strong>More</strong>Opens a menu with the tools below and reset<span class="only-mouse"> (and zoom, in the slices view)</span>.</dd>
           <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>View options</strong>Lines, dashed lines, X-ray, spread, focus, reset view.</dd>
           <dt><i class="ico" data-ico="#save-board svg"></i></dt><dd><strong>Save<span class="only-mouse"> (S)</span></strong>Save the board as it is.</dd>
           <dt><i class="ico" data-ico="#load-board svg"></i></dt><dd><strong>Restore<span class="only-mouse"> (L)</span></strong>Go back to the saved board.</dd>
           <dt><i class="ico" data-ico="#check svg"></i></dt><dd><strong>Check</strong>Check the board against the rules.</dd>
-          <dt><i class="ico" data-ico="#show-solution svg"></i></dt><dd><strong>Solution</strong>Show the solution.</dd>
         </dl>
         <ul class="ctl-more">
           <li>Switch views with “3D | Slices” at the top.</li>

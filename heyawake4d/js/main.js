@@ -1,11 +1,12 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612230234';
-import { View3D } from './view3d.js?v=202612230234';
-import { SlicesView } from './slices.js?v=202612230234';
-import { t } from './i18n.js?v=202612230234';
-import { FIGURES } from './figures.js?v=202612230234';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230234';
+} from './engine.js?v=202612230243';
+import { createHints } from './hint.js?v=202612230243';
+import { View3D } from './view3d.js?v=202612230243';
+import { SlicesView } from './slices.js?v=202612230243';
+import { t } from './i18n.js?v=202612230243';
+import { FIGURES } from './figures.js?v=202612230243';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230243';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -94,7 +95,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612230234');
+      const { generate } = await import('./generate.js?v=202612230243');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -118,9 +119,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612230234').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612230243').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612230234', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612230243', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -213,12 +214,12 @@ function setMessage(key, vars = {}, kind = '') {
 }
 let messageTimer = 0;
 let onMarksTimeout = () => {}; // set by the game: fades the check marks on the board
-function setMessages(parts, kind) {
+function setMessages(parts, kind, secs = 10) {
   message = parts.length ? { parts, kind } : null;
   renderMessage();
   // check results fade out after 10 seconds, together with the marks on the board
   clearTimeout(messageTimer);
-  if (parts.length) messageTimer = setTimeout(() => { message = null; renderMessage(); onMarksTimeout(); }, 10000);
+  if (parts.length) messageTimer = setTimeout(() => { message = null; renderMessage(); onMarksTimeout(); }, secs * 1000);
 }
 // a room letter in the same chip as the slices view: white box, outline and letter in the room's color
 function roomChip(r) {
@@ -240,7 +241,16 @@ function renderMessage() {
   el.className = 'message show ' + (message.kind || '');
   el.replaceChildren(...message.parts.map(([k, v]) => {
     const line = document.createElement('div');
-    if (v.rooms) {
+    if (k.startsWith('h_')) { // a hint: phrases that never break inside
+      line.append(...t(lang, k, { ...v, list: '\u0000' }).split('|').flatMap((x, n) => {
+        const ph = document.createElement('span');
+        ph.className = 'ph';
+        const [a, b] = x.split('\u0000');
+        ph.append(a);
+        if (b !== undefined) { ph.insertAdjacentHTML('beforeend', roomChip(v.rooms[0])); ph.append(b); }
+        return n && lang === 'en' ? [' ', ph] : [ph];
+      }));
+    } else if (v.rooms) {
       // R3: the rooms as letter chips
       const [before, after] = t(lang, k, { ...v, list: '\u0000' }).split('\u0000');
       line.append(before);
@@ -437,9 +447,8 @@ function setupLevels(list, current, race, seedId = null) {
       b.type = 'button';
       b.setAttribute('role', 'menuitem');
       b.className = 'race-item';
-      b.innerHTML = `<span><strong></strong><small></small></span>`;
+      b.innerHTML = `<span><strong></strong></span>`;
       b.querySelector('strong').textContent = t(lang, 'raceMenu');
-      b.querySelector('small').textContent = t(lang, 'raceMenuNote');
       b.onclick = () => { location.href = raceURL(Math.ceil((now() + 8000) / 30000), current, true); };
       menu.append(b);
       // a new puzzle: the last row on a phone; on a computer it is beside the level instead (#new-btn)
@@ -642,9 +651,10 @@ function start(puzzle, race = null) {
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, '0');
     return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
   };
+  let paused = false;
   const clockRun = () => {
     if (race) return;
-    if (game.active && !game.runStart && !document.hidden) game.runStart = performance.now();
+    if (game.active && !paused && !game.runStart && !document.hidden) game.runStart = performance.now();
   };
   const clockStop = () => {
     if (race) return;
@@ -653,12 +663,47 @@ function start(puzzle, race = null) {
       game.runStart = null;
     }
   };
-  setInterval(() => { $('#timer').textContent = fmtTime(elapsedNow()); }, 500);
+  const showClock = () => {
+    const ms = elapsedNow();
+    $('#timer').textContent = fmtTime(ms);
+    $('#timer').classList.toggle('long', ms >= 3600000);
+    $('#pause-btn').hidden = !!race || game.solved;
+  };
+  setInterval(showClock, 250);
+  showClock();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { clockStop(); save(); } else clockRun();
   });
   window.addEventListener('pagehide', save);
   clockRun();
+
+  // ---- pause, as in Heyawake: the board is blurred and the clock stops; Resume counts 3, 2, 1 ----
+  let counting = 0;
+  const setPaused = (on) => {
+    clearInterval(counting);
+    counting = 0;
+    paused = on;
+    document.body.classList.toggle('paused', on);
+    document.body.classList.remove('counting');
+    if (on) { clockStop(); save(); } else clockRun();
+    showClock();
+  };
+  $('#pause-btn').onclick = () => { setPaused(true); $('#resume-btn').focus({ preventScroll: true }); };
+  $('#resume-btn').onclick = () => {
+    if (counting) return;
+    const cd = $('#count-down'), end = performance.now() + 3000;
+    let shown = 0;
+    const tick = () => {
+      const n = Math.ceil((end - performance.now()) / 1000);
+      if (n <= 0) { setPaused(false); return; }
+      if (n !== shown) { shown = n; cd.textContent = n; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); }
+    };
+    counting = setInterval(tick, 50);
+    document.body.classList.add('counting');
+    tick();
+  };
+  // no shortcuts reach the board while it is paused
+  window.addEventListener('keydown', (e) => { if (paused && !$('#help').open) e.stopImmediatePropagation(); }, true);
 
   // ---- views ----
   const themeColors = () => {
@@ -686,7 +731,7 @@ function start(puzzle, race = null) {
     onLongPress: (i) => longPress(i),
   });
   // long press (both views): pin the cell, showing its coordinates and, with
-  // the hint on, its neighbors
+  // "light up neighbors" on, its neighbors
   function longPress(i) {
     pinned = i === pinned ? null : i;
     if (i !== null) select(i);
@@ -696,7 +741,8 @@ function start(puzzle, race = null) {
     if (i !== null && navigator.vibrate) navigator.vibrate(12);
   }
   let slices = null;
-  const renderSlices = () => slices && slices.render(game.states, currentFeedback, hint ? hover ?? pinned : null, selected);
+  let neighborsOn = false;
+  const renderSlices = () => slices && slices.render(game.states, currentFeedback, neighborsOn ? hover ?? pinned : null, selected);
 
   function setHover(i) {
     hover = i;
@@ -709,19 +755,29 @@ function start(puzzle, race = null) {
     view.setSelected(i);
   }
 
+  // ---- hint state (see the #hint button) ----
+  const findHint = puzzle.solution ? createHints(board, statesFromSolution(board, puzzle.solution)) : null;
+  let hintMarks = null, hintFill = null, hintTimer = 0, hintFlash = 0;
+  function clearHint() {
+    clearTimeout(hintTimer);
+    clearInterval(hintFlash);
+    hintMarks = hintFill = null;
+  }
+
   // ---- moves ----
   function cycle(i) {
     const next = [BLACK, WHITE, UNKNOWN][game.states[i]];
     apply([[i, game.states[i], next]], true);
     select(i);
-    // touch screens have no hover: the last tapped cell is pinned, so the hint
-    // shows its neighbors right away (a long press pins a cell too)
+    // touch screens have no hover: the last tapped cell is pinned, so "light up
+    // neighbors" shows its neighbors right away (a long press pins a cell too)
     if (coarse && pinned !== i) { pinned = i; view.setPinned(i); renderSlices(); }
     showCellInfo(i);
   }
 
   function apply(changes, record) {
     if (!changes.length) return;
+    clearHint();
     for (const [i, , to] of changes) game.states[i] = to;
     if (record) {
       game.undo.push(changes);
@@ -754,7 +810,7 @@ function start(puzzle, race = null) {
   }
 
   // ---- feedback ----
-  onMarksTimeout = () => { if (game.checkMarks) { game.checkMarks = null; refresh(false); } };
+  onMarksTimeout = () => { if (game.checkMarks || hintMarks) { game.checkMarks = null; clearHint(); refresh(false); } };
   let currentFeedback = { error: new Set(), overRooms: new Set(), groupColor: new Map() };
 
   function refresh(fromMove) {
@@ -769,7 +825,7 @@ function start(puzzle, race = null) {
     const cm = game.checkMarks;
     const fb = cm
       ? { error: new Set(cm.error), overRooms: new Set(cm.overRooms), groupColor: cm.groupColor }
-      : { error: new Set(), overRooms: new Set(), groupColor: new Map() };
+      : { error: new Set(), overRooms: new Set(), groupColor: new Map(), hint: hintMarks };
     // marks going away fade out (in step with the check card), they never just vanish
     const was = currentFeedback;
     const fade = !cm && (was.error.size || was.overRooms.size || was.groupColor.size) > 0;
@@ -790,6 +846,7 @@ function start(puzzle, race = null) {
   // auto: the board was just filled in. A correct board is announced as solved;
   // a wrong one is not revealed (the player can press check).
   function fullCheck(auto) {
+    if (!auto) clearHint();
     // the button: only certain mistakes (undecided cells are not taken as white)
     const res = auto ? checkSolution(board, (i) => game.states[i] === BLACK) : checkProgress(board, game.states);
     if (!res.ok && auto) { setMessages([], ''); return; }
@@ -891,6 +948,7 @@ function start(puzzle, race = null) {
   const saveBoard = () => {
     savedBoard = Uint8Array.from(game.states);
     save();
+    if (hintMarks) { clearHint(); refresh(false); }
     setMessages([['saved', {}]], 'ok');
   };
   const loadBoard = () => {
@@ -940,27 +998,47 @@ function start(puzzle, race = null) {
     if (!opts.hidden && !opts.contains(e.target) && !optsBtn.contains(e.target)) setOpts(false);
   });
   $('#front-view').onclick = () => view.frontView();
-  if (puzzle.solution && !race) {
-    $('#show-solution').onclick = () => {
-      if (!window.confirm(t(lang, 'confirmSolution'))) return;
-      game.revealed = true;
-      setAll(statesFromSolution(board, puzzle.solution));
-    };
-  } else {
-    $('#show-solution').hidden = true;
-  }
 
-  // hint: light up the neighbors of the hovered / long-pressed cell
-  let hint = !race && store.get('heyawake4d:hint') === '1'; // off in a race, as in Heyawake
-  const setHint = (on) => {
-    hint = on;
-    $('#hint').setAttribute('aria-pressed', String(on));
+  // light up the neighbors of the hovered / last tapped cell (in the ⋯ menu; off in a race)
+  const setNeighbors = (on) => {
+    neighborsOn = on;
+    $('#nb-btn').setAttribute('aria-checked', String(on));
     if (!race) store.set('heyawake4d:hint', on ? '1' : '0');
-    view.setOption('hint', on);
+    view.setOption('neighbors', on);
     renderSlices();
   };
-  $('#hint').onclick = () => setHint(!hint);
-  setHint(hint);
+  $('#nb-btn').onclick = () => setNeighbors(!neighborsOn);
+  setNeighbors(!race && store.get('heyawake4d:hint') === '1');
+
+  // hint, as in Heyawake: first the reason (dashed rings, the room, the flashing area) and the
+  // glowing cells it decides, then those cells are filled in. Pressed again: fills now, goes on
+  $('#hint').onclick = () => {
+    if (race || !findHint) return;
+    if (hintFill) { hintFill(); if (game.solved) return; }
+    game.checkMarks = null;
+    clearHint();
+    const h = findHint(game.states);
+    const parts = [['h_' + h.kind, { k: h.k, rooms: h.room < 0 ? [] : [board.rooms[h.room]] }]];
+    const show = (glow) => { hintMarks = { why: new Set(h.why), room: h.room, glow: new Set(glow) }; refresh(false); };
+    // bring the cells into view: all cubes in focus, and the whole board if some are off screen
+    const cells = [...h.why, ...h.cells];
+    if (viewMode === '3d') {
+      const w = view.opts.focusW;
+      if (w !== null && cells.some((i) => board.coords[i][3] !== w)) focusBox.querySelector('button').click();
+      if (!view.sees(cells)) view.resetView();
+    } else if (slices && !slices.sees(cells)) slices.resetZoom();
+    setMessages(parts, h.kind === 'wrong' ? 'err hint' : 'hint', 20);
+    show(h.trap.length ? h.trap : h.cells);
+    if (!h.cells.length) return;
+    if (h.trap.length) { let on = true; hintFlash = setInterval(() => { on = !on; show(on ? h.trap : []); }, 330); }
+    hintFill = () => {
+      apply(h.cells.map((i) => [i, game.states[i], h.to]), true); // also ends the hint's first part
+      if (game.solved) return;
+      setMessages(parts, 'hint', 20);
+      show(h.cells);
+    };
+    hintTimer = setTimeout(hintFill, h.trap.length ? 2000 : 1300);
+  };
 
   $('#opt-lines').onchange = (e) => view.setOption('showLines', e.target.checked);
   $('#opt-xray').onchange = (e) => view.setOption('xray', e.target.checked);
@@ -1087,7 +1165,7 @@ function start(puzzle, race = null) {
     else step(1, 3, sy, sw, -1);
     kbCur = board.index(c);
     select(kbCur);
-    setHover(kbCur); // the hint and the coordinates follow the ring
+    setHover(kbCur); // the lit neighbors and the coordinates follow the ring
   };
   // 3D view: Space changes the cell under the mouse pointer
   document.addEventListener('keydown', (e) => {

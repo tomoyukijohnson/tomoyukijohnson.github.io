@@ -50,7 +50,8 @@
 /* icon buttons, as in 4D Heyawake's toolbar */
 .hw-bar .hw-icon { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; }
 .hw-bar .hw-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.hw-bar .hw-icon:hover { background: rgba(127, 127, 127, 0.14); }
+.hw-bar .hw-icon:disabled { opacity: 0.25; cursor: default; }
+.hw-bar .hw-icon:enabled:hover { background: rgba(127, 127, 127, 0.14); }
 .hw-bar button[data-act='fresh'] { background: #111; border-color: #111; color: #fff; } /* the main button: filled */
 @media (prefers-color-scheme: dark) { .hw-bar button[data-act='fresh'] { background: #f2f2f2; border-color: #f2f2f2; color: #111; } }
 

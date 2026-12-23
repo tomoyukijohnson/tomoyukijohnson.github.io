@@ -841,7 +841,13 @@
     };
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
+    // nothing to undo or redo: the arrow is grayed out
+    const grayArrows = () => {
+      el.querySelector('.hw-bar [data-act="undo"]').disabled = !undo.length;
+      el.querySelector('.hw-bar [data-act="redo"]').disabled = !redo.length;
+    };
     const draw = () => {
+      grayArrows();
       const cx = (x) => M + PAD + x * D, cy = (y) => M + PAD + y * D;
       const PW = (W - 1) * D + 2 * PAD, PH = (H - 1) * D + 2 * PAD;
       let s = `<svg xmlns="${NS}" viewBox="0 0 ${PW + 2 * M} ${PH + 2 * M}" role="grid" aria-label="Heyawake">`;

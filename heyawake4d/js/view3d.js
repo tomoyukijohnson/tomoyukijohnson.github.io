@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612230234';
+import { BLACK, WHITE } from './engine.js?v=202612230243';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -51,7 +51,7 @@ export class View3D {
     this.container = container;
     this.board = board;
     this.h = handlers; // { onTap(i|null), onHover(i|null), onLongPress(i|null) }
-    this.opts = { spread: 1, focusW: null, xray: false, showLines: false, hint: false, dashes: true };
+    this.opts = { spread: 1, focusW: null, xray: false, showLines: false, neighbors: false, dashes: true };
     this.states = new Uint8Array(board.n);
     this.feedback = { error: new Set(), overRooms: new Set(), groupColor: new Map() };
     this.hover = null;
@@ -164,7 +164,9 @@ export class View3D {
     clearTimeout(this.fadeTimer);
     this.fadeFrom = fade ? this.feedback : null;
     this.fadeK = 1;
+    const arcs = !!this.feedback?.hint !== !!feedback.hint;
     this.feedback = feedback;
+    if (arcs) this.updateHilite();
     this.updateCells();
     if (fade) {
       // 5 steps, so only a few extra textures are drawn
@@ -186,7 +188,7 @@ export class View3D {
       this.updateLines();
     }
     if (name === 'showLines') this.updateLines();
-    if (name === 'hint') this.updateHilite();
+    if (name === 'neighbors') this.updateHilite();
     if (name === 'dashes') { for (const l of this.dashLines || []) l.visible = value; this.requestRender(); }
     this.updateCells();
   }
@@ -387,8 +389,8 @@ export class View3D {
     const { n, rooms, roomOf, coords, neighbors } = this.board;
     const { focusW, xray } = this.opts;
     const target = this.hover ?? this.pinned;
-    // the neighbor highlight is the "hint" option; without it only the cell itself reacts
-    const nb = new Set(target === null || !this.opts.hint ? [] : neighbors[target]);
+    // the neighbor highlight is the "neighbors" option; without it only the cell itself reacts
+    const nb = new Set(target === null || !this.opts.neighbors || this.feedback.hint ? [] : neighbors[target]);
     const lookFor = (i, fb) => {
       const room = rooms[roomOf[i]];
       const st = this.states[i];
@@ -399,7 +401,7 @@ export class View3D {
       const look = {
         // in dark mode the outline is the bright border color; the letter keeps the darker one, which reads better on the pale disc
         fill: this.colors.undecided || UNDECIDED, stroke: this.colors.dark ? room.dark.edge : room.edge, strokeW: 4, text: room.id, textColor: room.edge,
-        serif: false, halo: null, sel: i === this.selected,
+        serif: false, halo: null, sel: fb.hint ? fb.hint.why.has(i) : i === this.selected, // a hint rings its reason
       };
       if (isClue) {
         Object.assign(look, { strokeW: 9, text: String(room.clue), textColor: '#000000', serif: true });
@@ -413,7 +415,7 @@ export class View3D {
       }
       if (err && st !== BLACK) { look.stroke = ERROR; look.strokeW = 10; }
       if (fb.groupColor.has(i)) look.halo = fb.groupColor.get(i);
-      else if (this.opts.hint && (i === target || nb.has(i))) look.halo = HILITE;
+      else if (fb.hint ? fb.hint.glow.has(i) : this.opts.neighbors && (i === target || nb.has(i))) look.halo = HILITE;
       if (err && st === BLACK) look.halo = ERROR;
       return look;
     };
@@ -436,7 +438,7 @@ export class View3D {
       const bad = this.feedback.overRooms.has(ri);
       for (const m of mats) {
         m.color.set(bad ? ERROR : this.colors.dark ? rooms[ri].dark.edge : rooms[ri].edge);
-        m.linewidth = bad ? 5 : 3;
+        m.linewidth = bad ? 5 : this.feedback.hint?.room === ri ? 7 : 3;
       }
     }
     for (let w = 0; w < this.cubeParts.length; w++) {
@@ -451,7 +453,7 @@ export class View3D {
     this.disposeGroup(this.hiliteGroup);
     const t = this.hover ?? this.pinned;
     this.heads = [];
-    if (t !== null && this.opts.hint) {
+    if (t !== null && this.opts.neighbors && !this.feedback.hint) {
       const { neighbors, coords } = this.board;
       for (const j of neighbors[t]) {
         if (coords[j][3] !== coords[t][3]) this.arc(this.hiliteGroup, t, j, HILITE, 3);
@@ -851,6 +853,12 @@ export class View3D {
     this.lostNext = lost;
     clearTimeout(this.lostTimer);
     if (lost) this.lostTimer = setTimeout(() => this.h.onLost?.(lost), 700); else this.h.onLost?.(null);
+  }
+
+  // is each of these cells on screen?
+  sees(cells) {
+    const v = new THREE.Vector3();
+    return cells.every((i) => { v.copy(this.sprites[i].position).project(this.camera); return Math.abs(v.x) < 0.98 && Math.abs(v.y) < 0.98; });
   }
 
   // disc size shrinks with depth inside each cube (front 100%, back 80%), as in the diagram

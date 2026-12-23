@@ -192,7 +192,13 @@
     const clearMarks = () => { marks = new Set(); bad = [new Set(), new Set()]; why = new Set(); whyRoom = null; trap = []; fresh = new Set(); clearTimeout(hintTimer); hintFill = null; };
     clearMarks();
 
+    // nothing to undo or redo: the arrow is grayed out
+    const grayArrows = () => {
+      el.querySelector('.hw-bar [data-act="undo"]').disabled = !undo.length;
+      el.querySelector('.hw-bar [data-act="redo"]').disabled = !redo.length;
+    };
     const draw = () => {
+      grayArrows();
       if (!pz) return;
       const at = (v) => M + PAD + v * D, edge = (v) => M + v * D;
       const [or, vi] = pz.layers;

@@ -1,7 +1,7 @@
 // 2D "slices" view drawn like the TikZ diagram: one x-by-y panel per (z, w),
 // z across and w down. Rooms are rounded rectangles, cells are small circles,
 // thick room-colored edges inside a room and thin dashed gray edges between rooms.
-import { BLACK, WHITE } from './engine.js?v=202612230234';
+import { BLACK, WHITE } from './engine.js?v=202612230243';
 
 const D = 28.35; // cell spacing (1 cm in the diagram, in pt)
 const PAD = 14.17; // panel padding around the outer cells
@@ -179,6 +179,11 @@ export class SlicesView {
     return [r.left + r.width / 2, r.top + r.height / 2];
   }
 
+  // is each of these cells inside the part shown now?
+  sees(cells) {
+    const { x, y, w, h } = this.vb;
+    return cells.every((i) => this.cx(i) > x && this.cx(i) < x + w && this.cy(i) > y && this.cy(i) < y + h);
+  }
   resetZoom() { this.setVB({ ...this.base }); }
 
   // zoom in or out around the middle of what is on screen (the + and - buttons)
@@ -283,8 +288,13 @@ export class SlicesView {
   }
 
   render(states, feedback, target, selected) {
-    for (const r of this.roomRects) r.classList.toggle('bad', feedback.overRooms.has(Number(r.dataset.r)));
-    const nb = new Set(target === null ? [] : this.board.neighbors[target]);
+    for (const r of this.roomRects) {
+      r.classList.toggle('bad', feedback.overRooms.has(Number(r.dataset.r)));
+      r.classList.toggle('why', !!feedback.hint && feedback.hint.room === Number(r.dataset.r));
+    }
+    // a hint: its reason is ringed instead of the selected cell, the cells to decide glow
+    const hint = feedback.hint || null;
+    const nb = new Set(target === null || hint ? [] : this.board.neighbors[target]);
     const { roomOf } = this.board;
     this.cells.forEach((g, i) => {
       const st = states[i];
@@ -296,12 +306,12 @@ export class SlicesView {
       g.classList.toggle('is-sel', i === selected);
       let halo = null;
       if (feedback.groupColor.has(i)) halo = feedback.groupColor.get(i);
-      else if (i === target || nb.has(i)) halo = HILITE;
+      else if (hint ? hint.glow.has(i) : i === target || nb.has(i)) halo = HILITE;
       if (err && st === BLACK) halo = ERROR;
       const h = g.querySelector('.halo');
       if (halo) h.style.fill = halo; // when it goes away only the opacity changes, so it can fade
       h.style.opacity = halo ? 0.65 : 0;
-      g.querySelector('.sel').style.stroke = i === selected ? SELECT : 'none';
+      g.querySelector('.sel').style.stroke = (hint ? hint.why.has(i) : i === selected) ? SELECT : 'none';
     });
   }
 }

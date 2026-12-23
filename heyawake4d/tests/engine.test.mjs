@@ -8,6 +8,7 @@ import {
   createBoard, checkSolution, checkProgress, liveCheck, statesFromSolution, longRuns, whiteComponents,
   BLACK, WHITE, UNKNOWN,
 } from '../js/engine.js';
+import { createHints } from '../js/hint.js';
 import { countSolutions } from '../js/solver.js';
 
 const dir = fileURLToPath(new URL('../puzzles/', import.meta.url));
@@ -165,4 +166,21 @@ test('Check button: undecided cells are not white, and room counts are caught wh
   const sol = statesFromSolution(b, p.solution);
   res = checkProgress(b, sol);
   assert.ok(res.ok && res.done);
+});
+
+test('hints: every step is right, and they solve each puzzle from an empty board', () => {
+  for (const f of ['nyumon-2222.json', 'shokyu-3332.json', 'example-3333.json']) {
+    const p = load(f), b = createBoard(p), sol = statesFromSolution(b, p.solution);
+    const find = createHints(b, sol), st = new Uint8Array(b.n);
+    for (let guard = 0; st.includes(0); guard++) {
+      assert.ok(guard <= b.n, f + ': the hints stop moving on');
+      const h = find(st);
+      assert.ok(h.cells.length, f + ': ' + h.kind);
+      for (const c of h.cells) { assert.equal(h.to, sol[c], `${f}: ${h.kind} at ${b.coords[c]}`); st[c] = h.to; }
+    }
+    assert.equal(find(st).kind, 'done');
+    st[0] = sol[0] === 1 ? 2 : 1;
+    const h = find(st);
+    assert.ok(h.kind === 'wrong' && h.why.length === 1 && h.why[0] === 0);
+  }
 });
