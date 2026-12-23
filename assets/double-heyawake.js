@@ -4,7 +4,7 @@
 // shared with Heyawake (assets/heyawake2d.js).
 (() => {
   const { LEVELS, engineFor, puzzleFor, unpack, UNK, WHITE, BLACK } = globalThis.DoubleHeyawake;
-  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, setupTips } = globalThis.Heyawake2D;
+  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, SEEDS, hash, now, syncClock, clockText, setupTips } = globalThis.Heyawake2D;
   const D = 40, PAD = 20, CR = 13, M = 3; // whole numbers; M: room for the outer violet line
   const ENGINE = document.querySelector('script[src*="double-heyawake-engine.js"]').src;
 
@@ -52,6 +52,8 @@
       saved: 'この盤面を|一時保存しました。', loaded: '保存した盤面に|戻しました。', noSave: 'まだ保存した|盤面がありません。',
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ',
       badSeed: 'シードが|読み取れません。', copied: 'コピーしました', link: 'この問題のリンクをコピー', resume: '再開', pause: '一時停止',
+      race: '対戦', quit: 'やめる', result: '結果をコピー', startAt: '{t} に開始', raceOn: '対戦中は|ヒントを|使えません。',
+      waitNote: '同じ難易度で|「対戦」を押した人と、|同じ問題で|同時に始まります。', resultText: 'ダブルへやわけ 対戦（{lv}・{at} 開始）{t}',
       tip: { more: 'その他', undo: '取り消し', redo: 'やり直し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)' },
       top: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
     en: { fresh: 'New puzzle', good: 'No rule broken|so far.', solvedIn: 'Solved!|{t}', making: 'Making|a puzzle…',
@@ -61,6 +63,8 @@
       saved: 'Board saved.', loaded: 'Back to the|saved board.', noSave: 'No board|saved yet.',
       lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play',
       badSeed: 'That seed|cannot be read.', copied: 'Copied', link: 'Copy a link to this puzzle', resume: 'Resume', pause: 'Pause',
+      race: 'Compete', quit: 'Quit', result: 'Copy result', startAt: 'Starts at {t}', raceOn: 'Hints are off|while competing.',
+      waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.', resultText: 'Double Heyawake race ({lv}, started {at}): {t}',
       tip: { more: 'More', undo: 'Undo', redo: 'Redo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)' },
       top: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
   };
@@ -96,7 +100,7 @@
     let undo = [], redo = [], saved = null, msg = null, msgKind = '';
     let marks, bad, why, whyRoom, trap, fresh, hintTimer = 0, hintFill = null; // set in clearMarks
     let cur = -1, showCur = false;
-    const now = () => Date.now();
+    let mode = 'solo', raceStart = 0, raceReady = false, raceToken = 0; // solo, wait (for the start) or race
     let startAt = now(), endAt = 0, paused = false, pausedAt = 0, counting = 0, shownCount = 0, copiedAt = 0;
 
     // the board is kept in this browser, so a reload carries on where it was
@@ -109,15 +113,15 @@
     const dec = (x, n) => (typeof x === 'string' && x.length === n && /^[012]+$/.test(x) ? Int8Array.from(x, (c) => Number(c) - 1) : null);
     const elapsed = () => Math.max(0, (paused ? pausedAt : endAt || now()) - startAt);
     const persist = () => {
-      if (!pz || busy) return;
+      if (!pz || busy || mode !== 'solo') return; // a race is never kept
       keep.set({ v: 1, level, seed: seedId, s: enc(st), saved: saved ? enc(saved) : null, u: undo.slice(-300), r: redo.slice(-300), t: elapsed(), done: !!endAt });
     };
 
     el.innerHTML =
-      '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + menuRows(false) + '</div>' +
-      `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span></div>` +
-      '<div class="hw-stage"><div class="hw-board"></div><button type="button" class="hw-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button><b class="hw-cd" aria-live="assertive"></b></div>' +
-      '<div class="hw-bar"><button type="button" class="hw-text" data-act="fresh"></button>' +
+      '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + menuRows(true) + '</div>' +
+      `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg></button></span><button type="button" class="hw-race" data-act="race"></button></div>` +
+      '<div class="hw-stage"><div class="hw-board"></div><button type="button" class="hw-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button><b class="hw-cd" aria-live="assertive"></b><div class="hw-cover" aria-live="polite"><b class="hw-count"></b><span class="hw-at"></span><span class="hw-note"></span></div></div>' +
+      '<div class="hw-bar"><button type="button" class="hw-text" data-act="fresh"></button><button type="button" class="hw-text hw-result" data-act="result" hidden></button>' +
       barTools() + '</div>' +
       '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>' +
       '<form class="hw-code"><p class="hw-code-cap"></p><div class="hw-code-row"><div class="hw-code-boxes"><div class="w"></div><span class="sep"></span><div class="w"></div><span class="sep"></span><div class="d"></div><div class="d"></div><input type="text" name="seed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div><button type="submit" class="hw-code-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></div><div class="hw-code-sug"></div></form>';
@@ -151,6 +155,11 @@
       root.querySelectorAll('.hw-bar .hw-icon').forEach((b) => name(b, t.tip[b.dataset.act || 'more']));
       root.querySelectorAll('.hw-item').forEach((b) => { b.lastElementChild.textContent = t.tip[b.dataset.act]; });
       root.querySelectorAll('[data-act="fresh"]').forEach((b) => { b.textContent = t.fresh; });
+      root.querySelectorAll('.hw-race').forEach((b) => { b.textContent = mode === 'solo' ? t.race : t.quit; });
+      q('.hw-result').textContent = t.result;
+      q('.hw-at').textContent = mode === 'wait' && raceReady ? t.startAt.replace('{t}', clockText(raceStart)) : '';
+      q('.hw-note').innerHTML = phrases(t.waitNote, l);
+      balance(q('.hw-note'));
       root.querySelectorAll('[data-lv]').forEach((b) => { b.textContent = t.lv[b.dataset.lv]; b.setAttribute('aria-pressed', b.dataset.lv === level); });
       lvBtn.firstChild.textContent = t.lv[level];
       labelMenuRows(t);
@@ -244,7 +253,25 @@
       });
     };
     const solved = () => E.full(st) && !E.breaks(pz, st).length;
-    const finish = () => { root.classList.add('solved'); endAt = now(); say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
+    const finish = () => { root.classList.add('solved'); endAt = now(); q('.hw-result').hidden = mode !== 'race'; say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
+    const setMode = (m) => {
+      mode = m;
+      root.classList.toggle('racing', m !== 'solo');
+      root.classList.toggle('waiting', m === 'wait');
+      q('.hw-result').hidden = true;
+      label();
+    };
+    // compete, as in Heyawake: everyone who presses it on the same level gets the same puzzle, starting
+    // together when the clock next shows 0 or 30 seconds, at least 8 s away so the puzzle is ready in time.
+    // keep: a level picked while waiting keeps the same start time
+    const startRace = async (keepTime) => {
+      raceReady = false; setMode('wait');
+      const token = ++raceToken;
+      await syncClock();
+      if (token !== raceToken || mode !== 'wait') return; // quit while the clock was checked
+      raceStart = keepTime && raceStart - now() > 4000 ? raceStart : Math.ceil((now() + 8000) / 30000) * 30000;
+      load(hash(raceStart / 30000) % SEEDS, () => { startAt = raceStart; raceReady = true; label(); });
+    };
     // one move: [[cell, new value], ...]; undo keeps the old values, and a new move ends redo
     const change = (list, stack = undo) => {
       const back = list.map(([i]) => [i, st[i]]);
@@ -254,7 +281,7 @@
     const move = (list) => { change(list); redo = []; };
 
     const pause = () => {
-      if (paused || busy || !pz || endAt) return;
+      if (paused || busy || !pz || endAt || mode !== 'solo') return;
       paused = true; pausedAt = now(); root.classList.add('paused'); tick();
     };
     const tick = () => {
@@ -266,8 +293,13 @@
           if (n !== shownCount) { shownCount = n; cd.textContent = n; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); }
         }
       }
-      q('.hw-pause').hidden = paused || busy || !!endAt;
-      timerEl.textContent = busy ? '0:00.0' : fmt(elapsed());
+      q('.hw-pause').hidden = paused || busy || !!endAt || mode !== 'solo';
+      if (mode === 'wait') {
+        const left = raceStart - now();
+        q('.hw-count').textContent = raceReady ? Math.max(1, Math.ceil(left / 1000)) : '…';
+        if (raceReady && left <= 0) { setMode('race'); startAt = raceStart; say('raceOn'); }
+      }
+      timerEl.textContent = busy || mode === 'wait' ? '0:00.0' : fmt(elapsed());
       timerEl.classList.toggle('done', !!endAt);
       if (copiedAt && now() - copiedAt > 1500) { copiedAt = 0; label(); }
     };
@@ -281,7 +313,7 @@
 
     // undecided -> black -> white -> undecided
     const press = (i) => {
-      if (busy || !pz || i < 0 || i >= N || endAt || paused) return;
+      if (busy || !pz || i < 0 || i >= N || endAt || paused || mode === 'wait') return;
       move([[i, st[i] === UNK ? BLACK : st[i] === BLACK ? WHITE : UNK]]);
       clearMarks(); say(null);
       if (solved()) finish();
@@ -298,6 +330,18 @@
     board.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') showCur = false; });
 
     const tool = async (act) => {
+      if (act === 'race') {
+        if (mode === 'solo') return startRace();
+        raceToken++; setMode('solo'); return load();
+      }
+      if (mode === 'wait') return;
+      if (act === 'result') {
+        const t = TEXT[lang()];
+        const text = t.resultText.replace('{lv}', t.lv[level]).replace('{at}', clockText(raceStart).slice(0, 5)).replace('{t}', fmt(endAt - startAt)) + '\n' + urlFor(true);
+        try { await navigator.clipboard.writeText(text); q('.hw-result').textContent = t.copied; setTimeout(label, 1500); } catch { /* no clipboard */ }
+        return;
+      }
+      if (mode === 'race' && (act === 'fresh' || act === 'hint')) return;
       if (act === 'fresh') return load();
       if (act === 'link') {
         try { await navigator.clipboard.writeText(urlFor(true)); copiedAt = now(); label(); } catch { /* no clipboard */ }
@@ -360,7 +404,12 @@
       }
     };
     root.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) tool(b.dataset.act); });
-    root.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.lv !== level) { level = b.dataset.lv; load(); } }));
+    root.querySelectorAll('[data-lv]').forEach((b) => b.addEventListener('click', () => { 
+      if (b.dataset.lv === level || mode === 'race') return;
+      level = b.dataset.lv;
+      if (mode === 'wait') startRace(true); // still waiting for the start: same race, this level
+      else load();
+     }));
 
     const MOVES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     document.addEventListener('keydown', (e) => {

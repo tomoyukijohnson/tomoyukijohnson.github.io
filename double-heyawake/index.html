@@ -39,10 +39,10 @@
         .hw2d { margin-top: 0.5rem; }
     </style>
     <link rel="stylesheet" href="../assets/heyawake2d.css?v=12169240">
-    <script defer src="../assets/heyawake2d.js?v=fb54ebee"></script>
+    <script defer src="../assets/heyawake2d.js?v=879ede33"></script>
     <link rel="stylesheet" href="../assets/double-heyawake.css?v=cc944970">
     <script defer src="../assets/double-heyawake-engine.js?v=8131e0c8"></script>
-    <script defer src="../assets/double-heyawake.js?v=30223d0e"></script>
+    <script defer src="../assets/double-heyawake.js?v=cf87b167"></script>
     <!-- shared article layout (spacing like the fish article) and the table of contents -->
     <link rel="stylesheet" href="../assets/article.css?v=c7025617">
 </head>
@@ -100,14 +100,15 @@
                         <li>The two colors are counted separately. The last example is fine: it crosses 2 orange rooms and 2 violet rooms.</li>
                     </ul><span class="hw-rulefig dh-fig"><span class="ex"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="hw-rf-mark ng" d="M4 4l16 16M20 4L4 20"/></svg><svg viewBox="0 0 126 46" width="98" height="36" aria-hidden="true"><rect class="dh-o" x="6.5" y="6.5" width="33" height="33" rx="8"/><rect class="dh-o" x="46.5" y="6.5" width="33" height="33" rx="8"/><rect class="dh-o" x="86.5" y="6.5" width="33" height="33" rx="8"/><rect class="dh-v" x="3" y="3" width="120" height="40" rx="11"/><g class="hw-cell white err"><circle class="hw-disc" cx="23" cy="23" r="13"/></g><g class="hw-cell white err"><circle class="hw-disc" cx="63" cy="23" r="13"/></g><g class="hw-cell white err"><circle class="hw-disc" cx="103" cy="23" r="13"/></g></svg></span><span class="ex"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="hw-rf-mark ng" d="M4 4l16 16M20 4L4 20"/></svg><svg viewBox="0 0 126 46" width="98" height="36" aria-hidden="true"><rect class="dh-o" x="6.5" y="6.5" width="113" height="33" rx="8"/><rect class="dh-v" x="3" y="3" width="40" height="40" rx="11"/><rect class="dh-v" x="43" y="3" width="40" height="40" rx="11"/><rect class="dh-v" x="83" y="3" width="40" height="40" rx="11"/><g class="hw-cell white err"><circle class="hw-disc" cx="23" cy="23" r="13"/></g><g class="hw-cell white err"><circle class="hw-disc" cx="63" cy="23" r="13"/></g><g class="hw-cell white err"><circle class="hw-disc" cx="103" cy="23" r="13"/></g></svg></span><span class="ex"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path class="hw-rf-mark ok" d="M3 13l6 6L21 5"/></svg><svg viewBox="0 0 126 46" width="98" height="36" aria-hidden="true"><rect class="dh-o" x="6.5" y="6.5" width="33" height="33" rx="8"/><rect class="dh-o" x="46.5" y="6.5" width="73" height="33" rx="8"/><rect class="dh-v" x="3" y="3" width="80" height="40" rx="11"/><rect class="dh-v" x="83" y="3" width="40" height="40" rx="11"/><g class="hw-cell white"><circle class="hw-disc" cx="23" cy="23" r="13"/></g><g class="hw-cell white"><circle class="hw-disc" cx="63" cy="23" r="13"/></g><g class="hw-cell white"><circle class="hw-disc" cx="103" cy="23" r="13"/></g></svg></span></span></li>
             </ol>
-            <h2 data-l="ja">難易度とシード</h2>
-            <h2 data-l="en" lang="en">Levels and seeds</h2>
+            <h2 data-l="ja">難易度・シード・対戦</h2>
+            <h2 data-l="en" lang="en">Levels, seeds and competing</h2>
             <div class="hw-code-slot"></div>
             <ul data-l="ja">
                 <li><b>難易度</b>：かんたん（6 × 6、基本の手筋だけで解ける）、ふつう（8 × 8、ときどき 1 マスを仮定して矛盾を見つける）、鬼（10 × 10、仮定が何度も必要）。</li>
                 <li><b>基本の手筋</b>：黒の隣は白、部屋の数字、3 部屋またぎ、白の分断の 4 つ。</li>
                 <li><b>ヒント</b>：次の 1 手を、理由と一緒に表示する。理由になった部屋は、その色の太枠で示す。</li>
                 <li><b>シード</b>：問題ごとの合言葉。同じ難易度で同じシードを入れれば、誰でも同じ問題になる。日本語でも英語でも入力できる（「あかい ねこ 42」と「akai neko 42」と「red-cat-42」は同じ問題）。シードを押すと、この問題のリンクをコピーできる。</li>
+                <li><b>対戦</b>：同じ難易度で「対戦」を押した人は、時計が 0 秒か 30 秒になった瞬間に、全員同じ問題で同時に始まる。解き終わったら「結果をコピー」でタイムを送り合おう。対戦中はヒントを使えない。</li>
                 <li><b>キーボード</b>：矢印キーで選び、スペースで色を変える。S で保存、L で保存に戻す。Ctrl（⌘）+ Z で取り消し、Shift も押すとやり直し。</li>
             </ul>
             <ul data-l="en" lang="en">
@@ -115,6 +116,7 @@
                 <li><b>Basic steps</b>: next to black is white, room numbers, lines across 3 rooms, and cutting the white cells apart.</li>
                 <li><b>Hints</b>: the next step and the reason for it. The room behind the reason gets a bold outline in its own color.</li>
                 <li><b>Seeds</b>: a short phrase for each puzzle. The same seed on the same level gives everyone the same puzzle, typed in English or Japanese (“red-cat-42” and “あかい ねこ 42” are the same puzzle; romaji works too, “akai neko 42”). Tap the seed to copy a link to the puzzle.</li>
+                <li><b>Compete</b>: everyone who presses Compete on the same level gets the same puzzle, starting together when the clock next shows 0 or 30 seconds. When you finish, “Copy result” copies your time to send. Hints are off while competing.</li>
                 <li><b>Keyboard</b>: arrow keys to move, Space to change the color, S to save, L to go back to the save, Ctrl (⌘) + Z to undo, with Shift to redo.</li>
             </ul>
         </section>

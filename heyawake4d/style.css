@@ -402,12 +402,20 @@ button, a, input, label { touch-action: manipulation; }
 }
 .view-switch button[aria-pressed='true'] { background: var(--fg); color: var(--space); }
 .view-switch button[aria-pressed='false']:hover { background: var(--hover); }
-/* narrow phones: its own row under the top icons, and the puzzle starts below it */
+/* phones: one row, level | 3D and slices | the other icons, so all of them get a little narrower */
 @media (max-width: 520px) {
-  .view-switch { top: calc(56px + env(safe-area-inset-top)); }
-  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(100px + env(safe-area-inset-top)); }
-  .message { top: calc(112px + env(safe-area-inset-top)); }
+  .corner-tl { left: 4px; gap: 0; }
+  .corner-tr { right: 4px; gap: 0; }
+  .corner-tl .iconbtn, .corner-tr .iconbtn { width: 34px; }
+  .timer { font-size: 0.9rem; margin-right: 3px; }
+  .level-btn { padding: 0 0.4rem; }
+  .level-btn .lv-pre { display: none; }
+  .view-switch { top: calc(9px + env(safe-area-inset-top)); }
+  .view-switch button { font-size: 0.86rem; min-width: 0; padding: 0 0.65em; }
+  .view-switch button:first-child { padding: 0 0.85em; }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(56px + env(safe-area-inset-top)); }
 }
+@media (max-width: 340px) { .timer { display: none; } .view-switch { left: calc(50% + 19px); } }
 
 /* ---- touch tip: the 3D gestures, shown once on touch screens ---- */
 .touch-tip {
@@ -441,7 +449,6 @@ button, a, input, label { touch-action: manipulation; }
 .lost-x { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--fg); cursor: pointer; }
 .lost-x:hover { background: var(--hover); }
 .lost-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-@media (max-width: 520px) { .lost-view { top: calc(102px + env(safe-area-inset-top)); } }
 
 /* ---- races: a blurred cover with a countdown until the common start ---- */
 .race-cover {

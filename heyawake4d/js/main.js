@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612230206';
-import { View3D } from './view3d.js?v=202612230206';
-import { SlicesView } from './slices.js?v=202612230206';
-import { t } from './i18n.js?v=202612230206';
-import { FIGURES } from './figures.js?v=202612230206';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230206';
+} from './engine.js?v=202612230211';
+import { View3D } from './view3d.js?v=202612230211';
+import { SlicesView } from './slices.js?v=202612230211';
+import { t } from './i18n.js?v=202612230211';
+import { FIGURES } from './figures.js?v=202612230211';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230211';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -94,7 +94,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612230206');
+      const { generate } = await import('./generate.js?v=202612230211');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -118,9 +118,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612230206').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612230211').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612230206', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612230211', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -347,7 +347,9 @@ function setupLevels(list, current, race, seedId = null) {
   const name = (e) => (e.level && (e.level[lang] || e.level.ja)) || e.id;
   levelName = name;
   renderLevels = () => {
-    btn.textContent = race ? t(lang, 'raceLevel', { lv: name(current) }) : name(current);
+    // in a race "Race · Easy"; a phone's header only has room for the level
+    if (race) btn.innerHTML = `<span><span class="lv-pre">${t(lang, 'raceLevel', { lv: '' })}</span>${name(current)}</span>`;
+    else btn.textContent = name(current);
     menu.innerHTML = '';
     if (race) {
       // before the start, another level can still be picked: it joins the same start time
