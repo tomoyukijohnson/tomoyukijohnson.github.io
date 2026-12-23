@@ -636,10 +636,11 @@
     // fewest lines: greedy fill is optimal for this
     const count = () => { let c = 0; for (let a = 0; a < n; c++) { let b = a + 1; while (b < n && fits(a, b + 1)) b++; a = b; } return c; };
     let lines = count();
-    // more than the 3 lines the message area holds: let lines use the whole box
-    if (lines > 3 && W < box) { W = box; lines = count(); }
+    // more lines than the message area holds (3, or 2 on a wide screen): let lines use the whole box
+    const most = parseInt(cs.getPropertyValue('--hw-lines'), 10) || 3;
+    if (lines > most && W < box) { W = box; lines = count(); }
     // still more: a slightly smaller font, once
-    if (lines > 3 && !small) { m.classList.add('hw-small'); return balance(m, true); }
+    if (lines > most && !small) { m.classList.add('hw-small'); return balance(m, true); }
     // best breaks with exactly that many lines (dynamic programming over break points)
     const total = lw(0, n), target = total / lines, weak = (W * 0.18) ** 2;
     const best = Array.from({ length: lines + 1 }, () => new Array(n + 1).fill(Infinity));
