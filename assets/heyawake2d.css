@@ -103,8 +103,12 @@
 /* the shape painted behind them is a circle, not a 34 by 40 oval: it leaves out the padding */
 .hw-clock .hw-pause, .hw-top .site-lang-btn, .hw-top #site-lang + .hw-ib { box-sizing: border-box; padding: 3px 0; background-clip: content-box; }
 @media (max-width: 520px) { .hw-clock .hw-pause, .hw-top .site-lang-btn, .hw-top #site-lang + .hw-ib { width: 30px; padding: 5px 0; } }
-.hw-pause[hidden] { visibility: hidden; } /* its place stays, so the clock never moves */
-.racing .hw-pause { display: none; }
+/* no pause button (paused, solved, in a race): its place closes and the clock slides over next to the
+   globe; it opens again when the button is back (tuck() in heyawake2d.js adds .slide for the moment) */
+.hw-pause svg { flex: none; }
+.hw-pause[hidden], .racing .hw-pause { width: 0; margin-left: -2px; opacity: 0; visibility: hidden; }
+.hw-pause.slide { transition: width 0.3s ease, margin-left 0.3s ease, opacity 0.2s ease 0.1s, visibility 0.3s; }
+.hw-pause.slide[hidden] { transition: width 0.3s ease, margin-left 0.3s ease, opacity 0.12s ease, visibility 0.3s; }
 .hw-timer.done { font-weight: 700; }
 .hw-stage { position: relative; }
 /* waiting for a race: the board is hidden behind a countdown */
@@ -194,12 +198,10 @@
 .hw-ib { width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; color: inherit; text-decoration: none; }
 .hw-ib:hover { background: rgba(127, 127, 127, 0.12); }
 .hw-ib svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-/* level menu: the current level with a chevron, the three levels drop down under it */
+/* level menu: the current level, the three levels drop down under it */
 .hw-top-lv { position: relative; }
-.hw-lv-btn { font: inherit; font-size: 0.95rem; color: inherit; background: transparent; border: 0; border-radius: 999px; height: 40px; padding: 0 0.55rem 0 0.7rem; display: inline-flex; align-items: center; gap: 0.2rem; cursor: pointer; }
+.hw-lv-btn { font: inherit; font-size: 0.95rem; color: inherit; background: transparent; border: 0; border-radius: 999px; height: 40px; padding: 0 0.7rem; display: inline-flex; align-items: center; cursor: pointer; }
 .hw-lv-btn:hover, .hw-lv-btn[aria-expanded='true'] { background: rgba(127, 127, 127, 0.12); }
-.hw-lv-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
-.hw-lv-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
 .hw-top-lv .hw-levels { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; flex-direction: column; width: max-content; min-width: 8.5rem; margin: 0; padding: 4px; border-radius: 14px; background: var(--bg, #f9f9f9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); display: none; }
 .hw-top-lv .hw-levels.open { display: flex; animation: hw-pop 0.18s ease-out; }
 .hw-top-lv .hw-levels button { text-align: left; border-radius: 10px; padding: 0.45rem 0.8rem; font-size: 0.95rem; }
@@ -299,7 +301,7 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
    the level until the start, and after it there is nothing to open */
 .racing .hw-app .hw-status .hw-race, .racing .hw-lv-seed, .racing .hw-top-lv .hw-levels .hw-race, .racing .hw-top-lv .hw-levels .hw-new { display: none; }
 .racing:not(.waiting) .hw-lv-btn { pointer-events: none; }
-.racing:not(.waiting) .hw-lv-btn svg, .racing:not(.waiting) .hw-levels { visibility: hidden; }
+.racing:not(.waiting) .hw-levels { visibility: hidden; }
 .hw-bar .hw-icon[data-act='race'] { display: none; }
 .racing:not(.waiting) .hw-bar .hw-icon[data-act='race'] { display: grid; }
 .racing .hw-bar .hw-icon:is([data-act='save'], [data-act='load']), body:not(.racing) .hw-bar .hw-item.in-race { display: none; }
@@ -313,14 +315,10 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
   .hw-app .hw2d { justify-content: flex-start; }
   .hw-app .hw2d::before { flex-basis: 46px; }
   .hw-app .hw-status { margin-top: auto; }
-  .hw-app .hw-bar { order: 1; margin: auto 0 10px; --bar-gap: 2px; }
-  .hw-app .hw-bar .hw-sep { margin: 0 6px; }
-}
-@media (max-width: 640px) { .hw-app .hw-bar .hw-icon { width: 38px; height: 38px; } }
-@media (max-width: 380px) {
-  .hw-app .hw-bar { --bar-gap: 0px; }
-  .hw-app .hw-bar .hw-icon { width: 33px; padding: 2.5px 0; background-clip: content-box; }
-  .hw-app .hw-bar .hw-sep { margin: 0 3px; }
+  /* --icon: a button's width, less on narrow phones, so all of them fit in one row beside New puzzle */
+  .hw-app .hw-bar { order: 1; margin: auto 0 8px; --bar-gap: 0px; --icon: clamp(36px, (100vw - 144px) / 5, 46px); }
+  .hw-app .hw-bar .hw-icon { width: var(--icon); height: 46px; padding: calc((46px - var(--icon)) / 2) 0; background-clip: content-box; } /* what lights up stays a circle */
+  .hw-app .hw-bar .hw-icon svg { width: 26px; height: 26px; }
 }
 
 /* a phone on its side: the board in the middle at full height, the seed and messages left of it,
@@ -341,12 +339,11 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
   .hw-app .hw-msgwrap { grid-area: 2 / 1; height: auto; margin-bottom: 10px; position: relative; z-index: 1; }
   .hw-app .hw-msg { --hw-lines: 3; }
   .hw-app .hw-msg .ph { white-space: normal; } /* a phrase longer than the side may break */
-  .hw-app .hw-bar { grid-area: 2 / 3; align-self: end; margin: 0 0 8px; --bar-gap: 0px; }
-  .hw-app .hw-bar .hw-icon { width: 36px; height: 40px; padding: 2px 0; background-clip: content-box; } /* what lights up stays a circle */
+  .hw-app .hw-bar { grid-area: 2 / 3; align-self: end; margin: 0 0 6px; --icon: clamp(29px, (100vw - 100svh - 42px) / 10, 44px); } /* as wide as the side allows */
   .hw-app .hw-bar .hw-sep { margin: 0 3px; }
   .hw-app .hw-bar .hw-text { order: -2; margin: 0 3px 10px; } /* New puzzle, once solved: a row of its own above the icons */
   .hw-app .hw-bar::before { content: ''; order: -1; flex: 0 0 100%; }
-  .hw-app .hw-menu { left: auto; right: 0; bottom: 48px; transform: none; animation: none; }
+  .hw-app .hw-menu { left: auto; right: 0; bottom: 54px; transform: none; animation: none; }
   .hw-top-lv .hw-levels { max-height: calc(100svh - 58px); box-sizing: border-box; overflow-y: auto; }
   .hw-top-lv .hw-levels button { padding: 0.45rem 0.8rem; }
   .hw-top-lv .hw-levels .hw-race { padding: 0.5rem 0.8rem; }

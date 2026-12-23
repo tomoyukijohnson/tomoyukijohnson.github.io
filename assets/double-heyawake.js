@@ -4,7 +4,7 @@
 // shared with Heyawake (assets/heyawake2d.js).
 (() => {
   const { LEVELS, engineFor, puzzleFor, unpack, UNK, WHITE, BLACK } = globalThis.DoubleHeyawake;
-  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, lockSize, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips } = globalThis.Heyawake2D;
+  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, tuck, settled, menuRows, setupMenuRows, labelMenuRows, lockSize, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips } = globalThis.Heyawake2D;
   const D = 40, PAD = 20, CR = 13, M = 3; // whole numbers; M: room for the outer violet line
   const ENGINE = document.querySelector('script[src*="double-heyawake-engine.js"]').src;
 
@@ -133,7 +133,7 @@
     // the level menu and the clock go to the top bar, the seed boxes to the section below
     const lv = el.querySelector('.hw-levels'), lvBtn = document.createElement('button');
     lvBtn.type = 'button'; lvBtn.className = 'hw-lv-btn'; lvBtn.setAttribute('aria-haspopup', 'true');
-    lvBtn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
+    lvBtn.innerHTML = '<b></b>';
     q('.hw-top-lv').append(lvBtn, lv);
     setupMenuRows();
     lockSize();
@@ -279,7 +279,7 @@
         say(null);
         then?.();
         draw(); tick();
-        window.pageDrawn?.(); // the page can appear (assets/steady.js)
+        window.pageDrawn?.(); settled(); // the page can appear (assets/steady.js)
       });
     };
     const solved = () => E.full(st) && !E.breaks(pz, st).length;
@@ -345,7 +345,7 @@
           if (n !== shownCount) { shownCount = n; cd.textContent = n; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); }
         }
       }
-      q('.hw-pause').hidden = paused || !!endAt || mode !== 'solo';
+      tuck(q('.hw-pause'), paused || !!endAt || mode !== 'solo');
       if (mode === 'wait') {
         const left = raceStart - now();
         q('.hw-count').textContent = raceReady ? Math.max(1, Math.ceil(left / 1000)) : '…';
@@ -536,7 +536,7 @@
     const first = params.get('s') !== null ? parseSeed(params.get('s')) : null, old = keep.get();
     const same = old && old.v === 1 && LEVELS[old.level] && Number.isInteger(old.seed) && (first === null || first === old.seed) && (!params.get('d') || params.get('d') === old.level);
     const slot = raceSlot(params);
-    if (slot) { startRace(false, slot); window.pageDrawn?.(); }
+    if (slot) { startRace(false, slot); window.pageDrawn?.(); settled(); }
     else if (same) {
       level = old.level;
       load(old.seed, () => {

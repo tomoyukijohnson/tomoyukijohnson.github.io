@@ -1,12 +1,12 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612231242';
-import { createHints } from './hint.js?v=202612231242';
-import { View3D } from './view3d.js?v=202612231242';
-import { SlicesView } from './slices.js?v=202612231242';
-import { t } from './i18n.js?v=202612231242';
-import { FIGURES } from './figures.js?v=202612231242';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612231242';
+} from './engine.js?v=202612231248';
+import { createHints } from './hint.js?v=202612231248';
+import { View3D } from './view3d.js?v=202612231248';
+import { SlicesView } from './slices.js?v=202612231248';
+import { t } from './i18n.js?v=202612231248';
+import { FIGURES } from './figures.js?v=202612231248';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612231248';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -110,7 +110,7 @@ async function main() {
       window.pageDrawn?.(); // the page can appear (assets/steady.js)
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612231242');
+      const { generate } = await import('./generate.js?v=202612231248');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, ...entry.gen,
@@ -136,9 +136,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612231242').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612231248').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612231242', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612231248', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -681,12 +681,25 @@ function start(puzzle, race = null) {
       game.runStart = null;
     }
   };
+  // the pause button goes or comes back: the clock slides into its place, or makes room for it
+  // (not while the page is loading: there it is simply where it belongs)
+  const loadedAt = performance.now();
+  let slideTimer = 0;
+  const tuckPause = (off) => {
+    const b = $('#pause-btn');
+    if (b.classList.contains('off') === off) return;
+    b.classList.toggle('off', off);
+    if (performance.now() - loadedAt < 600) return;
+    b.classList.add('slide');
+    clearTimeout(slideTimer);
+    requestAnimationFrame(() => { slideTimer = setTimeout(() => b.classList.remove('slide'), 400); }); // counted from the first frame that shows it
+  };
   const showClock = () => {
     const ms = elapsedNow();
     $('#timer').textContent = fmtTime(ms);
     $('#timer').classList.toggle('mid', ms >= 600000);
     $('#timer').classList.toggle('long', ms >= 3600000);
-    $('#pause-btn').hidden = !!race || game.solved;
+    tuckPause(!!race || game.solved || paused);
   };
   setInterval(showClock, 250);
   showClock();

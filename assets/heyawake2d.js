@@ -733,6 +733,18 @@
       code.scrollIntoView({ block: 'center' });
     });
   };
+  // the pause button goes or comes back: the clock slides into its place, or makes room for it.
+  // Not while the page is still loading: there it is simply where it belongs
+  let onScreen = false;
+  const settled = () => { if (!onScreen) setTimeout(() => { onScreen = true; }, 400); };
+  const tuck = (b, on) => {
+    if (b.hidden === on) return;
+    b.hidden = on;
+    if (!onScreen) return;
+    b.classList.add('slide');
+    clearTimeout(b.slideTimer);
+    requestAnimationFrame(() => { b.slideTimer = setTimeout(() => b.classList.remove('slide'), 400); }); // counted from the first frame that shows it
+  };
   // touch screens: the game keeps the size it had at first. While scrolling, the browser's bars
   // slide away and the safe area under the page changes, which would resize the board mid-scroll.
   // Measured again only when the width changes (the phone was turned)
@@ -810,7 +822,7 @@
       if (document.querySelector('.hw-top-lv')) {
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'hw-lv-btn'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
-        btn.innerHTML = '<b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>';
+        btn.innerHTML = '<b></b>';
         put('.hw-top-lv', btn); put('.hw-top-lv', lv);
         setupMenuRows();
         lockSize();
@@ -979,7 +991,7 @@
         history.replaceState(null, '', urlFor(false));
       }
       draw();
-      if (page) window.pageDrawn?.(); // the page can appear (assets/steady.js)
+      if (page) { window.pageDrawn?.(); settled(); } // the page can appear (assets/steady.js)
     };
     // making a hard puzzle takes a moment: say so first
     const load = (id, then) => {
@@ -1055,7 +1067,7 @@
           if (n !== shownCount) { shownCount = n; cd.textContent = n; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); }
         }
       }
-      q('.hw-pause').hidden = paused || mode !== 'solo' || !!endAt;
+      tuck(q('.hw-pause'), paused || mode !== 'solo' || !!endAt);
       if (mode === 'wait' && !raceReady) q('.hw-count').textContent = '…';
       else if (mode === 'wait') {
         const left = raceStart - now();
@@ -1297,7 +1309,7 @@
     const fits = old && old.v === 1 && LEVELS[old.level] && Number.isInteger(old.seed) && !params.get('race') &&
       (first === null ? !(page && params.get('d') && dParam !== old.level) : first === old.seed && (!params.get('d') || dParam === old.level));
     const slot = page ? raceSlot(params) : 0;
-    if (slot) { startRace(false, slot); window.pageDrawn?.(); }
+    if (slot) { startRace(false, slot); window.pageDrawn?.(); settled(); }
     else if (fits) {
       level = old.level;
       restoring = true;
@@ -1319,7 +1331,7 @@
 
   globalThis.Heyawake2D = { LEVELS, puzzleFor, seedText, parseSeed, engineFor, SEEDS }; // for tests
   // shared with Double Heyawake (assets/double-heyawake.js): seeds, messages, icons
-  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, lockSize, LINK, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips: () => setupTips() });
+  Object.assign(globalThis.Heyawake2D, { readSeed, randomSeed, phrases, balance, esc, fmt, barTools, setupMore, tuck, settled, menuRows, setupMenuRows, labelMenuRows, lockSize, LINK, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips: () => setupTips() });
   // hover labels, the same as 4D Heyawake's: a small dark label after 0.25 s,
   // under the icons at the top of the screen and over the ones lower down (mouse only)
   const setupTips = () => {

@@ -143,6 +143,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
   background: var(--space); border: 1px solid var(--box); border-radius: 14px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); animation: more-in 0.16s ease-out;
 }
+@media (max-height: 420px) { .more-menu { display: grid; grid-template-columns: auto auto; } } /* a phone on its side: two columns, so all of it fits */
 .more-menu[hidden] { display: none; }
 @keyframes more-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 .more-menu .menuitem {
@@ -159,7 +160,6 @@ body:not([data-view='slices']) .only-slices { display: none; }
 /* in a race the bar is undo, redo | quit, ... : no hints */
 .racing #hint, .racing #nb-btn, #race-quit[hidden] { display: none; }
 #nb-btn[aria-checked='true']::after { content: ''; width: 0.72em; height: 0.36em; margin: -0.25em 0.2em 0 auto; border: solid currentColor; border-width: 0 0 1.6px 1.6px; transform: rotate(-45deg); }
-.race-live .level-btn::after { visibility: hidden; }
 #more-btn[aria-expanded='true'] { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); border-radius: 50%; }
 
 /* ---- view options popover ---- */
@@ -195,12 +195,15 @@ body:not([data-view='slices']) .only-slices { display: none; }
   .message { top: calc(64px + env(safe-area-inset-top)); }
   .iconbtn { width: 38px; height: 38px; }
 }
-/* small phones: the toolbar's icons a little narrower, so they fit on one line */
-@media (max-width: 380px) {
-  .toolbar { gap: 0; }
-  .toolbar .iconbtn { width: 33px; }
-  .toolbar .sep { margin: 0 3px; }
+/* phones and tablets: bigger tools at the bottom, the same as in Heyawake */
+@media (pointer: coarse), (max-width: 640px) {
+  .toolbar { gap: 0; bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .toolbar .iconbtn { width: 46px; height: 46px; }
+  .toolbar .iconbtn svg { width: 26px; height: 26px; }
+  #slices-fit.off { margin-left: 0; }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { bottom: calc(70px + env(safe-area-inset-bottom)); }
 }
+@media (max-width: 400px) { .toolbar .sep { margin: 0 3px; } }
 
 /* ---- slices view (SVG, styled like the TikZ diagram) ---- */
 .slices-wrap { position: fixed; top: 56px; bottom: 64px; left: 0; right: 0; overflow: hidden; padding: 4px 12px 8px; }
@@ -350,15 +353,10 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .level { position: relative; }
 .level-btn {
   font: inherit; font-weight: 700; font-size: 0.95rem; color: var(--fg); background: transparent; border: 0;
-  height: 40px; padding: 0 0.55rem 0 0.7rem; border-radius: 20px; cursor: pointer;
+  height: 40px; padding: 0 0.7rem; border-radius: 20px; cursor: pointer;
   display: inline-flex; align-items: center; gap: 0.3rem;
 }
 .level-btn:hover, .level-btn[aria-expanded='true'] { background: rgba(127, 127, 127, 0.12); }
-.level-btn::after { /* small chevron */
-  content: ''; width: 0.35rem; height: 0.35rem; margin: 0 0.1rem 0.15rem 0.15rem;
-  border: solid currentColor; border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); transform-origin: 70% 70%; transition: transform 0.2s;
-}
-.level-btn[aria-expanded='true']::after { transform: rotate(225deg); }
 .level-menu { left: 0; right: auto; width: max-content; min-width: 11rem; } /* size to the content, not to the small button */
 .level-menu button { display: flex; justify-content: space-between; align-items: baseline; gap: 1.2em; white-space: nowrap; }
 .level-menu .size { color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -382,7 +380,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
    (up to ~300px) can meet, so the coordinates get their own row in the bottom
    band, above the icons, and the puzzle area ends above that row. */
 @media (max-width: 1040px) {
-  .cellinfo { bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .cellinfo { bottom: calc(64px + env(safe-area-inset-bottom)); }
   .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { bottom: calc(92px + env(safe-area-inset-bottom)); }
 }
 
@@ -419,7 +417,7 @@ button, a, input, label { touch-action: manipulation; }
   .view-switch { top: calc(9px + env(safe-area-inset-top)); }
   .view-switch button { font-size: 0.84rem; min-width: 0; padding: 0 0.5em; }
   .view-switch button:first-child { padding: 0 0.65em; }
-  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(56px + env(safe-area-inset-top)); bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(56px + env(safe-area-inset-top)); bottom: calc(64px + env(safe-area-inset-bottom)); }
 }
 /* the ringed cell's coordinates, a chip under the 3D | slices switch (phones; a computer has them bottom right) */
 .cellchip {
@@ -433,12 +431,12 @@ button, a, input, label { touch-action: manipulation; }
 @media (max-width: 520px), (max-height: 520px) and (pointer: coarse) {
   .cellinfo { display: none; }
   .cellchip { display: block; }
-  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(82px + env(safe-area-inset-top)); bottom: calc(58px + env(safe-area-inset-bottom)); }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(82px + env(safe-area-inset-top)); bottom: calc(64px + env(safe-area-inset-bottom)); }
   .message.message, .lost-view.lost-view { top: calc(86px + env(safe-area-inset-top)); }
 }
 @media (min-width: 375px) and (max-width: 389px) { :lang(ja) .view-switch { left: calc(50% - 7px); } } /* room for the time */
 @media (max-width: 374px) { .timer { display: none; } }
-@media (max-width: 340px) { .view-switch { left: calc(50% + 6px); } .level-btn { font-size: 0.86rem; padding: 0 0.3rem; } .level-btn::after { display: none; } }
+@media (max-width: 340px) { .view-switch { left: calc(50% + 6px); } .level-btn { font-size: 0.86rem; padding: 0 0.3rem; } }
 
 /* ---- touch tip: the 3D gestures, shown once on touch screens ---- */
 .touch-tip {
@@ -597,7 +595,13 @@ html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
 .stage-wrap, .slices-wrap { transition: filter 0.2s; }
 .paused .stage-wrap, .paused .slices-wrap { filter: blur(28px); pointer-events: none; }
 @media (min-width: 600px) { .paused .stage-wrap, .paused .slices-wrap { filter: blur(42px); } }
-.paused #pause-btn { visibility: hidden; } /* its place stays, so the clock does not move */
+/* no pause button (paused, solved, in a race): its place closes and the clock slides over next to the
+   globe; it opens again when the button is back (.slide is on only for that moment) */
+#pause-btn svg { flex: none; }
+#pause-btn.off { width: 0; margin-left: -2px; opacity: 0; visibility: hidden; }
+#pause-btn.slide { transition: width 0.3s ease, margin-left 0.3s ease, opacity 0.2s ease 0.1s, visibility 0.3s; }
+#pause-btn.slide.off { transition: width 0.3s ease, margin-left 0.3s ease, opacity 0.12s ease, visibility 0.3s; }
+@media (max-width: 520px) { #pause-btn.off { margin-left: 0; } }
 .paused .toolbar { opacity: 0.3; pointer-events: none; }
 .paused .cellinfo, .paused .cellchip, .paused .message, .paused .lost-view { visibility: hidden; }
 .resume-btn, .count-down { display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; }
