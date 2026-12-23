@@ -556,7 +556,7 @@
       link: 'この問題のリンクをコピー', race: '対戦', quit: '対戦をやめる', invite: 'URL をコピー', raceReplay: 'この対戦は|もう始まっています。|今から|同じ問題を解きます。', result: '結果をコピー', startAt: '{t} に開始',
       waitNote: '同じ難易度で|「対戦」を押した人は、|同じ問題で|同時に始まります。|この間に URL を送れば、|相手も同じ対戦に|入れます。', raceOn: '対戦中は|ヒントと正解を|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
       resultText: 'へやわけ 対戦（{lv}・{at} 開始）{t}',
-      tip: { more: 'その他', redo: 'やり直し', undo: '取り消し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)' },
+      tip: { more: 'その他', redo: 'やり直し', undo: '取り消し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)', race: '対戦をやめる' },
       tipTop: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
     en: { fresh: 'New puzzle', solved: 'Solved!', good: 'No rule broken|so far.', shown: 'Solution shown.',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
@@ -567,7 +567,7 @@
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit the race', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}',
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.|Send the link now|and they can join|this race too.', raceOn: 'Hints and the solution|are off while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
       resultText: 'Heyawake race ({lv}, started {at}): {t}',
-      tip: { more: 'More', redo: 'Redo', undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)' },
+      tip: { more: 'More', redo: 'Redo', undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)', race: 'Quit the race' },
       tipTop: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
   };
   // even out the lines of a message: the narrowest width that keeps the same number of lines.
@@ -640,6 +640,7 @@
     load: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.3l2.8 1.7"/>',
     hint: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
     check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
+    race: '<path d="M9.5 4H5v16h4.5M14 8l4 4-4 4M18 12H9.5"/>',
     more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
   };
   // the bar, as in 4D Heyawake: undo, redo | hint, and the less used tools in the menu under "..."
@@ -649,7 +650,8 @@
     return b('undo') + b('redo') + '<span class="hw-sep" aria-hidden="true"></span>' + b('hint') +
       `<button type="button" class="hw-icon hw-more-btn" aria-haspopup="menu" aria-expanded="false">${icon('more')}</button>` +
       '<div class="hw-menu" role="menu" hidden>' +
-      ['check', 'reset', 'save', 'load'].map((k) => `<button type="button" class="hw-item" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') + '</div>';
+      ['check', 'reset', 'save', 'load'].map((k) => `<button type="button" class="hw-item" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') +
+      `<button type="button" class="hw-item hw-menu-quit" role="menuitem" data-act="race">${icon('race')}<span></span></button></div>`; // shown only during a race
   };
   const setupMore = (bar) => {
     const btn = bar.querySelector('.hw-more-btn'), menu = bar.querySelector('.hw-menu');

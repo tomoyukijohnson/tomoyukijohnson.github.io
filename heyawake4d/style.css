@@ -150,7 +150,10 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .more-menu .menuitem svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .more-menu .menuitem[hidden] { display: none; }
 #more-btn svg circle { fill: currentColor; stroke: none; }
-#more-btn[aria-expanded='true'] { background: color-mix(in srgb, var(--fg) 10%, transparent); border-radius: 50%; }
+/* a race has started: no level to pick any more */
+.race-live .level-btn { pointer-events: none; }
+.race-live .level-btn::after { visibility: hidden; }
+#more-btn[aria-expanded='true'] { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); border-radius: 50%; }
 
 /* ---- view options popover ---- */
 .opts {

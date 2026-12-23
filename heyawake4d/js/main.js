@@ -1,11 +1,11 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612230211';
-import { View3D } from './view3d.js?v=202612230211';
-import { SlicesView } from './slices.js?v=202612230211';
-import { t } from './i18n.js?v=202612230211';
-import { FIGURES } from './figures.js?v=202612230211';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230211';
+} from './engine.js?v=202612230220';
+import { View3D } from './view3d.js?v=202612230220';
+import { SlicesView } from './slices.js?v=202612230220';
+import { t } from './i18n.js?v=202612230220';
+import { FIGURES } from './figures.js?v=202612230220';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612230220';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -94,7 +94,7 @@ async function main() {
       const cover = raceCover(race);
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612230211');
+      const { generate } = await import('./generate.js?v=202612230220');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, keep: entry.gen.keep, maxVol: entry.gen.maxVol,
@@ -118,9 +118,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612230211').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612230220').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612230211', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612230220', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -195,7 +195,7 @@ function raceCover(race) {
     q('.race-invite').textContent = Date.now() - copied < 1500 ? t(lang, 'raceCopied') : t(lang, 'raceInvite');
     q('.race-quit').textContent = t(lang, 'raceQuit');
     window.latexSpacing?.(el);
-    if (ready && left <= 0) { clearInterval(timer); el.classList.add('out'); setTimeout(() => el.remove(), 450); race.onStart?.(); }
+    if (ready && left <= 0) { clearInterval(timer); document.body.classList.add('race-live'); el.classList.add('out'); setTimeout(() => el.remove(), 450); race.onStart?.(); }
   };
   q('.race-invite').onclick = async () => { if (await copyText(raceURL(race.slot, race.entry))) { copied = Date.now(); draw(); } };
   q('.race-quit').onclick = () => { location.href = raceURL(null, race.entry, true); };
@@ -374,14 +374,6 @@ function setupLevels(list, current, race, seedId = null) {
           menu.append(b);
         }
       }
-      // and always a way out
-      const b = document.createElement('button');
-      if (race.start - now() > 0) b.className = 'race-item';
-      b.type = 'button';
-      b.setAttribute('role', 'menuitem');
-      b.textContent = t(lang, 'raceQuit');
-      b.onclick = () => { location.href = raceURL(null, current, true); };
-      menu.append(b);
       return;
     }
     for (const e of list) {
@@ -464,7 +456,7 @@ function setupLevels(list, current, race, seedId = null) {
   $('#new-btn').onclick = newPuzzle;
   $('#new-btn').hidden = !!race || !current.gen;
   const open = (o) => { menu.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
-  btn.onclick = (ev) => { ev.stopPropagation(); if (menu.hidden) renderLevels(); open(menu.hidden); };
+  btn.onclick = (ev) => { ev.stopPropagation(); if (race && race.start <= now()) { open(false); return; } if (menu.hidden) renderLevels(); open(menu.hidden); };
   document.addEventListener('pointerdown', (ev) => { if (!menu.hidden && !menu.contains(ev.target) && !btn.contains(ev.target)) open(false); });
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') open(false); });
   renderLevels();
@@ -1156,6 +1148,8 @@ function start(puzzle, race = null) {
 
   if (race) {
     document.body.classList.add('racing');
+    $('#race-quit').hidden = false;
+    $('#race-quit').onclick = () => { location.href = raceURL(null, race.entry, true); };
     if (race.start <= now() && !game.solved && !game.active) setMessage('raceReplay', {}, 'ok');
     if (game.solved) showRaceResult();
   }
