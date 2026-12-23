@@ -152,6 +152,8 @@ body:not([data-view='slices']) .only-slices { display: none; }
 #more-btn svg circle { fill: currentColor; stroke: none; }
 /* a race has started: no level to pick any more */
 .race-live .level-btn { pointer-events: none; }
+/* in a race the bar is undo, redo | quit, ... : no hints */
+.racing #hint, #race-quit[hidden] { display: none; }
 .race-live .level-btn::after { visibility: hidden; }
 #more-btn[aria-expanded='true'] { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); border-radius: 50%; }
 
@@ -416,7 +418,12 @@ button, a, input, label { touch-action: manipulation; }
   .view-switch { top: calc(9px + env(safe-area-inset-top)); }
   .view-switch button { font-size: 0.86rem; min-width: 0; padding: 0 0.65em; }
   .view-switch button:first-child { padding: 0 0.85em; }
-  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(56px + env(safe-area-inset-top)); }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(56px + env(safe-area-inset-top)); bottom: calc(58px + env(safe-area-inset-bottom)); }
+  /* the coordinates share the toolbar's row (icons left, coordinates right), so the board gets their row */
+  .toolbar { left: 8px; transform: none; }
+  .cellinfo { right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 38px; display: flex; align-items: center; gap: 0.35em; white-space: nowrap; padding-bottom: 2px; box-sizing: border-box; }
+  .cellinfo .room-tag { transform: translateY(2.5px); } /* level with the digits */
+  .cellinfo .info-word { display: none; }
 }
 @media (max-width: 340px) { .timer { display: none; } .view-switch { left: calc(50% + 19px); } }
 

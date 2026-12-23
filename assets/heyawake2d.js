@@ -648,10 +648,10 @@
   const barTools = () => {
     const b = (k) => `<button type="button" class="hw-icon" data-act="${k}">${icon(k)}</button>`;
     return b('undo') + b('redo') + '<span class="hw-sep" aria-hidden="true"></span>' + b('hint') +
+      b('race') + // the way out, in the hint's place: shown only during a race
       `<button type="button" class="hw-icon hw-more-btn" aria-haspopup="menu" aria-expanded="false">${icon('more')}</button>` +
       '<div class="hw-menu" role="menu" hidden>' +
-      ['check', 'reset', 'save', 'load'].map((k) => `<button type="button" class="hw-item" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') +
-      `<button type="button" class="hw-item hw-menu-quit" role="menuitem" data-act="race">${icon('race')}<span></span></button></div>`; // shown only during a race
+      ['check', 'reset', 'save', 'load'].map((k) => `<button type="button" class="hw-item" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') + '</div>';
   };
   const setupMore = (bar) => {
     const btn = bar.querySelector('.hw-more-btn'), menu = bar.querySelector('.hw-menu');

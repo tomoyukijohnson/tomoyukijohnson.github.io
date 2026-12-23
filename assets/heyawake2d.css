@@ -248,10 +248,10 @@ html:has(.hw-app) { scroll-behavior: smooth; }
   .hw-top-lv .hw-levels .hw-new { display: block; margin: 5px 4px 4px; padding: 0.6rem 0.9rem; border-radius: 999px; font-size: 0.95rem; text-align: center; }
   .hw-app .hw-status .hw-race { display: none; } /* it is in the menu */
 }
-/* in a race: the way out is under the countdown, then in the "..." menu; the level menu only picks
+/* in a race: the way out is under the countdown, then in the bar (undo, redo | quit, ...); the level menu only picks
    the level until the start, and after it there is nothing to open */
 .racing .hw-app .hw-status .hw-race, .racing .hw-lv-seed, .racing .hw-top-lv .hw-levels .hw-race, .racing .hw-top-lv .hw-levels .hw-new { display: none; }
 .racing:not(.waiting) .hw-lv-btn { pointer-events: none; }
 .racing:not(.waiting) .hw-lv-btn svg, .racing:not(.waiting) .hw-levels { visibility: hidden; }
-.hw-bar .hw-menu-quit { display: none; }
-.racing:not(.waiting) .hw-bar .hw-menu-quit { display: flex; }
+.hw-bar .hw-icon[data-act='race'] { display: none; }
+.racing:not(.waiting) .hw-bar .hw-icon[data-act='race'] { display: grid; }
