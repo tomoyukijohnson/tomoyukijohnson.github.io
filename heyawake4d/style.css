@@ -157,8 +157,8 @@ body:not([data-view='slices']) .only-slices { display: none; }
 #more-btn svg circle { fill: currentColor; stroke: none; }
 /* a race has started: no level to pick any more */
 .race-live .level-btn { pointer-events: none; }
-/* in a race the bar is undo, redo | quit, ... : no hints */
-.racing #hint, .racing #nb-btn, #race-quit[hidden] { display: none; }
+/* the bar is undo, redo | save, restore, ... ; in a race undo, redo | quit, ... , with save and restore in the menu and no hints */
+.racing #save-board, .racing #load-board, body:not(.racing) .menuitem.in-race, .racing #hint, .racing #nb-btn, #race-quit[hidden] { display: none; }
 #nb-btn[aria-checked='true']::after { content: ''; width: 0.72em; height: 0.36em; margin: -0.25em 0.2em 0 auto; border: solid currentColor; border-width: 0 0 1.6px 1.6px; transform: rotate(-45deg); }
 .race-live .level-btn::after { visibility: hidden; }
 #more-btn[aria-expanded='true'] { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); border-radius: 50%; }
