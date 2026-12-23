@@ -419,12 +419,11 @@ button, a, input, label { touch-action: manipulation; }
   .view-switch button { font-size: 0.86rem; min-width: 0; padding: 0 0.65em; }
   .view-switch button:first-child { padding: 0 0.85em; }
   .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { top: calc(56px + env(safe-area-inset-top)); bottom: calc(58px + env(safe-area-inset-bottom)); }
-  /* the coordinates share the toolbar's row (icons left, coordinates right), so the board gets their row */
-  .toolbar { left: 8px; transform: none; }
-  .opts { left: 8px; transform: none; } /* over the toolbar, where the menu was */
-  .cellinfo { right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 38px; display: flex; align-items: center; gap: 0.35em; white-space: nowrap; padding-bottom: 2px; box-sizing: border-box; }
-  .cellinfo .room-tag { transform: translateY(2.5px); } /* level with the digits */
-  .cellinfo .info-word { display: none; }
+}
+/* phones, upright or turned: no coordinates, so the board gets their row and the toolbar stays centered */
+@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) {
+  .cellinfo { display: none; }
+  .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { bottom: calc(58px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 340px) { .timer { display: none; } .view-switch { left: calc(50% + 19px); } }
 
