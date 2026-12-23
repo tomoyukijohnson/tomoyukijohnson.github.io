@@ -80,8 +80,10 @@ def absolute(value, base):
 
 
 def english_link(value):
-    """an <a> to one of the pages: its English address"""
+    """an <a> to one of the pages: its English address (not when it asks for Japanese)"""
     u = urlsplit(value)
+    if 'lang=ja' in u.query.split('&'):
+        return value
     if u.scheme or u.netloc or not u.path.startswith('/') or u.path.endswith('/en/'):
         return value
     key = u.path.lstrip('/')

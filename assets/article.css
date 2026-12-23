@@ -59,13 +59,9 @@ footer a.back-home { color: #007acc; }
 .content ol.rules { list-style: none; padding-left: 0; } /* (R1)–(R4) are the numbers */
 .content ol.rules > li { margin: 0.35em 0; }
 .content ol.rules ul { margin: 0.3em 0; padding-left: 3.2em; list-style: circle; }
-/* English readers: "Only available in Japanese", the 4D link, then a squiggle above the Japanese text */
-.ja-only p { margin: 0 0 0.8rem; }
-.ja-only-line { display: flex; align-items: center; gap: 1rem; margin: 1.8rem 0 2.4rem !important; color: var(--muted); white-space: nowrap; }
-.squiggle { display: block; flex: 1; min-width: 2rem; height: 16px; }
-.squiggle { overflow: visible; } /* so the round ends are not clipped at the edges */
-.squiggle path { fill: none; stroke: #6a6a6a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-@media (prefers-color-scheme: dark) { .squiggle path { stroke: #a8a8a8; } }
+/* English readers: the games, then a link to the Japanese article at the bottom */
+.ja-only .play-card { margin: 0 auto 1rem; }
+.ja-only-link { margin: 3rem 0 0 !important; text-align: center; }
 /* the nested-assumption example: three boards side by side (stacked on narrow screens) */
 .content p.assume-fig, .assume-fig { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.4rem; margin: 1.6rem 0 0.8rem; }
 .assume-step { margin: 0; display: flex; flex-direction: column; align-items: center; }
