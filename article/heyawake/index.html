@@ -9,11 +9,11 @@
     <link rel="alternate" hreflang="ja" href="https://tomowj.com/article/heyawake/">
     <link rel="alternate" hreflang="en" href="https://tomowj.com/article/heyawake/en/">
     <link rel="alternate" hreflang="x-default" href="https://tomowj.com/article/heyawake/">
-    <meta name="description" content="へやわけ（部屋分け、Heyawake）のルールと解き方、仮定を置いて解く推理、そして 4 次元への拡張（4次元へやわけ）について。ブラウザで遊べる 2D・4D のへやわけつき。">
+    <meta name="description" content="へやわけ（部屋分け、Heyawake）のルールと解き方、仮定を置いて解く推理、ダブルへやわけ特有の手筋、そして 4 次元への拡張（4次元へやわけ）について。ブラウザで遊べる 2D・4D のへやわけつき。">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://tomowj.com/article/heyawake/">
     <meta property="og:title" content="へやわけ（部屋分け）について">
-    <meta property="og:description" content="へやわけ（部屋分け、Heyawake）のルールと解き方、仮定を置いて解く推理、そして 4 次元への拡張（4次元へやわけ）について。ブラウザで遊べる 2D・4D のへやわけつき。">
+    <meta property="og:description" content="へやわけ（部屋分け、Heyawake）のルールと解き方、仮定を置いて解く推理、ダブルへやわけ特有の手筋、そして 4 次元への拡張（4次元へやわけ）について。ブラウザで遊べる 2D・4D のへやわけつき。">
     <meta property="og:image" content="https://tomowj.com/heyawake4d/icon-512.png">
     <meta property="og:site_name" content="Tomoyuki Johnson">
     <meta name="twitter:card" content="summary">
@@ -28,14 +28,14 @@
     <meta name="color-scheme" content="light dark">
     <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) setTimeout(function () { root.classList.remove('steady-late'); }, 400); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
     <link rel="stylesheet" href="../../fonts/latin-modern.css?v=ca1698eb">
-    <link rel="stylesheet" href="../../fonts/japanese.css?v=e8c6761c">
+    <link rel="stylesheet" href="../../fonts/japanese.css?v=746e1164">
     <link data-jp-full data-href="../../fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
     <script src="../../assets/jp-fallback.js?v=d06c56ff" defer></script>
     <link rel="stylesheet" href="../../assets/site.css?v=ae96c128">
     <script defer src="../../assets/latex-spacing.js?v=23b2b523"></script>
     <script defer src="../../assets/tap.js?v=12694300"></script>
     <script defer src="../../assets/copy-tex.js?v=cd4a2782"></script>
-    <script src="../../assets/site-lang.js?v=58233aba"></script>
+    <script src="../../assets/site-lang.js?v=ed874bd9"></script>
     <!-- start the handwritten title first (added by tools/stamp_assets.py) -->
     <script data-title-preload>(function(){var en=document.documentElement.lang==='en',dark=matchMedia('(prefers-color-scheme: dark)').matches,f='title'+(en?'E':'J')+(dark?'D':'')+'.svg';if(' titleE.svg titleED.svg titleJ.svg titleJD.svg '.indexOf(' '+f+' ')<0)return;var l=document.createElement('link');l.rel='preload';l.as='image';l.href=f;document.head.appendChild(l);})();</script>
     <link rel="stylesheet" href="../../assets/heyawake2d.css?v=5a13f569">
@@ -125,10 +125,11 @@
         }
     </style>
     <!-- shared article layout (spacing like the fish article) and the table of contents -->
-    <link rel="stylesheet" href="../../assets/article.css?v=08d6a7ea">
+    <link rel="stylesheet" href="../../assets/article.css?v=80cd95e8">
     <script defer src="../../assets/toc.js?v=043370ed"></script>
 </head>
 <body>
+<svg class="tex-glyphs" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><path id='tg0' d='M6.7148-3.2279C6.8543-3.2877 6.9141-3.3574 6.9141-3.4471C6.9141-3.5467 6.8742-3.6065 6.7148-3.6762L1.2254-6.2665C1.0859-6.3362 1.0461-6.3362 1.0262-6.3362C.9066-6.3362 .8269-6.2466 .8269-6.137C.8269-6.0174 .9066-5.9676 1.0162-5.9178L6.2466-3.457L1.0361-.9963C.8369-.9066 .8269-.8269 .8269-.7671C.8269-.6575 .9166-.5679 1.0262-.5679C1.056-.5679 1.076-.5679 1.2055-.6376L6.7148-3.2279ZM6.5654 1.3649C6.7347 1.3649 6.9141 1.3649 6.9141 1.1656S6.7049 .9664 6.5554 .9664H1.1856C1.0361 .9664 .8269 .9664 .8269 1.1656S1.0062 1.3649 1.1756 1.3649H6.5654Z'/><path id='tg1' d='M2.8593-6.8045C2.8593-6.8144 2.8593-6.9141 2.7298-6.9141C2.5006-6.9141 1.7733-6.8344 1.5143-6.8144C1.4346-6.8045 1.325-6.7945 1.325-6.6152C1.325-6.4956 1.4147-6.4956 1.5641-6.4956C2.0423-6.4956 2.0623-6.4259 2.0623-6.3263L2.0324-6.127L.5878-.3885C.5479-.2491 .5479-.2291 .5479-.1694C.5479 .0598 .7472 .1096 .8369 .1096C.9664 .1096 1.1158 .0199 1.1756-.0996C1.2254-.1893 1.6737-2.0324 1.7335-2.2814C2.0722-2.2516 2.8892-2.0922 2.8892-1.4346C2.8892-1.3649 2.8892-1.325 2.8593-1.2254C2.8394-1.1059 2.8194-.9863 2.8194-.8767C2.8194-.2889 3.2179 .1096 3.736 .1096C4.0349 .1096 4.3039-.0498 4.523-.4184C4.7721-.8568 4.8817-1.4047 4.8817-1.4247C4.8817-1.5243 4.792-1.5243 4.7621-1.5243C4.6625-1.5243 4.6526-1.4844 4.6227-1.345C4.4234-.6177 4.1943-.1096 3.7559-.1096C3.5666-.1096 3.4371-.2192 3.4371-.5778C3.4371-.7472 3.477-.9763 3.5168-1.1357C3.5567-1.3051 3.5567-1.345 3.5567-1.4446C3.5567-2.0922 2.929-2.3811 2.0822-2.4907C2.391-2.67 2.7098-2.9888 2.939-3.2279C3.4172-3.7559 3.8755-4.1843 4.3636-4.1843C4.4234-4.1843 4.4334-4.1843 4.4533-4.1743C4.5729-4.1544 4.5828-4.1544 4.6625-4.0946C4.6824-4.0847 4.6824-4.0747 4.7024-4.0548C4.2242-4.0249 4.1345-3.6364 4.1345-3.5168C4.1345-3.3574 4.2441-3.1681 4.5131-3.1681C4.7721-3.1681 5.061-3.3873 5.061-3.7758C5.061-4.0747 4.8319-4.4035 4.3836-4.4035C4.1046-4.4035 3.6463-4.3238 2.929-3.5268C2.5903-3.1482 2.2017-2.7497 1.8232-2.6002L2.8593-6.8045Z'/><path id='tg2' d='M.8767-.5878C.8468-.4384 .787-.2092 .787-.1594C.787 .0199 .9265 .1096 1.076 .1096C1.1955 .1096 1.3748 .0299 1.4446-.1694C1.4545-.1893 1.5741-.6575 1.6339-.9066L1.8531-1.8032C1.9128-2.0224 1.9726-2.2416 2.0224-2.4707C2.0623-2.6401 2.142-2.929 2.1519-2.9689C2.3014-3.2777 2.8294-4.1843 3.7758-4.1843C4.2242-4.1843 4.3138-3.8157 4.3138-3.4869C4.3138-2.8692 3.8257-1.594 3.6663-1.1656C3.5766-.9365 3.5666-.8169 3.5666-.7073C3.5666-.2391 3.9153 .1096 4.3836 .1096C5.32 .1096 5.6887-1.345 5.6887-1.4247C5.6887-1.5243 5.599-1.5243 5.5691-1.5243C5.4695-1.5243 5.4695-1.4944 5.4197-1.345C5.2204-.6675 4.8917-.1096 4.4035-.1096C4.2341-.1096 4.1644-.2092 4.1644-.4384C4.1644-.6874 4.254-.9265 4.3437-1.1457C4.533-1.6737 4.9514-2.7696 4.9514-3.3375C4.9514-4.005 4.523-4.4035 3.8057-4.4035C2.9091-4.4035 2.4209-3.7659 2.2516-3.5367C2.2017-4.0946 1.7933-4.4035 1.335-4.4035S.6874-4.0149 .5878-3.8356C.4284-3.4969 .2889-2.9091 .2889-2.8692C.2889-2.7696 .3885-2.7696 .4085-2.7696C.5081-2.7696 .5181-2.7796 .5778-2.9988C.7472-3.7061 .9465-4.1843 1.3051-4.1843C1.5044-4.1843 1.6139-4.0548 1.6139-3.726C1.6139-3.5168 1.5841-3.4072 1.4545-2.8892L.8767-.5878Z'/><path id='tg3' d='M6.5654-2.2914C6.7347-2.2914 6.9141-2.2914 6.9141-2.4907S6.7347-2.6899 6.5654-2.6899H1.1756C1.0062-2.6899 .8269-2.6899 .8269-2.4907S1.0062-2.2914 1.1756-2.2914H6.5654Z'/><path id='tg4' d='M6.8443-3.2578C6.9938-3.2578 7.1831-3.2578 7.1831-3.457S6.9938-3.6563 6.8543-3.6563H.8867C.7472-3.6563 .5579-3.6563 .5579-3.457S.7472-3.2578 .8966-3.2578H6.8443ZM6.8543-1.325C6.9938-1.325 7.1831-1.325 7.1831-1.5243S6.9938-1.7235 6.8443-1.7235H.8966C.7472-1.7235 .5579-1.7235 .5579-1.5243S.7472-1.325 .8867-1.325H6.8543Z'/><path id='tg5' d='M.8767-.5878C.8468-.4384 .787-.2092 .787-.1594C.787 .0199 .9265 .1096 1.076 .1096C1.1955 .1096 1.3748 .0299 1.4446-.1694C1.4545-.1893 1.5741-.6575 1.6339-.9066L1.8531-1.8032C1.9128-2.0224 1.9726-2.2416 2.0224-2.4707C2.0623-2.6401 2.142-2.929 2.1519-2.9689C2.3014-3.2777 2.8294-4.1843 3.7758-4.1843C4.2242-4.1843 4.3138-3.8157 4.3138-3.4869C4.3138-3.2379 4.2441-2.9589 4.1644-2.66L3.8854-1.5044L3.6862-.7472C3.6463-.5479 3.5567-.2092 3.5567-.1594C3.5567 .0199 3.6961 .1096 3.8456 .1096C4.1544 .1096 4.2142-.1395 4.2939-.4583C4.4334-1.0162 4.802-2.4707 4.8917-2.8593C4.9215-2.9888 5.4496-4.1843 6.5355-4.1843C6.9639-4.1843 7.0735-3.8456 7.0735-3.4869C7.0735-2.9191 6.655-1.7833 6.4558-1.2553C6.3661-1.0162 6.3263-.9066 6.3263-.7073C6.3263-.2391 6.675 .1096 7.1432 .1096C8.0797 .1096 8.4483-1.345 8.4483-1.4247C8.4483-1.5243 8.3587-1.5243 8.3288-1.5243C8.2291-1.5243 8.2291-1.4944 8.1793-1.345C8.0299-.8169 7.7111-.1096 7.1631-.1096C6.9938-.1096 6.924-.2092 6.924-.4384C6.924-.6874 7.0137-.9265 7.1034-1.1457C7.2927-1.6638 7.7111-2.7696 7.7111-3.3375C7.7111-3.9851 7.3126-4.4035 6.5654-4.4035S5.3101-3.9651 4.9415-3.4371C4.9315-3.5666 4.9016-3.9054 4.6227-4.1445C4.3736-4.3537 4.0548-4.4035 3.8057-4.4035C2.9091-4.4035 2.4209-3.7659 2.2516-3.5367C2.2017-4.1046 1.7833-4.4035 1.335-4.4035C.8767-4.4035 .6874-4.0149 .5978-3.8356C.4184-3.4869 .2889-2.8991 .2889-2.8692C.2889-2.7696 .3885-2.7696 .4085-2.7696C.5081-2.7696 .5181-2.7796 .5778-2.9988C.7472-3.7061 .9465-4.1843 1.3051-4.1843C1.4645-4.1843 1.6139-4.1046 1.6139-3.726C1.6139-3.5168 1.5841-3.4072 1.4545-2.8892L.8767-.5878Z'/><path id='tg6' d='M3.8954-3.726C3.6164-3.7161 3.4172-3.4969 3.4172-3.2777C3.4172-3.1382 3.5068-2.9888 3.726-2.9888S4.1843-3.1582 4.1843-3.5467C4.1843-3.995 3.7559-4.4035 2.9988-4.4035C1.6837-4.4035 1.3151-3.3873 1.3151-2.9489C1.3151-2.1719 2.0523-2.0224 2.3412-1.9626C2.8593-1.863 3.3773-1.7534 3.3773-1.2055C3.3773-.9465 3.1482-.1096 1.9527-.1096C1.8132-.1096 1.0461-.1096 .8169-.6376C1.1955-.5878 1.4446-.8867 1.4446-1.1656C1.4446-1.3948 1.2852-1.5143 1.076-1.5143C.8169-1.5143 .5181-1.3051 .5181-.8568C.5181-.2889 1.0859 .1096 1.9427 .1096C3.5567 .1096 3.9452-1.0959 3.9452-1.5442C3.9452-1.9029 3.7559-2.1519 3.6364-2.2715C3.3674-2.5504 3.0785-2.6002 2.6401-2.6899C2.2814-2.7696 1.8829-2.8394 1.8829-3.2877C1.8829-3.5766 2.122-4.1843 2.9988-4.1843C3.2478-4.1843 3.746-4.1146 3.8954-3.726Z'/><path id='tg7' d='M2.0523-3.9851H2.9888C3.188-3.9851 3.2877-3.9851 3.2877-4.1843C3.2877-4.2939 3.188-4.2939 3.0087-4.2939H2.132C2.4907-5.7086 2.5405-5.9078 2.5405-5.9676C2.5405-6.137 2.4209-6.2366 2.2516-6.2366C2.2217-6.2366 1.9427-6.2267 1.8531-5.878L1.4645-4.2939H.528C.3288-4.2939 .2291-4.2939 .2291-4.1046C.2291-3.9851 .3088-3.9851 .5081-3.9851H1.3848C.6675-1.1557 .6276-.9863 .6276-.807C.6276-.269 1.0062 .1096 1.5442 .1096C2.5604 .1096 3.1283-1.345 3.1283-1.4247C3.1283-1.5243 3.0486-1.5243 3.0087-1.5243C2.9191-1.5243 2.9091-1.4944 2.8593-1.3848C2.4309-.3487 1.9029-.1096 1.5641-.1096C1.3549-.1096 1.2553-.2391 1.2553-.5679C1.2553-.807 1.2752-.8767 1.3151-1.0461L2.0523-3.9851Z'/></defs></svg><!--/tex-glyphs-->
 <a class="back-top" href="../../" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <div class="container">
         <header>
@@ -203,6 +204,71 @@
             </span>
         </p>
         <p class="assume-sum"><span class="cellchip">B</span> が黒でも白でも 3 つの部屋にまたがる直線が全部白になり、(R4) に反する。どちらでも矛盾するので最初の仮定が誤りで、<span class="cellchip">A</span> は白と決まる。</p>
+
+        <h2>ダブルへやわけ</h2>
+        <a class="play-card" href="../../double-heyawake/"><img src="../../double-heyawake/icon.svg?v=9ee0a08f" alt="" width="44" height="44"><span><b>ダブルへやわけで遊ぶ</b><small><span class="ph">1 つの塗り方で</span> <span class="ph">2 枚を同時に解く</span></small></span><span class="arr" aria-hidden="true">→</span></a>
+        <p>ダブルへやわけは、同じ盤面に<span class="dh-word-o">オレンジの部屋</span>（塗りつぶし）と<span class="dh-word-v">紫の部屋</span>（枠線だけ）の 2 種類の部屋割りを重ねたものである。1 つの塗り方で、両方のへやわけを同時に解く。(R1) と (R2) は普通のへやわけと同じで、(R3) の数字と (R4) の直線は色ごとに考える。</p>
+        <p>2 枚を別々に解くのとは違い、重なっているからこそ使える手筋がある。以下では、(R4) から黒マスが最低 1 つ必要になる区間を<strong>またぎ</strong>と呼ぶ。ある部屋の最後のマスから、2 つ先の部屋の最初のマスまでの直線のことである。</p>
+
+        <h3>部屋の中のまたぎ</h3>
+        <p>普通のへやわけでは、またぎは 3 つの部屋にかかるので、1 つの部屋の中には収まらない。ところがダブルでは、紫のまたぎがオレンジの部屋にすっぽり収まることがある（色が逆でも同じ）。</p>
+        <p>数字 <var>n</var> の部屋の中に、もう一方の色のまたぎが、互いに重ならずに <var>k</var> 本あるとする。どのまたぎにも黒マスが要るので、</p>
+        <p class="eq"><span class="tex-math" data-tex="n \ge k" role="img" aria-label="n \ge k"><svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='2.4856em' height='0.8304em' viewBox='0 0 24.7635 8.2731' fill='currentColor' style='vertical-align:-0.1360em;overflow:visible' aria-hidden='true' focusable='false'><g id='m0-0-page1'><use x='0' y='6.9185' xlink:href='#tg2'/><use x='8.7473' y='6.9185' xlink:href='#tg0'/><use x='19.2633' y='6.9185' xlink:href='#tg1'/></g></svg></span><!--/tex-math--></p>
+        <p>となる。とくに <span class="m"><var>n</var> = <var>k</var></span> なら、黒マスはまたぎの中だけで使い切られ、またぎの外は全部白になる。</p>
+        <p class="assume-fig low">
+            <span class="assume-step">
+                <img class="assume-board" src="figdh/inside.svg" width="183" height="89" alt="数字 2 のオレンジの部屋の中を、紫のまたぎが 2 本通る">
+                <span class="assume-cap"><span class="assume-n">数字は 2、またぎは 2 本</span><span class="assume-note bad">→ 両端の列は白</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="figdh/shared.svg" width="183" height="95" alt="数字 1 のオレンジの部屋の中で、紫のまたぎが 3 本重なる">
+                <span class="assume-cap"><span class="assume-n">数字は 1、またぎは 3 本</span><span class="assume-note bad">→ 真ん中が黒</span></span>
+            </span>
+        </p>
+        <p>2 つ目の図では、3 本のまたぎ（下の紫の線）が重なっている。1 つの黒マスで 3 本とも満たすには、3 本に共通する真ん中のマスを黒にするしかない。</p>
+
+        <h3>数字の差</h3>
+        <p>数字 <var>n</var> のオレンジの部屋と、数字 <var>m</var> の紫の部屋が、一部だけ重なっているとする。黒マスが、オレンジだけの部分に <var>s</var> 個、紫だけの部分に <var>t</var> 個、重なった部分に <var>u</var> 個あるとすると、<span class="m"><var>n</var> = <var>s</var> + <var>u</var></span>、<span class="m"><var>m</var> = <var>t</var> + <var>u</var></span> なので、</p>
+        <p class="eq"><span class="tex-math" data-tex="n - m = s - t" role="img" aria-label="n - m = s - t"><svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='1.8224em' height='0.6667em' viewBox='0 0 18.1564 6.6418' fill='currentColor' style='vertical-align:-0.0833em;overflow:visible' aria-hidden='true' focusable='false'><g id='m1-0-page2'><use x='0' y='5.8115' xlink:href='#tg2'/><use x='8.1938' y='5.8115' xlink:href='#tg3'/></g></svg><wbr><svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='2.2113em' height='0.4306em' viewBox='0 0 22.0307 4.2895' fill='currentColor' style='vertical-align:-0.0000em;overflow:visible' aria-hidden='true' focusable='false'><g id='m1-1-page3'><use x='0' y='4.2895' xlink:href='#tg5'/><use x='11.5147' y='4.2895' xlink:href='#tg4'/></g></svg><wbr><svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='1.6910em' height='0.6667em' viewBox='0 0 16.8465 6.6418' fill='currentColor' style='vertical-align:-0.0833em;overflow:visible' aria-hidden='true' focusable='false'><g id='m1-2-page4'><use x='0' y='5.8115' xlink:href='#tg6'/><use x='6.8839' y='5.8115' xlink:href='#tg3'/></g></svg><wbr><svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='0.3611em' height='0.6151em' viewBox='0 0 3.5976 6.1278' fill='currentColor' style='vertical-align:-0.0000em;overflow:visible' aria-hidden='true' focusable='false'><g id='m1-3-page5'><use x='0' y='6.1278' xlink:href='#tg7'/></g></svg></span><!--/tex-math--></p>
+        <p>となって <var>u</var> が消える。重なりの中身がまったくわからなくても、はみ出した部分だけの式になるのが強い。</p>
+        <p class="assume-fig low">
+            <span class="assume-step">
+                <img class="assume-board" src="figdh/minus-2.svg" width="152" height="127" alt="数字 2 のオレンジの部屋と数字 1 の紫の部屋の重なり">
+                <span class="assume-cap"><span class="assume-n"><var>s</var> − <var>t</var> = 2 − 1 = 1</span><span class="assume-note bad">→ 右の列は白</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="figdh/minus-3.svg" width="152" height="158" alt="数字 4 のオレンジの部屋と数字 2 の紫の部屋の重なり">
+                <span class="assume-cap"><span class="assume-n"><var>s</var> − <var>t</var> = 4 − 2 = 2</span><span class="assume-note bad">→ 左右の列が決まる</span></span>
+            </span>
+        </p>
+        <p>黒マスは隣り合えないので、はみ出した列に入る黒マスの数には上限がある。1 つ目の図では、縦 2 マスの左の列に黒マスは 1 個までしか入らない。よって <span class="m"><var>s</var> = 1</span>, <span class="m"><var>t</var> = 0</span> で、右の列は全部白になる。2 つ目の図では、縦 3 マスの左の列に 2 個までなので <span class="m"><var>s</var> = 2</span>, <span class="m"><var>t</var> = 0</span> となり、左の列は上下の端が黒と決まる。</p>
+
+        <h3>2 色を行き来する連鎖</h3>
+        <p>次の盤面には数字が 1 つもない。<span class="cellchip">A</span> を黒と仮定してみる。</p>
+        <p class="assume-fig">
+            <span class="assume-step">
+                <img class="assume-board" src="figdh/zero.svg" width="172" height="172" alt="数字のない 5×5 の盤面">
+                <span class="assume-cap"><span class="assume-n">問題</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="figdh/chain.svg" width="172" height="172" alt="A を黒と仮定して、B, C, D, E が順に黒になった盤面">
+                <span class="assume-cap"><span class="assume-n"><span class="cellchip">A</span> を黒と仮定</span><span class="assume-note bad">→ 直線が全部白</span></span>
+            </span>
+        </p>
+        <p>黒マスの隣は白になり、またぎの残りが 1 マスになると、そこが黒に決まる。するとまたその隣が白になる。こうして <span class="cellchip">A</span> → <span class="cellchip">B</span>（紫）→ <span class="cellchip">C</span>（オレンジ）→ <span class="cellchip">D</span>（紫）→ <span class="cellchip">E</span>（オレンジ）と、2 色のまたぎが交互に効いていく。途中、黒にすると隅の白マスが閉じ込められるマスは、(R2) から白になる。最後は赤で囲んだ 3 マスが全部白になり、オレンジの部屋を 3 つまたいでしまう。よって <span class="cellchip">A</span> は白である。</p>
+        <p>片方の色だけを見ていても、この結論は出ない。すべての塗り方を調べると、<span class="cellchip">A</span> が黒のものは、オレンジだけなら 1 通り、紫だけなら 10 通り残る。両方を重ねてはじめて 0 通りになる。</p>
+
+        <h3>数字のない問題</h3>
+        <p>上の盤面は、数字がないのに答えが 1 つに決まる。オレンジだけを満たす塗り方は 43 通り、紫だけを満たす塗り方は 68 通りあるが、両方を満たすのは次の 1 通りしかない。</p>
+        <p class="assume-fig">
+            <span class="assume-step">
+                <img class="assume-board" src="figdh/answer.svg" width="172" height="172" alt="数字のない盤面のただ 1 つの答え">
+                <span class="assume-cap"><span class="assume-n">答え</span></span>
+            </span>
+        </p>
+        <p>では、どんな塗り方でも、部屋割りだけで答えにできるだろうか。(R4) は「黒マスが最低 1 つ要る」というルールなので、黒マスを足しても破れない。もし答えに黒マスを 1 つ足しても (R1) と (R2) が守られるなら、それも答えになり、答えが 1 つではなくなってしまう。つまり、<strong>数字のない問題の答えには、黒マスをもう 1 つも足せない</strong>。部屋割りを 3 枚、4 枚と増やしても同じである。</p>
+        <p>上の答えを見ると、たしかに白マスのほとんどは黒マスの隣にある。残る <span class="cellchip">P</span> と <span class="cellchip">Q</span> も、黒にするとすぐ隣の白マスが閉じ込められる。</p>
+        <p>ちなみに、7×7 の普通のへやわけを約 3,000 問作り、重ねる紫の部屋割りを 1 問につき最大 14 通り試したところ、必要な数字は平均 3.6 個から 1.4 個に減り、23% の問題では 0 個になった。</p>
 
         <h2>高次元へやわけ</h2>
         <a class="play-card" href="../../heyawake4d/"><img src="../../heyawake4d/icon.svg?v=766456fe" alt="" width="44" height="44"><span><b><span data-l="ja">4次元へやわけで遊ぶ</span><span data-l="en" lang="en">Play 4D Heyawake</span></b><small><span data-l="ja"><span class="ph"><var>x</var>, <var>y</var>, <var>z</var>, <var>w</var> の</span> <span class="ph">4 次元盤面で</span><span class="ph">解くへやわけ</span></span><span data-l="en" lang="en"><span class="ph">Heyawake on a board</span> <span class="ph">with four coordinates</span> <span class="ph"><var>x</var>, <var>y</var>, <var>z</var>, <var>w</var></span></span></small></span><span class="arr" aria-hidden="true">→</span></a>
