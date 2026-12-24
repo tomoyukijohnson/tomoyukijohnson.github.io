@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<!-- Made by tools/make_ascii.py from /heyawake4d/en/index.html: edit that page, not this one. -->
+<html lang="en" data-lang-fixed="en" data-wait-board data-jp-fonts="/fonts/kiwi-maru/regular.woff2?v=034226973d /fonts/kiwi-maru/medium.woff2?v=60c6badedc" data-ascii data-ascii-game>
+<head>
+  <meta charset="UTF-8">
+  <!-- app-like on phones: the page itself never zooms (the puzzle has its own zoom) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f9f9f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e1e" media="(prefers-color-scheme: dark)">
+  <!-- "Add to Home Screen" opens it full screen, like an app -->
+  <link rel="manifest" href="/heyawake4d/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="4Dへやわけ">
+  <link rel="apple-touch-icon" href="/heyawake4d/icon-180.png?v=515736d6">
+  <title>4D Heyawake (4次元へやわけ)</title>
+  <link rel="canonical" href="https://tomowj.com/heyawake4d/en/">
+  <link rel="alternate" hreflang="ja" href="https://tomowj.com/heyawake4d/ascii/">
+  <link rel="alternate" hreflang="en" href="https://tomowj.com/heyawake4d/en/ascii/">
+  <link rel="alternate" hreflang="x-default" href="https://tomowj.com/heyawake4d/ascii/">
+  <!-- search engines and link previews -->
+  <meta name="description" content="4D Heyawake: the logic puzzle Heyawake on a four-dimensional board. Play free in the browser, as 3D cubes or as slices.">
+  <meta name="keywords" content="4次元へやわけ, 四次元へやわけ, 4次元部屋分け, 四次元部屋分け, 4D部屋分け, 4Dへやわけ, へやわけ, 部屋分け, ヘヤワケ, 4D Heyawake, Heyawake, 4次元パズル, 四次元パズル, 4D puzzle, logic puzzle, ペンシルパズル, 論理パズル, ニコリ">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tomowj.com/heyawake4d/en/">
+  <meta property="og:title" content="4D Heyawake (4次元へやわけ)">
+  <meta property="og:description" content="4D Heyawake: the logic puzzle Heyawake on a four-dimensional board. Play free in the browser, as 3D cubes or as slices.">
+  <meta property="og:image" content="https://tomowj.com/heyawake4d/icon-512.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["VideoGame", "WebApplication"],
+    "name": "4D Heyawake",
+    "alternateName": ["4次元へやわけ", "四次元へやわけ", "4次元部屋分け", "四次元部屋分け", "4D部屋分け", "4D へやわけ", "4次元ヘヤワケ", "Four-dimensional Heyawake"],
+    "url": "https://tomowj.com/heyawake4d/",
+    "image": "https://tomowj.com/heyawake4d/icon-512.png",
+    "description": "The Heyawake logic puzzle played on a four-dimensional board, shown as rotatable 3D cubes or 2D slices.",
+    "genre": ["Puzzle", "Logic puzzle"],
+    "gamePlatform": "Web browser",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Any",
+    "inLanguage": ["ja", "en"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/heyawake4d/icon.svg?v=766456fe">
+  <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
+  <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
+  <link rel="preload" href="/fonts/latin-modern/lmmono10-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/latin-modern/lmmonolt10-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Japanese readers get the Japanese fonts early (same language order as js/main.js).
+    // The ?v= part is kept in step with fonts/japanese.css by tools/subset_fonts.py.
+    (function () {
+      let lang = null;
+      // an English address (/en/heyawake4d/) is always English; search engines' crawlers get Japanese here
+      lang = document.documentElement.getAttribute('data-lang-fixed');
+      try { lang = lang || new URLSearchParams(location.search).get('lang') || localStorage.getItem('site:lang') || localStorage.getItem('heyawake4d:lang'); } catch (e) {}
+      if (!lang && /bot\b|crawl|spider|slurp|Google-InspectionTool|Mediapartners/i.test(navigator.userAgent)) lang = 'ja';
+      if (!lang) lang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').startsWith('ja') ? 'ja' : 'en';
+      // English readers: the page's Japanese words stay hidden until js/main.js swaps them in
+      if (lang === 'en') {
+        document.documentElement.lang = 'en';
+        document.documentElement.classList.add('i18n-wait');
+        document.title = '4D Heyawake (4次元へやわけ)';
+        // never stay hidden if the game's script fails to load
+        setTimeout(() => document.documentElement.classList.remove('i18n-wait'), 3000);
+      }
+      // Mincho for everyone (the English help also names へやわけ, 部屋分け), Gothic for Japanese
+      const hrefs = ['/fonts/kiwi-maru/regular.woff2?v=034226973d'];
+      if (lang === 'ja') hrefs.push('/fonts/kiwi-maru/medium.woff2?v=60c6badedc');
+      for (const href of hrefs) {
+        const l = document.createElement('link');
+        Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
+        document.head.appendChild(l);
+      }
+    })();
+  </script>
+  <!-- the page appears in one piece: assets/steady.js, put here by tools/stamp_assets.py -->
+  <meta name="color-scheme" content="light dark">
+  <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) setTimeout(function () { root.classList.remove('steady-late'); }, 400); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
+  <script defer src="/assets/ascii.js?v=a7e4c3bc"></script>
+  <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
+  <link rel="stylesheet" href="/fonts/japanese-typed.css?v=6a2c1be6">
+  <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
+  <script src="/assets/jp-fallback.js?v=d06c56ff" defer></script>
+  <link rel="stylesheet" href="/assets/site.css?v=ae96c128">
+  <script defer src="/assets/latex-spacing.js?v=23b2b523"></script>
+  <script defer src="/assets/tap.js?v=12694300"></script>
+  <link rel="stylesheet" href="/heyawake4d/fonts/latex.css?v=ed4a6b74">
+  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612241204">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <!-- fetch the game's parts side by side, not one after the other -->
+  <link rel="preload" href="/heyawake4d/fonts/lm-math.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="/heyawake4d/js/engine.js?v=202612241204">
+  <link rel="modulepreload" href="/heyawake4d/js/hint.js?v=202612241204">
+  <link rel="modulepreload" href="/heyawake4d/js/view3d.js?v=202612241204">
+  <link rel="modulepreload" href="/heyawake4d/js/slices.js?v=202612241204">
+  <link rel="modulepreload" href="/heyawake4d/js/i18n.js?v=202612241204">
+  <link rel="modulepreload" href="/heyawake4d/js/figures.js?v=202612241204">
+  <link rel="modulepreload" href="/heyawake4d/js/seeds.js?v=202612241204">
+  <link rel="modulepreload" href="/heyawake4d/js/palette.js?v=202612241204">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegments2.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegmentsGeometry.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/Line2.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineGeometry.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js">
+  <script type="module" src="/heyawake4d/js/ascii3d.js?v=202612241204"></script>
+  <script type="module" src="/heyawake4d/js/main.js?v=202612241204"></script>
+  <!-- every picture in characters -->
+  <link rel="stylesheet" href="/assets/ascii.css?v=567e93c8">
+</head>
+<body>
+  <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
+  <div class="corner-tl">
+    <a id="back" class="iconbtn" href="/en/ascii/" data-i18n-title="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+    <!-- level (puzzle) switch: filled in from puzzles/index.json -->
+    <div class="level">
+      <button id="level-btn" type="button" class="level-btn" data-i18n-title="level" data-no-tip aria-haspopup="menu" aria-expanded="false"></button>
+      <div id="level-menu" class="lang-menu level-menu" role="menu" hidden></div>
+    </div>
+    <button id="new-btn" type="button" class="new-btn" data-i18n="seedNew" data-no-tip>新しい問題</button>
+    <script>
+      // the level's name now, before the scripts load, so the button never starts empty and jumps
+      (function () {
+        var N = { 'nyumon-2222': ['入門', 'Beginner'], 'shokyu-3332': ['初級', 'Easy'], 'example-3333': ['標準', 'Standard'] };
+        var q = new URLSearchParams(location.search), id = q.get('p'), b = document.getElementById('level-btn');
+        try { if (!N[id]) id = localStorage.getItem('heyawake4d:puzzle'); } catch (e) {}
+        if (!N[id]) id = 'nyumon-2222';
+        if (!q.get('race')) b.textContent = N[id][document.documentElement.lang === 'en' ? 1 : 0];
+      })();
+    </script>
+  </div>
+  <!-- 3D / slices: both choices written out, the current one filled -->
+  <div id="view-switch" class="view-switch" role="group">
+    <button type="button" data-view-pick="3d" data-i18n="view3dShort" data-i18n-title="to3d" data-no-tip aria-pressed="true">3D</button>
+    <button type="button" data-view-pick="slices" data-i18n="viewSlicesShort" data-i18n-title="toSlices" data-no-tip aria-pressed="false">スライス</button>
+    <span id="cellchip" class="cellchip"></span> <!-- phones: where the ringed cell is -->
+  </div>
+  <script>
+    // English readers: the switch gets its English word now, so its width never jumps
+    if (document.documentElement.lang === 'en') document.querySelector('[data-view-pick="slices"]').textContent = 'Slices';
+  </script>
+  <div class="corner-tr">
+    <span id="timer" class="timer">0:00</span>
+    <button id="pause-btn" type="button" class="iconbtn" data-i18n-title="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 8.8v6.4M14.2 8.8v6.4"/></svg></button>
+    <button id="lang" type="button" class="iconbtn" data-i18n-title="langSwitch" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"/></svg></button>
+    <div id="lang-menu" class="lang-menu" role="menu" hidden>
+      <button type="button" role="menuitemradio" data-lang-pick="ja" lang="ja">日本語</button>
+      <button type="button" role="menuitemradio" data-lang-pick="en" lang="en">English</button>
+    </div>
+    <button id="help-btn" type="button" class="iconbtn" data-i18n-title="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8v.5"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></svg></button>
+  </div>
+
+  <main>
+    <div id="stage-wrap" class="stage-wrap">
+      <div id="stage" class="stage"></div>
+      <svg id="axes" class="axes" width="300" height="112" aria-hidden="true"></svg>
+    </div>
+    <div id="slices-wrap" class="slices-wrap" hidden></div>
+    <button id="resume-btn" type="button" class="resume-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span data-i18n="resume"></span></button>
+    <b id="count-down" class="count-down" aria-live="assertive"></b>
+  </main>
+  <script>
+    // the view chosen last time, set before the page is drawn (no 3D flash on reload)
+    try {
+      if (localStorage.getItem('heyawake4d:view') === 'slices') {
+        document.body.dataset.view = 'slices';
+        document.getElementById('stage-wrap').hidden = true;
+        document.getElementById('slices-wrap').hidden = false;
+        for (const b of document.querySelectorAll('[data-view-pick]')) b.setAttribute('aria-pressed', String(b.dataset.viewPick === 'slices'));
+      }
+    } catch (e) { /* no storage: 3D */ }
+  </script>
+
+  <p id="message" class="message" role="status" aria-live="polite"></p>
+  <div id="lost-view" class="lost-view" role="status" inert>
+    <span data-i18n="lostText">盤面が画面の外に出ました</span>
+    <button id="lost-reset" type="button" class="lost-btn" data-i18n="lostReset">視点をリセット</button>
+    <button id="lost-close" type="button" class="lost-x" data-i18n-title="close" aria-label="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <p id="cellinfo" class="cellinfo"></p>
+
+  <div id="opts" class="opts" hidden>
+    <label><input id="opt-lines" type="checkbox"> <span data-i18n="showLines">ライン表示</span></label>
+    <label><input id="opt-dashes" type="checkbox" checked> <span data-i18n="dashes">点線</span></label>
+    <label><input id="opt-xray" type="checkbox"> <span data-i18n="xray">透視</span></label>
+    <label class="slider"><span data-i18n="spread">間隔</span>
+      <input id="opt-spread" type="range" min="1" max="2.4" step="0.05" value="1"></label>
+    <div class="focus-row"><span data-i18n="focus">注目</span><div id="focus" class="segmented" role="group"></div></div>
+    <div class="opt-btns">
+      <button id="front-view" type="button" class="textbtn" data-i18n="frontView">正面</button>
+      <button id="reset-view" type="button" class="textbtn" data-i18n="resetView">視点リセット</button>
+    </div>
+  </div>
+
+  <nav class="toolbar" aria-label="tools">
+    <button id="undo" type="button" class="iconbtn" disabled data-i18n-title="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="redo" type="button" class="iconbtn" disabled data-i18n-title="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="save-board" type="button" class="iconbtn" data-i18n-title="saveBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg></button>
+    <button id="load-board" type="button" class="iconbtn" data-i18n-title="loadBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.3l2.8 1.7"/></svg></button>
+    <button id="race-quit" type="button" class="iconbtn" data-i18n-title="raceQuit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4H5v16h4.5M14 8l4 4-4 4M18 12H9.5"/></svg></button>
+    <button id="more-btn" type="button" class="iconbtn" data-i18n-title="more" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>
+    <button id="slices-fit" type="button" class="iconbtn only-slices off" data-i18n-title="fitView" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <!-- the less used tools: one tap on ⋯ -->
+    <div id="more-menu" class="more-menu" role="menu" hidden>
+      <button id="hint" type="button" class="menuitem" data-no-tip data-i18n-title="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/></svg><span data-i18n="hint"></span></button>
+      <button id="check" type="button" class="menuitem" data-no-tip data-i18n-title="check"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg><span data-i18n="check"></span></button>
+      <button id="reset" type="button" class="menuitem" data-no-tip data-i18n-title="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span data-i18n="reset"></span></button>
+      <!-- in a race the way out takes the place of save and restore, so they are here -->
+      <button id="save-race" type="button" class="menuitem in-race" data-no-tip data-i18n-title="saveBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></svg><span data-i18n="saveBoard"></span></button>
+      <button id="load-race" type="button" class="menuitem in-race" data-no-tip data-i18n-title="loadBoard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.3l2.8 1.7"/></svg><span data-i18n="loadBoard"></span></button>
+      <button id="nb-btn" type="button" class="menuitem" role="menuitemcheckbox" aria-checked="false" data-no-tip data-i18n-title="neighbors"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="4" r="1.6"/><circle cx="20" cy="12" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="4" cy="12" r="1.6"/></svg><span data-i18n="neighbors"></span></button>
+      <button id="opts-btn" type="button" class="menuitem only-3d" data-no-tip data-i18n-title="viewOptions" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-i18n="viewOptions"></span></button>
+      <button id="zoom-in" type="button" class="menuitem only-slices only-fine" data-no-tip data-i18n-title="zoomIn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6M10.5 7.5v6"/></svg><span data-i18n="zoomIn"></span></button>
+      <button id="zoom-out" type="button" class="menuitem only-slices only-fine" data-no-tip data-i18n-title="zoomOut"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M7.5 10.5h6"/></svg><span data-i18n="zoomOut"></span></button>
+    </div>
+  </nav>
+
+  <!-- a seed typed in, in boxes like Heyawake's: each word becomes a chip and the next box lights up -->
+  <dialog id="seed-dlg" class="seed-dlg" aria-labelledby="seed-dlg-t">
+    <button id="seed-close" type="button" class="iconbtn seed-close" data-i18n-title="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p id="seed-dlg-t" class="seed-dlg-t"></p>
+    <form class="hw-code"><div class="hw-code-row"><div class="hw-code-boxes"><div class="w"></div><span class="sep"></span><div class="w"></div><span class="sep"></span><div class="d"></div><div class="d"></div><input type="text" name="seed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div><button type="submit" class="hw-code-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></div><div class="hw-code-sug"></div></form>
+    <p class="seed-err" hidden></p>
+  </dialog>
+  <dialog id="help" class="help">
+    <div class="help-body">
+      <section data-lang="ja">
+        <h1 class="help-title">4次元へやわけ</h1>
+        <p class="help-intro">へやわけ（部屋分け）の 4 次元版です。</p>
+        <h2>遊び方</h2>
+        <h3>盤面</h3>
+        <p>各マスは 4 つの座標をもつ点 <span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">,</span> <var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span> である。表示の仕方は二種類。</p>
+        <dl class="views">
+          <div><dt>3D</dt><dd><span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var> <span class="tex">×</span> <var>z</var> <span class="tex">×</span> <var>w</var></span> の盤面について、直方体 <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var> <span class="tex">×</span> <var>z</var></span> を <var>w</var> 個並べて表示する。</dd></div>
+          <div><dt>スライス</dt><dd><span class="tex">(</span><var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span> に対応する 2 次元の盤面 <span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">)</span> を列挙している。つまり <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var></span> のマス目が <span class="nw"><var>z</var> <span class="tex">×</span> <var>w</var></span> 個並んでいる。</dd></div>
+        </dl>
+        <h3>隣接</h3>
+        <p>2 つのマス <var>p</var>, <var>q</var> は、座標のどれか 1 つだけがちょうど 1 違うとき隣り合う。</p>
+        <p class="eq"><span class="tex-math" data-tex="p \sim q \iff \sum_i |p_i - q_i| = 1" role="img" aria-label="p \sim q \iff \sum_i |p_i - q_i| = 1"><span class="tw" aria-hidden="true"><span class="tw-u"><u><i class="k3">p</i></u></span> <span class="tw-u"><svg class="tw-pen" viewBox="0 -50 52.5 54" style="width:0.525em;height:0.54em;vertical-align:-0.04em" aria-hidden="true"><path d="M5 -20 C11 -36 21 -35 27 -27 C33 -19 42 -19 47 -33"/></svg></span> <span class="tw-u"><u><i class="k1">q</i></u></span> <span class="tw-u"><svg class="tw-pen" viewBox="0 -58 157.5 66" style="width:1.575em;height:0.66em;vertical-align:-0.08em" aria-hidden="true"><path d="M23 -33 C60 -35 100 -31 135 -33 M23 -18 C60 -16 100 -20 135 -17 M36 -48 C27 -37 18 -30 7 -25 C18 -20 28 -12 36 -1 M122 -49 C130 -37 140 -30 151 -25 C140 -19 131 -12 123 -2"/></svg></span> <span class="tw-u"><span class="tw-sum"><svg class="tw-pen" viewBox="0 -84 105 110" style="width:1.05em;height:1.1em;vertical-align:-0.26em" aria-hidden="true"><path d="M89 -58 L86 -75 C62 -74 40 -77 15 -74 C28 -60 42 -45 55 -29 C41 -14 28 1 12 17 C40 14 64 18 91 14 L95 -3"/></svg><span>i</span></span></span> <span class="tw-u"><i class="k1">|</i><i class="k1">p</i><span class="tw-sub"><i class="k1">i</i></span></span> <span class="tw-u"><i class="k3">-</i></span> <span class="tw-u"><i class="k3">q</i><span class="tw-sub"><i class="k2">i</i></span><i class="k3">|</i></span> <span class="tw-u"><i class="k2">=</i></span> <span class="tw-u"><i class="k2">1</i></span></span></span><!--/tex-math--></p>
+        <p class="key">例：<span class="tex">(1, 1, 1, 1)</span> と <span class="tex">(1, 1, 1, 2)</span>。1 つのマスの隣は最大 <span class="tex">8</span> 個である。</p>
+        <span class="fig" data-fig="neighbors"></span><p class="cap">中央のマスと<wbr>隣り合うのは、<wbr>丸で囲んだ<wbr> 8 マス。<wbr>同じパネルの<wbr>上下左右に<wbr>加えて、<wbr>左右のパネル<wbr>（<var>z</var> 方向）と<wbr>上下のパネル<wbr>（<var>w</var> 方向）の<wbr>同じ位置の<wbr>マスも<wbr>隣り合う。<wbr>斜めは<wbr>隣り合わない。</p>
+        <h3>ルール</h3>
+        <ol class="rules">
+          <li><span class="tag-r">(R1)</span> 黒マス同士は隣り合わない。<span class="fig" data-fig="r1"></span><var>z</var> 方向や <var>w</var> 方向に並ぶ黒マスも隣り合っている<span class="nobr">（<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg>）。</span>座標が 2 つ以上違えば隣ではない<span class="nobr">（<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg>）。</span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) に反する例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) に反する例 (スライス)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) を満たす例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) を満たす例 (スライス)"></span></li>
+          <li><span class="tag-r">(R2)</span> 黒でないマス（白マス）は、すべてひとつながりになっていなければならない。
+            <ul class="r2-notes">
+              <li>「つながる」とは、隣り合う白マスを順にたどって、どの白マスからどの白マスへも行けることである。</li>
+              <li>つながりは盤面全体で判定する。</li>
+              <li>黒マスが斜めに並んでも壁にはならない。大事なのは白マスが行き来できるかどうかだけである。</li>
+            </ul>
+            <span class="fig" data-fig="r2ok"></span><span class="cap"><span class="nw"><var>w</var> <span class="tex">= 1</span></span> の段だけ<wbr>見ると<wbr>青で囲んだ<wbr>白マスは<wbr>黒に<wbr>囲まれているが、<wbr>下のパネル<wbr>（<span class="nw"><var>w</var> <span class="tex">= 2</span></span>）を<wbr>通って<wbr>ほかの<wbr>白マスと<wbr>つながっているので OK。</span>
+            <ul class="r2-notes"><li>黒マスによって盤面が「区切られてはいけない」と考えるとわかりやすいと思う。</li></ul></li>
+          <li><span class="tag-r">(R3)</span> 数字 <var>k</var> のある部屋には、黒マスがちょうど <var>k</var> 個ある。部屋は、いくつかのパネルや立方体にまたがることがある。そのときは、同じ文字のマスをすべて合わせて数える。下の図の部屋 A は <span class="nw"><var>w</var> <span class="tex">= 1</span></span> と <span class="nw"><var>w</var> <span class="tex">= 2</span></span> にまたがり、数字は 2 である。<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r3-ng-3d.svg" width="318" height="143" alt="(R3) に反する例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r3-ng-sl.svg" width="277" height="185" alt="(R3) に反する例 (スライス)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r3-ok-3d.svg" width="318" height="143" alt="(R3) を満たす例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r3-ok-sl.svg" width="277" height="185" alt="(R3) を満たす例 (スライス)"></span></li>
+          <li><span class="tag-r">(R4)</span> 白マスの直線は 3 つ以上の部屋にまたがらない。<span class="fig" data-fig="r4"></span><span class="cap">部屋 A,&nbsp;B,&nbsp;B,&nbsp;C と<wbr>並ぶ線では、<wbr>A の最後の<wbr>マスから<wbr> C の最初の<wbr>マスまでの<wbr>どこかに<wbr>黒マスが<wbr>必要である。</span>直線は <var>x</var>, <var>y</var>, <var>z</var>, <var>w</var> のどの方向にもとれる。下の図では、<var>z</var> 方向の直線が部屋 A, B, C を通っている。<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r4-ng-3d.svg" width="194" height="160" alt="(R4) に反する例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r4-ng-sl.svg" width="412" height="102" alt="(R4) に反する例 (スライス)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r4-ok-3d.svg" width="194" height="160" alt="(R4) を満たす例 (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r4-ok-sl.svg" width="412" height="102" alt="(R4) を満たす例 (スライス)"></span></li>
+        </ol>
+        <p>なお正解の埋め方はただ一通りである。</p>
+        <h3>操作</h3>
+        <p class="ctl-lead">マスを<span class="only-touch">タップ</span><span class="only-mouse">クリック</span>するたびに色が変わる。</p>
+        <span class="fig ctl-cycle" data-fig="states"></span>
+        <dl class="ctl-btns">
+          <dt><i class="ico" data-ico="#pause-btn svg"></i></dt><dd><strong>一時停止</strong>盤面をぼかして、時間を止める。</dd>
+          <dt><i class="ico" data-ico="#save-board svg"></i></dt><dd><strong>一時保存<span class="only-mouse"> (S)</span></strong>今の盤面を保存する。</dd>
+          <dt><i class="ico" data-ico="#load-board svg"></i></dt><dd><strong>保存に戻す<span class="only-mouse"> (L)</span></strong>保存した盤面に戻る。</dd>
+          <dt><i class="ico" data-ico="#more-btn svg"></i></dt><dd><strong>その他</strong>押すとメニューが開く。下の操作とリセットは、この中にある<span class="only-mouse">（スライス表示では拡大・縮小も）</span>。</dd>
+          <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>ヒント</strong>次に決まるマスを、理由と一緒に光らせてから埋める。</dd>
+          <dt><i class="ico" data-ico="#nb-btn svg"></i></dt><dd><strong>隣のマスを光らせる</strong><span class="only-touch">最後にタップしたマス</span><span class="only-mouse">カーソルを乗せたマス</span>の隣を光らせる。もう一度押すと消える。</dd>
+          <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>表示の設定</strong>ライン表示・点線・透視・間隔・注目・視点リセット。</dd>
+          <dt><i class="ico" data-ico="#check svg"></i></dt><dd><strong>チェック</strong>盤面がルールを満たしているか調べる。</dd>
+        </dl>
+        <ul class="ctl-more">
+          <li>上の「3D｜スライス」で表示を切り替える。</li>
+          <li class="gestures">ドラッグで回転、<span class="only-touch">ピンチ</span><span class="only-mouse">ホイール</span>で拡大縮小。</li>
+          <li class="only-mouse">3D 表示では、カーソルを乗せたマスをスペースキーで変えられる。</li>
+          <li>スライス表示では<span class="only-touch">ピンチで拡大縮小、ドラッグで移動</span><span class="only-mouse">ホイールか拡大・縮小ボタンで拡大縮小、ドラッグで移動</span>。</li>
+          <li class="only-mouse">スライス表示では、矢印キーでマスを選び、スペースキーで色を変えられる。カーソルを乗せたマスもスペースキーで変わる。</li>
+          <li>左上のレベル（入門・初級・標準）でパズルを選ぶ。</li>
+          <li>「新しい問題」を押すと、シード（「あかい ねこ 42」のような言葉と数字）から新しい問題が作られる。レベルのメニューの「シード」に入れれば、ほかの人と同じ問題で遊べる。</li>
+        </ul>
+      </section>
+      <section data-lang="en">
+        <h1 class="help-title">4D Heyawake</h1>
+        <p class="help-intro">Heyawake (へやわけ, 部屋分け) in four dimensions.</p>
+        <h2>How to play</h2>
+        <h3>The board</h3>
+        <p>Each cell is a point <span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">,</span> <var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span> with four coordinates. The board can be shown in two ways.</p>
+        <dl class="views">
+          <div><dt>3D</dt><dd>For an <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var> <span class="tex">×</span> <var>z</var> <span class="tex">×</span> <var>w</var></span> board, <var>w</var> boxes of <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var> <span class="tex">×</span> <var>z</var></span> cells, side by side.</dd></div>
+          <div><dt>Slices</dt><dd>Lists the 2D boards <span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">)</span>, one for each <span class="tex">(</span><var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span>. In other words, <span class="nw"><var>z</var> <span class="tex">×</span> <var>w</var></span> grids of <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var></span> cells side by side.</dd></div>
+        </dl>
+        <h3>Neighbors</h3>
+        <p>Two cells <var>p</var>, <var>q</var> are neighbors when exactly one of their coordinates differs, by exactly 1.</p>
+        <p class="eq"><span class="tex-math" data-tex="p \sim q \iff \sum_i |p_i - q_i| = 1" role="img" aria-label="p \sim q \iff \sum_i |p_i - q_i| = 1"><span class="tw" aria-hidden="true"><span class="tw-u"><u><i class="k3">p</i></u></span> <span class="tw-u"><svg class="tw-pen" viewBox="0 -50 52.5 54" style="width:0.525em;height:0.54em;vertical-align:-0.04em" aria-hidden="true"><path d="M5 -20 C11 -36 21 -35 27 -27 C33 -19 42 -19 47 -33"/></svg></span> <span class="tw-u"><u><i class="k1">q</i></u></span> <span class="tw-u"><svg class="tw-pen" viewBox="0 -58 157.5 66" style="width:1.575em;height:0.66em;vertical-align:-0.08em" aria-hidden="true"><path d="M23 -33 C60 -35 100 -31 135 -33 M23 -18 C60 -16 100 -20 135 -17 M36 -48 C27 -37 18 -30 7 -25 C18 -20 28 -12 36 -1 M122 -49 C130 -37 140 -30 151 -25 C140 -19 131 -12 123 -2"/></svg></span> <span class="tw-u"><span class="tw-sum"><svg class="tw-pen" viewBox="0 -84 105 110" style="width:1.05em;height:1.1em;vertical-align:-0.26em" aria-hidden="true"><path d="M89 -58 L86 -75 C62 -74 40 -77 15 -74 C28 -60 42 -45 55 -29 C41 -14 28 1 12 17 C40 14 64 18 91 14 L95 -3"/></svg><span>i</span></span></span> <span class="tw-u"><i class="k1">|</i><i class="k1">p</i><span class="tw-sub"><i class="k1">i</i></span></span> <span class="tw-u"><i class="k3">-</i></span> <span class="tw-u"><i class="k3">q</i><span class="tw-sub"><i class="k2">i</i></span><i class="k3">|</i></span> <span class="tw-u"><i class="k2">=</i></span> <span class="tw-u"><i class="k2">1</i></span></span></span><!--/tex-math--></p>
+        <p class="key">Example: <span class="tex">(1, 1, 1, 1)</span> and <span class="tex">(1, 1, 1, 2)</span>. A cell has at most <span class="tex">8</span> neighbors.</p>
+        <span class="fig" data-fig="neighbors"></span><p class="cap"><span class="ph">The 8 circled cells</span> <span class="ph">touch the center cell:</span> <span class="ph">up, down, left and right</span> <span class="ph">in its own panel,</span> <span class="ph">plus the same position</span> <span class="ph">in the panels</span> <span class="ph">to the left and right (<var>z</var>)</span> <span class="ph">and above and below (<var>w</var>).</span> <span class="ph">Diagonal cells</span> <span class="ph">do not touch.</span></p>
+        <h3>Rules</h3>
+        <ol class="rules">
+          <li><span class="tag-r">(R1)</span> Black cells are never neighbors.<span class="fig" data-fig="r1"></span>Black cells next to each other along <var>z</var> or <var>w</var> are neighbors too <span class="nobr">(<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg>).</span> Cells that differ in two or more coordinates are not <span class="nobr">(<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg>).</span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) broken (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) broken (slices)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) kept (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) kept (slices)"></span></li>
+          <li><span class="tag-r">(R2)</span> All cells that are not black (white cells) must form one connected group.
+            <ul class="r2-notes">
+              <li>“Connected” means you can walk from any white cell to any other, one step at a time through touching white cells.</li>
+              <li>Connection is judged over the whole board.</li>
+              <li>Black cells in a diagonal line are not a wall. All that matters is whether the white cells can reach each other.</li>
+            </ul>
+            <span class="fig" data-fig="r2ok"></span><span class="cap"><span class="ph">In the <span class="nw"><var>w</var> <span class="tex">= 1</span></span> row,</span> <span class="ph">the white cell circled in blue</span> <span class="ph">is surrounded by black,</span> <span class="ph">but it connects</span> <span class="ph">to the other white cells</span> <span class="ph">through the panel below (<span class="nw"><var>w</var> <span class="tex">= 2</span></span>),</span> <span class="ph">so this is fine.</span></span>
+            <ul class="r2-notes"><li>It may help to think of it this way: black cells must never cut the board apart.</li></ul></li>
+          <li><span class="tag-r">(R3)</span> A room with the number <var>k</var> contains exactly <var>k</var> black cells. A room can span several panels or cubes. Then count all the cells with the same letter together. Below, room A spans <span class="nw"><var>w</var> <span class="tex">= 1</span></span> and <span class="nw"><var>w</var> <span class="tex">= 2</span></span>, and its number is 2.<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r3-ng-3d.svg" width="318" height="143" alt="(R3) broken (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r3-ng-sl.svg" width="277" height="185" alt="(R3) broken (slices)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r3-ok-3d.svg" width="318" height="143" alt="(R3) kept (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r3-ok-sl.svg" width="277" height="185" alt="(R3) kept (slices)"></span></li>
+          <li><span class="tag-r">(R4)</span> A straight run of white cells never crosses into 3 or more rooms.<span class="fig" data-fig="r4"></span><span class="cap"><span class="ph">On a line</span> <span class="ph">through rooms A, B, B, C</span> <span class="ph">there must be a black cell</span> <span class="ph">somewhere</span> <span class="ph">from the last A</span> <span class="ph">to the first C.</span></span>A line can run along <var>x</var>, <var>y</var>, <var>z</var> or <var>w</var>. Below, a line along <var>z</var> goes through rooms A, B and C.<span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r4-ng-3d.svg" width="194" height="160" alt="(R4) broken (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r4-ng-sl.svg" width="412" height="102" alt="(R4) broken (slices)"></span><span class="f4"><img loading="lazy" src="/article/heyawake/fig4d/r4-ok-3d.svg" width="194" height="160" alt="(R4) kept (3D)"><img loading="lazy" src="/article/heyawake/fig4d/r4-ok-sl.svg" width="412" height="102" alt="(R4) kept (slices)"></span></li>
+        </ol>
+        <p>Every puzzle has exactly one solution.</p>
+        <h3>Controls</h3>
+        <p class="ctl-lead">Each <span class="only-touch">tap</span><span class="only-mouse">click</span> on a cell changes its color.</p>
+        <span class="fig ctl-cycle" data-fig="states"></span>
+        <dl class="ctl-btns">
+          <dt><i class="ico" data-ico="#pause-btn svg"></i></dt><dd><strong>Pause</strong>Blur the board and stop the clock.</dd>
+          <dt><i class="ico" data-ico="#save-board svg"></i></dt><dd><strong>Save<span class="only-mouse"> (S)</span></strong>Save the board as it is.</dd>
+          <dt><i class="ico" data-ico="#load-board svg"></i></dt><dd><strong>Restore<span class="only-mouse"> (L)</span></strong>Go back to the saved board.</dd>
+          <dt><i class="ico" data-ico="#more-btn svg"></i></dt><dd><strong>More</strong>Opens a menu with the tools below and reset<span class="only-mouse"> (and zoom, in the slices view)</span>.</dd>
+          <dt><i class="ico" data-ico="#hint svg"></i></dt><dd><strong>Hint</strong>Lights up the cells you can decide next and says why, then fills them in.</dd>
+          <dt><i class="ico" data-ico="#nb-btn svg"></i></dt><dd><strong>Light up neighbors</strong>Lights up the neighbors of <span class="only-touch">the last cell you tapped</span><span class="only-mouse">the cell under the pointer</span>. Press again to turn it off.</dd>
+          <dt><i class="ico" data-ico="#opts-btn svg"></i></dt><dd><strong>View options</strong>Lines, dashed lines, X-ray, spread, focus, reset view.</dd>
+          <dt><i class="ico" data-ico="#check svg"></i></dt><dd><strong>Check</strong>Check the board against the rules.</dd>
+        </dl>
+        <ul class="ctl-more">
+          <li>Switch views with “3D | Slices” at the top.</li>
+          <li class="gestures">Drag to rotate, <span class="only-touch">pinch</span><span class="only-mouse">scroll</span> to zoom.</li>
+          <li class="only-mouse">In the 3D view, Space changes the cell under the pointer.</li>
+          <li>In the slices view, <span class="only-touch">pinch to zoom and drag to move</span><span class="only-mouse">scroll or use the zoom buttons to zoom, and drag to move</span>.</li>
+          <li class="only-mouse">In the slices view, the arrow keys pick a cell and Space changes it. Space also changes the cell under the pointer.</li>
+          <li>Choose a puzzle with the level menu at the top left (Beginner, Easy, Standard).</li>
+          <li>“New puzzle” makes a new one from a seed (words and a number, like “red cat 42”). Type one in under “Seed” in the level menu to play the same puzzle as someone else.</li>
+        </ul>
+      </section>
+      <button id="help-close" type="button" class="iconbtn help-close" data-i18n-title="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </dialog>
+  <script>
+    // Browsers do not run module scripts or fetch the puzzle files from file:// pages,
+    // so opening this file straight from disk shows an empty page. Say why.
+    if (location.protocol === 'file:') {
+      document.getElementById('message').textContent = (navigator.language || '').startsWith('ja')
+        ? 'ファイルを直接開くとパズルは動きません。ローカルサーバー（python3 -m http.server）か公開先の URL から開いてください。'
+        : 'The puzzle cannot run from a file opened directly. Open it through a web server (python3 -m http.server) or the published site.';
+    }
+  </script>
+</body>
+</html>

@@ -92,7 +92,7 @@ def english_link(value):
     return '/' + key + 'en/' + (f'?{u.query}' if u.query else '') + (f'#{u.fragment}' if u.fragment else '')
 
 
-def rewrite_tags(html, base):
+def rewrite_tags(html, base, link=english_link):
     def tag(m):
         name, attrs = m.group(1).lower(), m.group(2)
         def attr(a):
@@ -102,31 +102,38 @@ def rewrite_tags(html, base):
             else:
                 val = absolute(val, base)
                 if name == 'a' and key == 'href':
-                    val = english_link(val)
+                    val = link(val)
             return f' {key}={q}{val}{q}'
         attrs = re.sub(r'\s(href|src|data-href|srcset|poster)=(["\'])(.*?)\2', attr, attrs)
         return f'<{m.group(1)}{attrs}>'
     return re.sub(r'<([a-zA-Z][\w-]*)(\s[^<>]*?)?>', lambda m: tag(m) if m.group(2) else m.group(0), html)
 
 
-def english(html, p):
-    base = '/' + p
-    title, desc = PAGES[p]
+def from_root(html, base, link):
+    """every relative address written from the site's root, so the page can move to another folder;
+    links to other pages go through link()"""
     # tags outside <script> and <style>; inside scripts only plain '../' strings
     parts = re.split(r'(<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>)', html, flags=re.S)
     out = []
     for k, part in enumerate(parts):
         if k % 2 == 0:
-            out.append(rewrite_tags(part, base))
+            out.append(rewrite_tags(part, base, link))
         elif part.startswith('<script'):
             head = re.match(r'<script\b[^>]*>', part).group(0)
             body = re.sub(r"""(['"])((?:\.\./)+[\w\-./?=&]+)\1""", lambda m: m.group(1) + absolute(m.group(2), base) + m.group(1), part[len(head):])
-            out.append(rewrite_tags(head, base) + body)
+            out.append(rewrite_tags(head, base, link) + body)
         else:
             out.append(part)
     html = ''.join(out)
     # the handwritten title's preload (tools/stamp_assets.py) names the file alone
     html = html.replace("l.href=f;", f"l.href='{base}'+f;")
+    return html
+
+
+def english(html, p):
+    base = '/' + p
+    title, desc = PAGES[p]
+    html = from_root(html, base, english_link)
     html = re.sub(r'<html lang="[^"]*"', '<html lang="en" data-lang-fixed="en"', html, count=1)
     html = re.sub(r'<title>[^<]*</title>', f'<title>{esc(title)}</title>', html, count=1)
     html = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + esc(desc), html, count=1)

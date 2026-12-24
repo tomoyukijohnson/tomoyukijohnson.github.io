@@ -24,7 +24,8 @@ CODE_OK = re.compile(r'monospace')  # code blocks may use a monospace font
 
 def pages():
     for p in sorted(ROOT.rglob('*.html')):
-        if not SKIP_DIRS.intersection(p.relative_to(ROOT).parts):
+        copy = p.parent.name == 'ascii' and (p.parent.parent / 'index.html').exists()  # made by tools/make_ascii.py
+        if not copy and not SKIP_DIRS.intersection(p.relative_to(ROOT).parts):
             yield p
 
 

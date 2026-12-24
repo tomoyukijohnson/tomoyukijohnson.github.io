@@ -25,7 +25,7 @@
     <script defer src="/assets/tap.js?v=12694300"></script>
     <script defer src="/assets/copy-tex.js?v=cd4a2782"></script>
     <!-- language (日本語 / English): not deferred, so the right one shows from the start -->
-    <script src="/assets/site-lang.js?v=92392c22"></script>
+    <script src="/assets/site-lang.js?v=58233aba"></script>
     <style>
         /* GitHub Pages shows this page for any missing address, at any depth: every link starts at the site root */
         .nf { text-align: center; padding-top: 2.5rem; }
@@ -40,6 +40,7 @@
             .four .w { fill: #b7d2ea; opacity: 0.3; }
         }
         .nf h1 { margin: 0 0 0.6rem; }
+        html[data-ascii] .nf h1 { font-size: min(2rem, 7.6vw); } /* typed letters are wider: still one line */
         .nf .path { display: inline-block; margin-top: 0.8rem; padding: 0.15rem 0.6rem; border-radius: 6px; background: rgba(127, 127, 127, 0.12); font-size: 0.88rem; word-break: break-all; }
         .nf .maybe { margin-top: 1.2rem; }
         .nf .maybe a { font-weight: 700; color: inherit; text-underline-offset: 0.2em; }
@@ -56,6 +57,14 @@
     </style>
     <!-- shared article layout (spacing like the fish article) and the table of contents -->
     <link rel="stylesheet" href="/assets/article.css?v=08d6a7ea">
+    <!-- a missing address under /ascii/: the picture in characters, and back to the ASCII pages -->
+    <script>
+        if (/\/ascii(\/|$)/.test(location.pathname)) {
+            document.documentElement.setAttribute('data-ascii', '');
+            document.write('<link rel="stylesheet" href="/fonts/japanese-typed.css?v=6a2c1be6"><link rel="stylesheet" href="/assets/ascii.css?v=567e93c8"><script defer src="/assets/ascii.js?v=a7e4c3bc"><\/script>');
+            addEventListener('DOMContentLoaded', () => { document.querySelector('.nf .go .back').href = '/ascii/'; });
+        }
+    </script>
 </head>
 <body>
     <div class="container">

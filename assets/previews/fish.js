@@ -235,6 +235,7 @@
     };
 
     const draw = () => {
+      if (window.ASCII) { window.ASCII.pond(ctx, { w, h, fish, rocks, pads, LEN }); return; } // the /ascii/ page
       const th = theme();
       ctx.clearRect(0, 0, w, h);
       // trails: older parts fainter, drawn in 4 shades

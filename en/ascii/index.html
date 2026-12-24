@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<!-- Made by tools/make_ascii.py from /en/index.html: edit that page, not this one. -->
+<html lang="en" data-lang-fixed="en" data-jp-fonts="/fonts/kiwi-maru/regular.woff2?v=034226973d /fonts/kiwi-maru/medium.woff2?v=60c6badedc" data-ascii data-wait-board>
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-site-verification" content="AkTTv8oMDhXSU4UJXAhHssyU8KVuZvFgNrqSvVo5eqs"> <!-- Google Search Console: proves the site is yours -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f9f9f9">
+    <title>Articles</title>
+    <link rel="canonical" href="https://tomowj.com/en/">
+    <link rel="alternate" hreflang="ja" href="https://tomowj.com/ascii/">
+    <link rel="alternate" hreflang="en" href="https://tomowj.com/en/ascii/">
+    <link rel="alternate" hreflang="x-default" href="https://tomowj.com/ascii/">
+    <meta name="title-ja" content="記事一覧">
+    <meta name="title-en" content="Articles">
+    <meta name="description" content="Puzzles and simulations to play in the browser: Heyawake, 4D Heyawake, and a school of fish.">
+    <link rel="icon" href="data:,">
+    <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
+    <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
+    <link rel="preload" href="/fonts/latin-modern/lmmono10-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/latin-modern/lmmonolt10-bold.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- the page appears in one piece: assets/steady.js, put here by tools/stamp_assets.py -->
+    <meta name="color-scheme" content="light dark">
+    <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) setTimeout(function () { root.classList.remove('steady-late'); }, 400); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
+    <script defer src="/assets/ascii.js?v=a7e4c3bc"></script>
+    <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
+    <link rel="stylesheet" href="/fonts/japanese-typed.css?v=6a2c1be6">
+    <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
+    <script src="/assets/jp-fallback.js?v=d06c56ff" defer></script>
+    <link rel="stylesheet" href="/assets/site.css?v=ae96c128">
+    <script defer src="/assets/latex-spacing.js?v=23b2b523"></script>
+    <script defer src="/assets/tap.js?v=12694300"></script>
+    <!-- language (日本語 / English): not deferred, so the right one shows from the start -->
+    <script src="/assets/site-lang.js?v=58233aba"></script>
+    <style>
+        :root { --hover: rgba(0, 0, 0, 0.045); }
+        @media (prefers-color-scheme: dark) {
+            :root { --hover: rgba(255, 255, 255, 0.06); }
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 4rem 20px 3rem;
+        }
+        .page-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+            margin: 0 0 2rem;
+        }
+        .page-head .site-lang { margin-right: -8px; }
+        .page-title {
+            margin: 0;
+            font-size: 1.9rem;
+            font-weight: 600;
+        }
+        .backlog {
+            list-style: none;
+            margin: 0 -1rem; /* the hover card reaches past the text, so the text stays aligned with the title */
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        .entry {
+            display: block;
+            padding: 1rem 1rem 1.05rem;
+            border-radius: 10px;
+            text-decoration: none;
+            color: inherit;
+            transition: background-color 0.15s;
+        }
+        .entry:hover, .entry:focus-visible {
+            background: var(--hover);
+            outline: none;
+        }
+        .entry-title {
+            display: flex; align-items: center; gap: 0.55rem;
+            margin: 0 0 0.35rem;
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+        /* the article's own icon (SVG, so it stays sharp), centered on the title */
+        .entry-icon {
+            flex: none; width: 1.05em; height: 1.05em; display: block;
+        }
+        .entry .meta {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+        .excerpt {
+            margin: 0.4rem 0 0;
+            font-size: 0.95rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        /* thin gray line between articles, in line with the text */
+        .backlog > li + li::before {
+            content: ''; display: block; height: 1px; margin: 0 1rem 0.25rem;
+            background: var(--rule);
+        }
+        :root { --rule: #e2e2e2; }
+        @media (prefers-color-scheme: dark) {
+            :root { --rule: #383838; }
+        }
+        /* live preview at the top of each card: 256 px tall, so the 6 x 6 Heyawake board (256 x 256 units) is drawn at exactly 1 px per unit */
+        .preview {
+            height: 256px; margin: 0 0 0.9rem; border-radius: 8px; overflow: hidden;
+            display: flex; align-items: center; justify-content: center; pointer-events: none;
+        }
+        .preview svg { height: 100%; width: auto; display: block; }
+        .preview canvas { width: 100%; height: 100%; display: block; }
+        .preview-fish { background: #dcebe3; } /* koi pond */
+        /* heyawake preview: the look of the slices view in 4D Heyawake */
+        .preview-heyawake { --undecided: #cfe5f7; --box: #bfc6cc; --room: #FBE3D6; --room-edge: #B0603A; }
+        @media (prefers-color-scheme: dark) {
+            .preview-heyawake { --undecided: #b7d2ea; --box: #46505a; --room: #5C3B2C; --room-edge: #E0956B; }
+            .preview-fish { background: #17302b; }
+        }
+        .hp-panel { fill: none; stroke: var(--box); stroke-width: 0.7; }
+        .hp-room { fill: var(--room); stroke: var(--room-edge); stroke-width: 1; }
+        .hp-edge { stroke: var(--room-edge); stroke-width: 2; }
+        .hp-edge-x { stroke: #8c8c8c; stroke-width: 0.7; stroke-dasharray: 2 2; }
+        .hp-disc { fill: var(--undecided); stroke: #595959; stroke-width: 0.7; transition: fill 0.25s; }
+        .hp-cell.white .hp-disc { fill: #fff; }
+        .hp-cell.black .hp-disc { fill: #1b1b1b; stroke: #000; }
+        @media (prefers-color-scheme: dark) { .hp-cell.black .hp-disc { stroke: #888; } } /* black cells stay visible on the dark rooms, as in the game */
+        .hp-halo { fill: none; stroke: #f2b705; stroke-width: 3; opacity: 0; transition: opacity 0.5s; }
+        .hp-cell.new .hp-halo { opacity: 0.9; transition: opacity 0.1s; }
+        /* the area a black cell would have cut off: one rounded shape, flashing twice in the highlight yellow */
+        .hp-trap { fill: #f2b705; opacity: 0; }
+        .hp-trap.on { animation: hp-flash 0.55s ease-in-out 0.45s 2; } /* after the last step's highlight has faded */
+        @keyframes hp-flash { 0%, 100% { opacity: 0; } 50% { opacity: 0.55; } }
+        /* the reason for the current step: a dashed blue ring on its cells, a bolder outline on its room */
+        .hp-why { fill: none; stroke: #1f6feb; stroke-width: 1.7; stroke-dasharray: 3 2; opacity: 0; transition: opacity 0.2s; }
+        .hp-cell.why .hp-why { opacity: 1; }
+        .hp-room { transition: stroke-width 0.2s; }
+        .hp-room.why { stroke-width: 3; }
+        .hp-clue { font-family: 'LaTeX Latin', serif; font-size: 13px; fill: #000; transition: fill 0.25s; }
+        .hp-cell.black .hp-clue { fill: #fff; }
+        /* an entry with its own game link: the title link covers the whole entry, the game card sits above it */
+        .entry.has-game { position: relative; }
+        .entry .stretch { color: inherit; text-decoration: none; }
+        .entry .stretch::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+        .entry.has-game:hover, .entry.has-game:focus-within { background: var(--hover); }
+        /* the games, in three equal columns under the date (the icon goes on top on phones) */
+        .games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: .8rem 0 0; }
+        .game-link {
+            position: relative; z-index: 1; background: var(--bg);
+            display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .7rem .5rem;
+            border: 1px solid var(--rule); border-radius: 10px; color: inherit; text-decoration: none;
+            font-size: .98rem; line-height: 1.3; text-align: center; transition: border-color .15s, background-color .15s;
+        }
+        .game-link:hover, .game-link:focus-visible { border-color: #b0b0b0; background: var(--hover); }
+        .game-link img { width: 28px; height: 28px; flex: none; display: block; }
+        @media (max-width: 560px) {
+            .games { gap: .45rem; }
+            .game-link { flex-direction: column; justify-content: flex-start; gap: .4rem; padding: .7rem .2rem; font-size: .85rem; }
+            .game-link span { margin: auto 0; } /* a one-line name sits in the middle of the two-line ones' height */
+        }
+    </style>
+    <!-- while the list is open, fetch every article in it ahead of time, plus the handwritten title
+         it shows in this language and color scheme, so a tapped article opens with its title there.
+         The articles come from the list itself, so a new article needs nothing here. -->
+    <script>
+        addEventListener('load', function () {
+            var go = function () {
+                var en = document.documentElement.lang === 'en', dark = matchMedia('(prefers-color-scheme: dark)').matches;
+                var seen = {}, prefetch = function (href) {
+                    if (seen[href]) return; seen[href] = 1;
+                    var l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l);
+                };
+                document.querySelectorAll('a[href^="article/"]').forEach(function (a) {
+                    var m = a.getAttribute('href').match(/^article\/[^\/?#]+\//);
+                    if (!m || seen[m[0]]) return;
+                    var dir = m[0];
+                    // the page itself, read once to find which title image it shows
+                    seen[dir] = 1;
+                    fetch(dir).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        var pic = doc.querySelector('header picture[data-l="' + (en ? 'en' : 'ja') + '"]') || doc.querySelector('header picture');
+                        if (!pic) return;
+                        var src = dark && pic.querySelector('source[media*="dark"]'), img = pic.querySelector('img');
+                        var file = src ? src.getAttribute('srcset') : img && img.getAttribute('src');
+                        if (file) prefetch(dir + file);
+                    }).catch(function () {});
+                });
+            };
+            // skip it when the visitor asked to save data, or the connection is slow
+            var net = navigator.connection;
+            if (net && (net.saveData || /(^|-)2g$/.test(net.effectiveType || ''))) return;
+            if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 600);
+        });
+    </script>
+    <!-- every picture in characters -->
+    <link rel="stylesheet" href="/assets/ascii.css?v=567e93c8">
+</head>
+<body>
+    <main class="container">
+        <div class="page-head">
+            <h1 class="page-title"><span data-l="ja">記事一覧</span><span data-l="en" lang="en">Articles</span></h1>
+            <div id="site-lang"></div>
+        </div>
+
+        <!-- Manual article list: edit freely. -->
+        <ol class="backlog">
+            <li>
+                <div class="entry has-game">
+                    <div class="preview preview-heyawake" data-preview="heyawake" aria-hidden="true"></div>
+                    <h2 class="entry-title"><a class="stretch" href="/article/heyawake/en/ascii/"><span data-l="ja">へやわけについて</span><span data-l="en" lang="en">The “Heyawake” Game</span></a></h2>
+                    <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
+                    <!-- the games: straight to each one -->
+                    <nav class="games" aria-label="ゲーム" data-en-aria-label="Games">
+                        <a class="game-link" href="/heyawake/en/ascii/"><img src="/heyawake/icon.svg?v=4b225863" alt="" width="28" height="28"><span data-l="ja">へやわけ</span><span data-l="en" lang="en">Heyawake</span></a>
+                        <a class="game-link" href="/double-heyawake/en/ascii/"><img src="/double-heyawake/icon.svg?v=9ee0a08f" alt="" width="28" height="28"><span data-l="ja">ダブルへやわけ</span><span data-l="en" lang="en">Double Heyawake</span></a>
+                        <a class="game-link" href="/heyawake4d/en/ascii/"><img src="/heyawake4d/icon.svg?v=766456fe" alt="" width="28" height="28"><span data-l="ja">4次元へやわけ</span><span data-l="en" lang="en">4D Heyawake</span></a>
+                    </nav>
+                </div>
+            </li>
+            <li>
+                <a class="entry" href="/article/fish/en/ascii/">
+                    <div class="preview preview-fish" data-preview="fish" aria-hidden="true"></div>
+                    <h2 class="entry-title"><span data-l="ja">魚の群れを考える</span><span data-l="en" lang="en">Fish Herd Simulation</span></h2>
+                    <p class="meta"><span data-l="ja">2026年6月5日</span><span data-l="en" lang="en">June 5, 2026</span></p>
+                </a>
+            </li>
+        </ol>
+    </main>
+    <!-- live previews in the article cards -->
+    <script defer src="/assets/previews/heyawake.js?v=b57d2194"></script>
+    <script defer src="/assets/previews/fish.js?v=c9024c95"></script>
+</body>
+</html>
