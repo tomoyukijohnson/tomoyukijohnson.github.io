@@ -65,6 +65,7 @@ footer a.back-home { color: #007acc; }
 /* the nested-assumption example: three boards side by side (stacked on narrow screens) */
 .content p.assume-fig, .assume-fig { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.4rem; margin: 1.6rem 0 0.8rem; }
 .assume-step { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.assume-fig.low { align-items: flex-end; } /* pictures of different heights: the captions line up */
 .assume-board { display: block; max-width: 100%; height: auto; }
 .assume-board .assume-lbl { font-size: 18px; }
 .assume-board .assume-num { font-family: 'LaTeX Latin'; }
@@ -99,6 +100,14 @@ body { -webkit-user-select: none; user-select: none; }
   font-family: 'LM Sans'; font-weight: 700; font-size: 0.92em; line-height: 1;
 }
 @media (prefers-color-scheme: dark) { .cellchip { background: #b7d2ea; } }
+/* the two kinds of rooms of Double Heyawake, in their colors (as in assets/double-heyawake.css) */
+.dh-word-o { color: #9a4a24; font-weight: 700; }
+.dh-word-v { color: #5a35ad; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .dh-word-o { color: #E0956B; } .dh-word-v { color: #b9a1f5; } }
+/* a short equation in a line of text: justified text must not stretch its spaces */
+.content .m { display: inline-block; white-space: nowrap; }
+/* an equation on a line of its own */
+.content p.eq { text-align: center; margin: 1.1rem 0; }
 /* a room named in the text (A, B, C): the same tag as in the figures' room corners */
 .nobr { white-space: nowrap; }
 .roomchip {

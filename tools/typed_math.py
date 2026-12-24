@@ -17,7 +17,7 @@ PEN = {  # name: (characters wide, above the line, below the line, strokes)
     'sim': (1, 50, 4, 'M5 -20 C11 -36 21 -35 27 -27 C33 -19 42 -19 47 -33'),
     'iff': (3, 58, 8, 'M23 -33 C60 -35 100 -31 135 -33 M23 -18 C60 -16 100 -20 135 -17 M36 -48 C27 -37 18 -30 7 -25 C18 -20 28 -12 36 -1 M122 -49 C130 -37 140 -30 151 -25 C140 -19 131 -12 123 -2'),
 }
-OPS = {'+': '+', '-': '-', '=': '=', r'\times': 'x', r'\sim': 'sim', r'\iff': 'iff', r'\rightarrow': 'arrow'}
+OPS = {'+': '+', '-': '-', '=': '=', r'\times': 'x', r'\sim': 'sim', r'\iff': 'iff', r'\rightarrow': 'arrow', r'\ge': '>_'}
 TOKEN = re.compile(r'\\[a-zA-Z]+|\s+|[^\\\s]')
 
 
@@ -61,6 +61,12 @@ class Typist:
         return ''.join(self.key(c) for c in s)
 
 
+def sign(t, op):
+    if op in PEN:
+        return pen(op)
+    return f'<u>{t.key(op[0])}</u>' if op.endswith('_') else t.key(op)  # >_: a > with a line typed under it
+
+
 def typed(tex):
     t, toks, units, cur, i = Typist(), tokens(tex), [], '', 0
 
@@ -78,7 +84,7 @@ def typed(tex):
         name = re.sub(r'^\\mathrm\{(.*)\}$', r'\1', sub) if sub else ''
         if tok in OPS:
             end()
-            units.append(f'<span class="tw-u">{pen(OPS[tok]) if OPS[tok] in PEN else t.key(OPS[tok])}</span>')
+            units.append(f'<span class="tw-u">{sign(t, OPS[tok])}</span>')
         elif tok == r'\sum':
             end()
             # its index is typed under it
