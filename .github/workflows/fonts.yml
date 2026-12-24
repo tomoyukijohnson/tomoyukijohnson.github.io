@@ -2,7 +2,8 @@
 # site's text. On every push to main it runs tools/subset_fonts.py and, if any
 # character was added or removed, commits the new fonts back to main.
 # It also refreshes the ?v= stamps on CSS / JS links (tools/stamp_assets.py)
-# and remakes the English pages under en/ (tools/make_en.py).
+# and remakes the English pages under en/ (tools/make_en.py) and the ASCII pages
+# under ascii/ (tools/make_ascii.py).
 name: Trim Japanese fonts
 
 on:
@@ -21,6 +22,8 @@ concurrency:
 env:
   HARANO_AJI_VERSION: '20250811'
   HARANO_AJI_DIR: ${{ github.workspace }}/../harano-aji-src
+  KIWI_MARU_VERSION: '0.4.2'   # the ASCII pages' Japanese letters
+  KIWI_MARU_DIR: ${{ github.workspace }}/../kiwi-maru-src
 
 jobs:
   trim:
@@ -48,14 +51,30 @@ jobs:
               "https://raw.githubusercontent.com/trueroad/HaranoAjiFonts/$HARANO_AJI_VERSION/$f"
           done
 
+      - name: Cache the full Kiwi Maru fonts
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.KIWI_MARU_DIR }}
+          key: kiwi-maru-${{ env.KIWI_MARU_VERSION }}
+
+      - name: Download Kiwi Maru (first run only)
+        run: |
+          mkdir -p "$KIWI_MARU_DIR"
+          [ -f "$KIWI_MARU_DIR/KiwiMaru_500Medium.ttf" ] || curl -fsSL \
+            "https://registry.npmjs.org/@expo-google-fonts/kiwi-maru/-/kiwi-maru-$KIWI_MARU_VERSION.tgz" \
+            | tar xz -C "$KIWI_MARU_DIR" --strip-components=2 --wildcards '*.ttf'
+
       - name: Trim
-        run: python3 tools/subset_fonts.py --src "$HARANO_AJI_DIR"
+        run: python3 tools/subset_fonts.py --src "$HARANO_AJI_DIR" --typed "$KIWI_MARU_DIR"
 
       - name: Stamp CSS / JS links with their content (cache busting)
         run: python3 tools/stamp_assets.py
 
       - name: Make the English pages (en/)
         run: python3 tools/make_en.py
+
+      - name: Make the ASCII pages (ascii/)
+        run: python3 tools/make_ascii.py
 
       - name: Commit if anything changed
         id: commit
