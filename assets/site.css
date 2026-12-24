@@ -146,3 +146,21 @@ html[lang='ja'] [data-l='en'], html[lang='en'] [data-l='ja'] { display: none !im
   content: ''; position: absolute; left: 0.6rem; top: 50%; width: 0.38rem; height: 0.7rem;
   border: solid var(--fg); border-width: 0 1.5px 1.5px 0; transform: translate(0, -62%) rotate(45deg);
 }
+
+/* ---- "ASCII": the same page with every picture in characters (tools/make_ascii.py), and back again ----
+   In typewriter letters: Latin Modern Mono, only the letters A S C I, kept here so nothing extra loads. */
+@font-face { font-family: 'ASCII Word'; src: url(data:font/woff2;base64,d09GMk9UVE8AAAQQAAsAAAAABZgAAAPGAAIBBgAAAAAAAAAAAAAAAAAAAAAAAAAADYZBGyAcMAZgAEwBNgIkAw4EBgUGByAb0ARRlOxJGuIjMd32IJcLBCFBjFPWWFZw8TaIpzX283YPd0kiHqJFOo2qlUTyTKRpMv1y0/+mQlqSllex9HbBKiJGVQhVmYl+9XOiDjv296dqBlAssWUWpORlbhoTLEBfE6KABni1G6hXglrJCsYdpndmzrhKMBQi4hwV3TA7M1u/lGKXsKkVOP9MHI9B3/4wT4h4UoHXUWRV4D+uKgrX9sZO7/faj0Z+VNW3/iVr/ehqYohYXt08piYmJ6cnDX0n7JsXl9qcy3k+u7o4OX43hnSEjV6D2QglJpOR2YgjTyrunixSK6zdNZo9vvrSL18jirTQLjS5rX1Xb22WprFOCA42ecO7m+VLzaNdDHQP2WJS+5IARLUTrhHZS/iFU/KmtqUeUGtEU4kNB3F5LTYKIYxdkYiTeMIymIQNYVM++W0D1ILP/2xICHuN0b3MRurz/3wLy7ncXn2UAnwN5yNdLz3VvUQWHK+b8d6o/Nc2FC+U7TspO3vm1PrvNaeaKbJ+cmlwO3aC3b6N4qRmRONAV/0AuacwfSEfExBfD6fQs6HPGylOsQ7ZOXyf9pJlFqYENuRNbi0l83aPHGVWlTYzzJYirEDe2EQJUkkbW3N469zi7jmy/viNrlsYh95+85YCfDvnJz1WI+/urZOXjZL2Q/7NxZiL13dOn9N79P3p9Yt5fotU6+QEfciY2MTsKW3r7+kfIsdG5WMD7Uo7KnI3ZmGCroAIMiFCiOQQQcbpcujLt+8oIN641xSlKSA9Us3SJMAMUWBKlAIxXc0AiQkKIAwgI8gCcoIQgRUlqLoW56+mh6oZEGpmqB6hpk+o8Vt1/kpntCFlgavqmrr6h+XTM/zIEenq4GLXNDkxRLOdmKDMs8jJvs7xMqyincnvowTl/+NIVxszNkR1Dw70dMjK9o5tJr+Kt+5iDx+gJ8tYatMLhDMRb3JGyhh6pEJWuovZSn4Vb947fogSIrhMqSASX+OWECA2QsERIwKcYLdvpzhMAjbuZQ8DE6IENAwTWJ8/Us0CoIEAtvgTiJSH1LejhHE+TRvpEUSIJxH9OZ1BemEKcip/aQYyOMhtLe+iC5AF9mpTlAZB1BlPSA+UIArA2gaSR+VTHXVdjehRQqJ2MqM4M5wkPRgj+6LCQTAaSAiMgjsaoQyy12yxRqEoIZBwEgtmWBfNY/OyeWQeZgvW9yqx3J6ppHLV8/8oKegHgJO3cQIC7lsvP+NjfsgvUS0Eo1ERvzSc/q+DcsAHX/mVLEnqDQVgI6nHAWsmLXpLNJI1h2lFTAAAAAA=) format('woff2'); font-weight: 100 900; }
+.ascii-link, .ascii-link:visited, .ascii-link:hover {
+  position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  height: 24px; padding: 0 7px; margin: 0 3px; border-radius: 999px; box-sizing: border-box;
+  font: 700 0.8rem/1 'ASCII Word', ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0;
+  color: var(--fg); text-decoration: none; white-space: nowrap; -webkit-user-select: none; user-select: none;
+}
+.ascii-link::after { content: ''; position: absolute; inset: -8px 0; } /* easier to tap than it looks */
+.ascii-link:hover { background: rgba(127, 127, 127, 0.16); }
+.ascii-link:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ascii-link.on, .ascii-link.on:visited, .ascii-link.on:hover { background: var(--fg); color: var(--bg); } /* on an ASCII page: leads back */
+/* articles have no globe: across from the back button, at the right edge of the text */
+.back-top + .ascii-link { position: absolute; top: calc(16px + 10px); right: max(12px, calc(50% - 357px)); margin: 0; z-index: 5; }
+@media (max-width: 720px) { .back-top + .ascii-link { top: calc(5px + 10px); } }
+@media (min-width: 1280px) { .back-top + .ascii-link { top: calc(6rem - 34px - 1.25rem); } }

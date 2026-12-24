@@ -27,11 +27,11 @@
     <link rel="stylesheet" href="/fonts/japanese-typed.css?v=5bb34b5b">
     <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
     <script src="/assets/jp-fallback.js?v=d06c56ff" defer></script>
-    <link rel="stylesheet" href="/assets/site.css?v=ae96c128">
+    <link rel="stylesheet" href="/assets/site.css?v=809f1cdb">
     <script defer src="/assets/latex-spacing.js?v=23b2b523"></script>
     <script defer src="/assets/tap.js?v=12694300"></script>
     <!-- language (日本語 / English): not deferred, so the right one shows from the start -->
-    <script src="/assets/site-lang.js?v=ed874bd9"></script>
+    <script src="/assets/site-lang.js?v=eda6267d"></script>
     <style>
         :root { --hover: rgba(0, 0, 0, 0.045); }
         @media (prefers-color-scheme: dark) {
@@ -47,6 +47,7 @@
             margin: 0 0 2rem;
         }
         .page-head .site-lang { margin-right: -8px; }
+        .page-tools { display: flex; align-items: center; gap: 2px; flex: none; }
         .page-title {
             margin: 0;
             font-size: 1.9rem;
@@ -196,13 +197,13 @@
         });
     </script>
     <!-- every picture in characters -->
-    <link rel="stylesheet" href="/assets/ascii.css?v=567e93c8">
+    <link rel="stylesheet" href="/assets/ascii.css?v=c07a6058">
 </head>
 <body>
     <main class="container">
         <div class="page-head">
             <h1 class="page-title"><span data-l="ja">記事一覧</span><span data-l="en" lang="en">Articles</span></h1>
-            <div id="site-lang"></div>
+            <span class="page-tools"><a class="ascii-link on" href="/en/" aria-label="ASCII をやめる" data-en-aria-label="Leave ASCII">ASCII</a><span id="site-lang"></span></span>
         </div>
 
         <!-- Manual article list: edit freely. -->

@@ -351,3 +351,8 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
   .hw-top-lv .hw-levels .hw-race { padding: 0.5rem 0.8rem; }
   .hw-top-lv .hw-levels .hw-new { padding: 0.45rem 0.9rem; }
 }
+
+/* phones: the top row is full, so the "ASCII" link (assets/site.css) stands right under the globe */
+@media (max-height: 520px) and (pointer: coarse) { .hw-top .ascii-link { position: absolute; top: calc(env(safe-area-inset-top) + 51px); right: 63px; margin: 0; transform: translateX(50%); } }
+@media (max-width: 520px) { .hw-top .ascii-link { position: absolute; top: calc(env(safe-area-inset-top) + 51px); right: 57px; margin: 0; transform: translateX(50%); } }
+@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) { .hw-top:has(.site-lang-btn[aria-expanded='true']) .ascii-link { visibility: hidden; } } /* the menu opens over it */

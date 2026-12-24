@@ -17,8 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'node_modules', '.git', 'fonts', 'en'}  # en/: made by tools/make_en.py
 # font-family values that are fine: the shared stack, inheritance, and the
-# Latin Modern families used for maths, numbers and room letters
-OK_FONT = re.compile(r"""^\s*(inherit|var\(--[\w-]+\)|'LaTeX Latin'|"LaTeX Latin"|'LM (Roman|Sans|Math)'|"LM (Roman|Sans|Math)"|'LaTeX JP')""")
+# Latin Modern families used for maths, numbers, room letters and the word "ASCII"
+OK_FONT = re.compile(r"""^\s*(inherit|var\(--[\w-]+\)|'LaTeX Latin'|"LaTeX Latin"|'LM (Roman|Sans|Math)'|"LM (Roman|Sans|Math)"|'LaTeX JP'|'ASCII Word')""")
 CODE_OK = re.compile(r'monospace')  # code blocks may use a monospace font
 
 

@@ -100,6 +100,9 @@
   const ready = () => {
     const host = document.getElementById('site-lang');
     if (host) buildMenu(host);
+    // "ASCII" leads to this very page, so a race or a place in the text (?race=..., #...) comes along
+    const ascii = document.querySelector('.ascii-link');
+    for (const ev of ['pointerdown', 'focus', 'click']) ascii?.addEventListener(ev, () => { ascii.search = location.search; ascii.hash = location.hash; });
     apply();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
