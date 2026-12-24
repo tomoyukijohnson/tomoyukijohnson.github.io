@@ -86,10 +86,12 @@ def english_link(value):
         return value
     if u.scheme or u.netloc or not u.path.startswith('/') or u.path.endswith('/en/'):
         return value
-    key = u.path.lstrip('/')
+    key, ascii_ = u.path.lstrip('/'), ''
+    if key.endswith('ascii/'):  # the "ASCII" link of the page
+        key, ascii_ = key[:-len('ascii/')], 'ascii/'
     if key not in PAGES:
         return value
-    return '/' + key + 'en/' + (f'?{u.query}' if u.query else '') + (f'#{u.fragment}' if u.fragment else '')
+    return '/' + key + 'en/' + ascii_ + (f'?{u.query}' if u.query else '') + (f'#{u.fragment}' if u.fragment else '')
 
 
 def rewrite_tags(html, base, link=english_link):

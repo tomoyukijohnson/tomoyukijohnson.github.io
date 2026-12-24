@@ -587,7 +587,7 @@
       waitNote: '同じ難易度で|「対戦」を押した人は、|同じ問題で|同時に始まります。|この間に URL を送れば、|相手も同じ対戦に|入れます。', raceOn: '対戦中は|ヒントを|使えません。', resume: '再開', pause: '一時停止', start: 'スタート',
       resultText: 'へやわけ 対戦（{lv}・{at} 開始）{t}',
       tip: { more: 'その他', redo: 'やり直し', undo: '取り消し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)', race: '対戦をやめる' },
-      tipTop: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
+      tipTop: { back: 'ブログに戻る', ascii: ['ASCII（絵を文字で表示）', 'ASCII をやめる'], lang: '言語', help: '遊び方' } },
     en: { fresh: 'New puzzle', solved: 'Solved!', good: 'No rule broken|so far.', shown: 'Solution shown.',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
       saved: 'Board saved.', loaded: 'Back to the|saved board.', noSave: 'No board|saved yet.',
@@ -598,7 +598,7 @@
       waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.|Send the link now|and they can join|this race too.', raceOn: 'Hints are off|while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
       resultText: 'Heyawake race ({lv}, started {at}): {t}',
       tip: { more: 'More', redo: 'Redo', undo: 'Undo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)', race: 'Quit the race' },
-      tipTop: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
+      tipTop: { back: 'Back to the blog', ascii: ['ASCII: pictures as text', 'Leave ASCII'], lang: 'Language', help: 'How to play' } },
   };
   // no keyboard on phones: leave out the (S) and (L) of save and restore
   if (globalThis.matchMedia && !matchMedia('(pointer: fine)').matches) {
@@ -864,6 +864,7 @@
           set(top.querySelector('a.hw-ib[href="../"]'), t.tipTop.back);
           set(top.querySelector('a.hw-ib[href="#rules"]'), t.tipTop.help);
           set(top.querySelector('.site-lang-btn'), t.tipTop.lang);
+          set(top.querySelector('.ascii-link'), t.tipTop.ascii[+('ascii' in document.documentElement.dataset)]);
         }
         q('.hw-code input').setAttribute('aria-label', t.seedPh);
         drawCode();

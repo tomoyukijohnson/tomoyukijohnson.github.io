@@ -623,3 +623,9 @@ html.i18n-wait [data-i18n]:not(#view-switch [data-i18n]) { visibility: hidden; }
 .counting .count-down { display: block; font-size: 4.6rem; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px var(--space); pointer-events: none; }
 .count-down.go { animation: count-down 1s ease-out; }
 @keyframes count-down { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 85% { opacity: 1; } 100% { opacity: 0.15; transform: translate(-50%, -50%) scale(0.9); } }
+
+/* phones: the "ASCII" link (assets/site.css) stands right under the globe, in the row that is kept free */
+@media (max-height: 520px) and (pointer: coarse) { .corner-tr .ascii-link { position: absolute; top: 43px; right: 53px; margin: 0; transform: translateX(50%); } }
+@media (max-width: 520px) { .corner-tr .ascii-link { position: absolute; top: 43px; right: 48px; margin: 0; transform: translateX(50%); } }
+@media (max-width: 340px) { .corner-tr .ascii-link { right: 28px; } } /* clear of the coordinates */
+@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) { .corner-tr:has(#lang[aria-expanded='true']) .ascii-link { visibility: hidden; } } /* the menu opens over it */
