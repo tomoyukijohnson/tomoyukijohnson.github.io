@@ -709,9 +709,7 @@
   }
 
   // The fish tanks (three.js): the picture of each frame, turned into characters. The canvas
-  // has to keep its picture for that, so it is asked to when it is made.
-  const getContext = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function (kind, o) { return getContext.call(this, kind, /^webgl/.test(kind) ? { ...o, preserveDrawingBuffer: true } : o); };
+  // has to keep its picture for that: a line in the page's <head> (tools/make_ascii.py) asks for it.
   function tank(canvas) {
     const over = document.createElement('canvas'), ctx = over.getContext('2d'), scratch = {}, probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     over.className = 'asc-tank'; over.setAttribute('aria-hidden', 'true'); probe.canvas.width = probe.canvas.height = 1;
@@ -754,6 +752,7 @@
   async function start() {
     const font = document.fonts.load(`20px 'LM Mono'`).catch(() => {});
     all(document).forEach(dress);
+    document.querySelectorAll('.fish-tank canvas:not(.asc-tank)').forEach(tank); // made before this script came
     // boards, icons and figures that the page adds later
     new MutationObserver((rs) => { for (const r of rs) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.localName === 'svg') dress(n); else if (n.localName === 'canvas' && n.closest('.fish-tank') && !n.matches('.asc-tank')) tank(n); else if (n.childElementCount) all(n).forEach(dress); } }).observe(document.body, { childList: true, subtree: true });
     await font;
