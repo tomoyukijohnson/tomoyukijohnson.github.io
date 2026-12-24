@@ -67,6 +67,10 @@ def in_ascii(html, p):
     # before every other script that waits for the page: those may already use it
     k = re.search(r'\n[ \t]*<link rel="stylesheet"', html).start()
     html = html[:k] + f'\n{ind}<script defer src="{stamp("assets/ascii.js")}"></script>' + html[k:]
+    if 'class="fish-tank' in html:
+        # three.js may start before ascii.js is here, so this stands in the page itself
+        html = html[:k] + (f'\n{ind}<!-- the tanks keep each picture they draw, so that it can be read and turned into characters -->'
+                           f"\n{ind}<script>(function (C) {{ var get = C.getContext; C.getContext = function (kind, o) {{ return get.call(this, kind, /^webgl/.test(kind) ? Object.assign({{}}, o, {{ preserveDrawingBuffer: true }}) : o); }}; }})(HTMLCanvasElement.prototype);</script>") + html[k:]
     # the 3D view: its own last step, loaded before the game itself
     main = re.search(r'<script type="module" src="(/heyawake4d/js/)main\.js(\?v=\d+)"></script>', html)
     if main:
