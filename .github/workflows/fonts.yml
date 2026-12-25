@@ -21,6 +21,7 @@ concurrency:
 
 env:
   HARANO_AJI_VERSION: '20250811'
+  HARANO_AJI_GIT: https://github.com/trueroad/HaranoAjiFonts
   HARANO_AJI_DIR: ${{ github.workspace }}/../harano-aji-src
   KIWI_MARU_VERSION: '0.4.2'   # the ASCII pages' Japanese letters
   KIWI_MARU_DIR: ${{ github.workspace }}/../kiwi-maru-src
@@ -43,13 +44,27 @@ jobs:
           path: ${{ env.HARANO_AJI_DIR }}
           key: harano-aji-${{ env.HARANO_AJI_VERSION }}
 
+      # Only when the cache is empty. With git from github.com, just the two files;
+      # raw.githubusercontent.com (which can answer 503 for hours) is the backup.
       - name: Download the full fonts (first run only)
         run: |
           mkdir -p "$HARANO_AJI_DIR"
-          for f in HaranoAjiMincho-Regular.otf HaranoAjiGothic-Medium.otf; do
-            [ -f "$HARANO_AJI_DIR/$f" ] || curl -fsSL -o "$HARANO_AJI_DIR/$f" \
-              "https://raw.githubusercontent.com/trueroad/HaranoAjiFonts/$HARANO_AJI_VERSION/$f"
-          done
+          fonts="HaranoAjiMincho-Regular.otf HaranoAjiGothic-Medium.otf"
+          have() { for f in $fonts; do [ -s "$HARANO_AJI_DIR/$f" ] || return 1; done; }
+          have && exit 0
+          src="$RUNNER_TEMP/harano-aji"
+          if git clone -q --depth 1 --filter=blob:none --no-checkout --branch "$HARANO_AJI_VERSION" \
+               "$HARANO_AJI_GIT" "$src" && git -C "$src" checkout -q HEAD -- $fonts; then
+            (cd "$src" && mv $fonts "$HARANO_AJI_DIR/")
+          else
+            echo "git did not work, trying the raw files"
+            for f in $fonts; do
+              curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/$f" \
+                "https://raw.githubusercontent.com/trueroad/HaranoAjiFonts/$HARANO_AJI_VERSION/$f"
+              mv "$RUNNER_TEMP/$f" "$HARANO_AJI_DIR/"
+            done
+          fi
+          have
 
       - name: Cache the full Kiwi Maru fonts
         uses: actions/cache@v4
@@ -60,7 +75,7 @@ jobs:
       - name: Download Kiwi Maru (first run only)
         run: |
           mkdir -p "$KIWI_MARU_DIR"
-          [ -f "$KIWI_MARU_DIR/KiwiMaru_500Medium.ttf" ] || curl -fsSL \
+          [ -f "$KIWI_MARU_DIR/KiwiMaru_500Medium.ttf" ] || curl -fsSL --retry 5 --retry-all-errors \
             "https://registry.npmjs.org/@expo-google-fonts/kiwi-maru/-/kiwi-maru-$KIWI_MARU_VERSION.tgz" \
             | tar xz -C "$KIWI_MARU_DIR" --strip-components=2 --wildcards '*.ttf'
 
