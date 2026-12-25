@@ -1,0 +1,129 @@
+/* The first lesson (assets/lesson.js): one window for the three games. Every part has a fixed
+   place, so nothing moves from step to step; only the colors and the words change. */
+.ls {
+  --ls-paper: #fff; --ls-fg: #111; --ls-gray: #6b6b6b; --ls-line: #bfc6cc; --ls-blue: #1f6feb; --ls-red: #e01b1b; --ls-yellow: #f2b705;
+  --ls-undecided: #cfe5f7; --ls-room: #FBE3D6; --ls-edge: #B0603A; --ls-violet: #5a35ad; --ls-num-o: #9a4a24; --ls-num-v: #5a35ad; --ls-disc: #595959;
+  box-sizing: border-box; width: min(430px, calc(100vw - 16px)); height: min(530px, calc(100dvh - 16px)); max-width: none; max-height: none; margin: auto; padding: 0;
+  border: 0; border-radius: 16px; background: var(--ls-paper); color: var(--ls-fg); overflow: hidden; outline: 0; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.3);
+  font-family: var(--font-text); font-size: 16px; line-height: 1.6; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+}
+@media (prefers-color-scheme: dark) {
+  .ls {
+    --ls-paper: #262626; --ls-fg: #f2f2f2; --ls-gray: #a3a9af; --ls-line: #56616b; --ls-blue: #7fb2ff; --ls-red: #ff6b6b;
+    --ls-undecided: #b7d2ea; --ls-room: #5C3B2C; --ls-edge: #E0956B; --ls-violet: #a98cf0; --ls-disc: #888;
+  }
+}
+.ls *, .ls *::before { box-sizing: border-box; }
+.ls[open] { display: flex; flex-direction: column; animation: ls-in 0.18s ease-out; }
+.ls::backdrop { background: rgba(0, 0, 0, 0.45); animation: ls-in 0.18s ease-out; }
+@keyframes ls-in { from { opacity: 0; } }
+
+.ls-head { flex: none; height: 44px; position: relative; display: flex; align-items: center; justify-content: center; }
+.ls-dots { display: flex; gap: 7px; }
+.ls-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.3px solid var(--ls-line); transition: background-color 0.2s, border-color 0.2s; }
+.ls-dots .now { border-color: var(--ls-fg); }
+.ls-dots .full { background: var(--ls-fg); border-color: var(--ls-fg); }
+.ls-x { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.ls-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+
+.ls-in { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.ls-text { flex: none; height: 7.9em; padding: 0 16px; text-align: center; }
+.ls-text h2 { margin: 0 0 0.25rem; padding: 0; border: 0; font: 700 1.2rem/1.5 var(--font-text); color: inherit; text-align: center; }
+.ls-text p { margin: 0 auto; max-width: 24em; text-align: center; text-wrap: balance; }
+.ls .ph { white-space: nowrap; }
+.ls var { font-family: 'LM Math', serif; font-style: normal; font-size: 1.1em; }
+.ls-stage { flex: 1 1 0; min-height: 0; padding: 0 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+.ls-stage figure { flex: 0 1 auto; min-height: 0; max-width: 100%; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; }
+.ls-stage figcaption { flex: none; margin: 0; font-size: 0.82rem; line-height: 1.4; color: var(--ls-gray); }
+.ls-svg { flex: 0 1 var(--h); min-height: 0; width: var(--w); max-width: 100%; display: block; margin: auto 0; overflow: visible; }
+.ls-msg { flex: none; height: 54px; margin: 0; padding: 0 16px; display: grid; place-content: center; text-align: center; line-height: 1.4; }
+.ls-msg .mark-i { display: inline-block; width: 0.95em; height: 0.95em; margin: 0 0.3em 0 0; vertical-align: -0.12em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ls-say { text-wrap: balance; }
+
+.ls-foot { flex: none; height: 62px; padding: 0 16px 14px; display: flex; align-items: center; justify-content: space-between; }
+.ls-foot button { font: inherit; font-size: 0.95rem; height: 42px; border-radius: 999px; cursor: pointer; color: inherit; background: none; }
+.ls-back { padding: 0 14px; margin-left: -6px; border: 0; transition: opacity 0.15s; }
+.ls-back:disabled { opacity: 0; cursor: default; }
+/* Skip, Next and Play lie on top of each other, so the button keeps its size */
+.ls-next { display: grid; place-items: center; padding: 0 24px; border: 1px solid var(--ls-line); transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.ls-next span { grid-area: 1 / 1; visibility: hidden; }
+.ls-next[data-is='skip'] span:nth-child(1), .ls-next[data-is='next'] span:nth-child(2), .ls-next[data-is='play'] span:nth-child(3) { visibility: visible; }
+.ls-next:not([data-is='skip']) { background: var(--ls-fg); border-color: var(--ls-fg); color: var(--ls-paper); }
+.ls :focus-visible { outline: 2px solid var(--ls-blue); outline-offset: 2px; }
+@media (hover: hover) {
+  .ls-x:hover, .ls-back:enabled:hover, .ls-next[data-is='skip']:hover { background: rgba(127, 127, 127, 0.14); }
+  .ls-next:not([data-is='skip']):hover { opacity: 0.85; }
+  .ls-cell.open:hover .ls-disc { stroke-width: 2; }
+}
+
+/* ---- the boards ---- */
+.ls-panel { fill: none; stroke: var(--ls-line); stroke-width: 0.9; }
+.ls-room { fill: var(--ls-room); stroke: var(--ls-edge); stroke-width: 1.2; }
+.ls-violet { fill: none; stroke: var(--ls-violet); stroke-width: 1.8; }
+.ls-edge { stroke: var(--ls-edge); stroke-width: 2; }
+.ls-dash { stroke: #8c8c8c; stroke-width: 0.8; stroke-dasharray: 2.5 2.5; }
+.ls-hue { --fill: hsl(var(--hue), 100%, 85%); fill: var(--fill); stroke: hsl(var(--hue), 74%, 36%); stroke-width: 1.2; }
+.ls-hedge { stroke: hsl(var(--hue), 74%, 36%); stroke-width: 2.4; }
+.ls-tag rect { fill: var(--ls-paper); stroke: hsl(var(--hue), 74%, 36%); stroke-width: 0.9; }
+.ls-tag text, .ls-letter { fill: hsl(var(--hue), 74%, 36%); font: 700 10px 'LM Sans', sans-serif; text-anchor: middle; }
+.ls-letter { font-size: 11.5px; }
+@media (prefers-color-scheme: dark) {
+  .ls-hue { --fill: hsl(var(--hue), 35%, 27%); stroke: hsl(var(--hue), 65%, 65%); }
+  .ls-hedge { stroke: hsl(var(--hue), 65%, 65%); }
+  .ls-tag rect { stroke: hsl(var(--hue), 65%, 65%); }
+  .ls-tag text { fill: hsl(var(--hue), 65%, 65%); }
+}
+.ls-room.bad, .ls-hue.bad { fill: color-mix(in srgb, var(--ls-red) 22%, var(--fill, var(--ls-room))); stroke: var(--ls-red); stroke-width: 2.6; }
+.ls-violet.bad { stroke: var(--ls-red); stroke-width: 3.6; }
+.ls-disc { fill: var(--ls-undecided); stroke: var(--ls-disc); stroke-width: 1; transition: fill 0.16s; }
+.ls-disc[style] { stroke: hsl(var(--hue), 74%, 36%); }
+.ls-cell.white .ls-disc { fill: #fff; }
+.ls-cell.black .ls-disc { fill: #1b1b1b; }
+.ls-cell.err .ls-disc { stroke: var(--ls-red) !important; stroke-width: 3; }
+.ls-cell.open { cursor: pointer; }
+.ls-cell { outline: 0; }
+.ls-cell:focus-visible .ls-disc { stroke: var(--ls-blue) !important; stroke-width: 3; }
+.ls-ring { fill: none; stroke: transparent; stroke-width: 3; }
+.ls-ring.yellow { stroke: var(--ls-yellow); }
+.ls-ring.blue { stroke: var(--ls-blue); }
+.ls-num { fill: #111; font-family: 'LaTeX Latin', serif; font-size: 17px; text-anchor: middle; pointer-events: none; }
+.ls-num.two { font: 700 23px 'LM Sans', 'LaTeX Latin', sans-serif; }
+.ls-num.o { fill: #9a4a24; }
+.ls-num.v { fill: #5a35ad; }
+.black .ls-num, .black .ls-letter { fill: #fff; }
+.black .ls-num.o { fill: #ffb48e; }
+.black .ls-num.v { fill: #c9b3ff; }
+.ls-axis { fill: #111; font-family: 'LM Math', serif; text-anchor: middle; }
+.ls-m { fill: var(--ls-fg); font-family: 'LM Math', 'LaTeX Latin', serif; font-size: 14px; text-anchor: middle; }
+.ls-box { stroke: var(--ls-line); stroke-width: 1; }
+.ls-box.far { stroke-dasharray: 3 3; }
+.ls-blue, .ls-red { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+.ls-blue { stroke: var(--ls-blue); }
+.ls-red { stroke: var(--ls-red); }
+
+/* ---- 4D: two pictures, one above the other on a phone, side by side when there is room ---- */
+.ls-four { width: min(440px, calc(100vw - 16px)); height: min(730px, calc(100dvh - 12px)); }
+@media (min-width: 760px) {
+  .ls-four { width: 720px; height: min(530px, calc(100dvh - 16px)); }
+  .ls-four .ls-stage { flex-direction: row; gap: 44px; }
+  .ls-four figure { align-self: stretch; }
+}
+/* a phone on its side: the words on the left, the board on the right */
+@media (max-height: 480px) and (min-width: 480px) {
+  .ls, .ls-four { width: min(820px, calc(100vw - 16px)); height: calc(100dvh - 12px); }
+  .ls-head { height: 40px; }
+  .ls-in { flex-direction: row; align-items: center; }
+  .ls-text { width: 38%; height: auto; padding-right: 0; align-self: flex-start; padding-top: clamp(4px, 9dvh, 40px); }
+  .ls-stage, .ls-four .ls-stage { align-self: stretch; flex-direction: row; gap: 18px; }
+  .ls-four figure { align-self: stretch; }
+  .ls-msg { position: absolute; left: 110px; right: 130px; bottom: 6px; height: 48px; }
+  .ls-foot { height: 54px; padding-bottom: 8px; }
+}
+
+@media (max-width: 370px) { .ls { font-size: 14.5px; } .ls-text { height: 9.2em; } }
+
+/* the button that opens it, at the top of the explanations */
+.ls-open { margin: 1.1rem 0 1.4rem !important; text-align: center; }
+.ls-open button { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.5rem 1.4rem; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 1rem; line-height: 1.5; cursor: pointer; }
+@media (prefers-color-scheme: dark) { .ls-open button { background: #f2f2f2; color: #111; } }
+@media (hover: hover) { .ls-open button:hover { opacity: 0.85; } }

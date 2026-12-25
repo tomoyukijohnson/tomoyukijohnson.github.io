@@ -795,11 +795,11 @@
       if (!pz || restoring || making || mode !== 'solo') return; // a race is never kept
       keep.set({
         v: 1, level, seed: seedId, s: enc(st), saved: saved ? enc(saved) : null, u: undo.slice(-300), r: redo.slice(-300),
-        t: page ? Math.max(0, (paused ? pausedAt : endAt || now()) - startAt) : 0, done: !!endAt,
+        t: page ? Math.max(0, (paused ? pausedAt : endAt || held || now()) - startAt) : 0, done: !!endAt,
       });
     }
     let cur = -1, showCur = false; // keyboard / mouse cursor: the cell Space acts on, and whether its ring shows
-    let paused = false, pausedAt = 0, counting = 0, resumed = false, mode = 'solo', startAt = 0, endAt = 0, shown = false, raceStart = 0, raceReady = false, raceToken = 0, copiedAt = 0;
+    let held = 0, paused = false, pausedAt = 0, counting = 0, resumed = false, mode = 'solo', startAt = 0, endAt = 0, shown = false, raceStart = 0, raceReady = false, raceToken = 0, copiedAt = 0;
     // on the game page the controls sit in the page's top bar and lower section, so look
     // things up (and set state classes) on the whole page
     const root = page ? document.body : el;
@@ -1049,7 +1049,7 @@
     };
     let shownCount = 0;
     const pause = () => {
-      if (!page || !pz || paused || mode !== 'solo' || endAt) return;
+      if (!page || !pz || paused || held || mode !== 'solo' || endAt) return;
       paused = true; pausedAt = now(); resumed = true; root.classList.add('paused'); label(); tick();
     };
     const tick = () => {
@@ -1069,11 +1069,16 @@
         q('.hw-count').textContent = left > 0 ? Math.ceil(left / 1000) : raceReady ? 1 : '…';
         if (raceReady && left <= 0) { fadeStart(root); setMode('race'); startAt = raceStart; say('raceOn'); label(); }
       }
-      timerEl.textContent = mode === 'wait' ? '0:00.0' : fmt((paused ? pausedAt : endAt || now()) - startAt);
+      timerEl.textContent = mode === 'wait' ? '0:00.0' : fmt((paused ? pausedAt : endAt || held || now()) - startAt);
       if (copiedAt && Date.now() - copiedAt > 1500) { copiedAt = 0; label(); }
     };
     if (page) {
       setInterval(tick, 100);
+      // the clock stands still while the first lesson is open (assets/lesson.js), except in a race
+      document.addEventListener('lesson', (e) => {
+        if (e.detail.open) held = pz && mode === 'solo' && !paused && !endAt ? now() : 0;
+        else if (held) { startAt += now() - held; held = 0; }
+      });
       // leaving the tab pauses the clock
       window.addEventListener('pagehide', persist);
       document.addEventListener('visibilitychange', () => {
@@ -1111,7 +1116,7 @@
     document.addEventListener('keydown', (e) => {
       if (!pz || e.altKey) return;
       const t = e.target;
-      if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+      if (t.closest && t.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
       const over = board.matches(':hover'), inside = el.contains(document.activeElement);
       // the full game listens everywhere; the small one in the article only when in use
       if (!page && !over && !inside) return;
