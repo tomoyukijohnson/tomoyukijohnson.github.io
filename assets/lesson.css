@@ -3,7 +3,7 @@
 .ls {
   --ls-paper: #fff; --ls-fg: #111; --ls-gray: #6b6b6b; --ls-line: #bfc6cc; --ls-blue: #1f6feb; --ls-red: #e01b1b; --ls-yellow: #f2b705;
   --ls-undecided: #cfe5f7; --ls-room: #FBE3D6; --ls-edge: #B0603A; --ls-violet: #5a35ad; --ls-num-o: #9a4a24; --ls-num-v: #5a35ad; --ls-disc: #595959;
-  box-sizing: border-box; width: min(430px, calc(100vw - 16px)); height: min(530px, calc(100dvh - 16px)); max-width: none; max-height: none; margin: auto; padding: 0;
+  box-sizing: border-box; width: min(430px, calc(100vw - 16px)); height: min(660px, calc(100dvh - 16px)); max-width: none; max-height: none; margin: auto; padding: 0;
   border: 0; border-radius: 16px; background: var(--ls-paper); color: var(--ls-fg); overflow: hidden; outline: 0; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.3);
   font-family: var(--font-text); font-size: 16px; line-height: 1.6; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
@@ -19,16 +19,14 @@
 @keyframes ls-in { from { opacity: 0; } }
 
 .ls-head { flex: none; height: 44px; position: relative; display: flex; align-items: center; justify-content: center; }
-.ls-dots { display: flex; gap: 7px; }
-.ls-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.3px solid var(--ls-line); transition: background-color 0.2s, border-color 0.2s; }
-.ls-dots .now { border-color: var(--ls-fg); }
-.ls-dots .full { background: var(--ls-fg); border-color: var(--ls-fg); }
+.ls-count { font-size: 0.95rem; }
+.ls-rule { position: absolute; left: 16px; font-size: 0.86rem; color: var(--ls-gray); }
 .ls-x { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .ls-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 
 .ls-in { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.ls-text { flex: none; height: 7.9em; padding: 0 16px; text-align: center; }
-.ls-text h2 { margin: 0 0 0.25rem; padding: 0; border: 0; font: 700 1.2rem/1.5 var(--font-text); color: inherit; text-align: center; }
+.ls-text { flex: none; height: 11.4em; padding: 0 16px; text-align: center; }
+.ls-text h2 { margin: 0 0 0.15rem; padding: 0; border: 0; font: 700 1.2rem/1.5 var(--font-text); color: inherit; text-align: center; }
 .ls-text p { margin: 0 auto; max-width: 24em; text-align: center; text-wrap: balance; }
 .ls .ph { white-space: nowrap; }
 .ls var { font-family: 'LM Math', serif; font-style: normal; font-size: 1.1em; }
@@ -101,46 +99,44 @@
 .ls-blue { stroke: var(--ls-blue); }
 .ls-red { stroke: var(--ls-red); }
 
-/* ---- Heyawake: one puzzle solved together (WALK in lesson.js) ---- */
-.ls-plain { height: min(660px, calc(100dvh - 16px)); }
-.ls-plain .ls-text { height: 11.4em; }
-.ls-plain .ls-text h2 { margin-bottom: 0.15rem; }
-.ls-plain .ls-go { margin-top: 0.3rem; font-weight: 700; color: var(--ls-blue); }
-.ls-plain .ls-go:empty, .ls-new:empty { display: none; }
+/* ---- the words above the board ---- */
 /* a new rule */
 .ls-text .ls-new { width: max-content; margin: 0 auto 0.15rem; padding: 0 0.9em; border-radius: 999px; background: var(--ls-fg); color: var(--ls-paper); font-size: 0.84rem; line-height: 1.65; }
-.ls-count { font-size: 0.95rem; }
-.ls-rule { position: absolute; left: 16px; font-size: 0.86rem; color: var(--ls-gray); }
+.ls-text .ls-go { margin-top: 0.3rem; font-weight: 700; color: var(--ls-blue); }
+.ls-text :is(.ls-go, .ls-new):empty { display: none; }
 .ls-list { display: inline-block; text-align: left; }
 .ls-list > span { display: block; white-space: nowrap; padding-left: 1.5em; position: relative; }
 .ls-list > span::before { content: attr(data-n); position: absolute; left: 0; color: var(--ls-gray); }
-.ls-room.cross { stroke: var(--ls-red); stroke-width: 2.4; }
+
+/* ---- what is pointed out on the board ---- */
+.ls-room.cross, .ls-hue.cross { stroke: var(--ls-red); stroke-width: 2.4; }
+.ls-violet.cross { stroke: var(--ls-red); stroke-width: 3; }
 .ls-frames rect { fill: none; stroke: var(--ls-blue); stroke-width: 3; }
 .ls-frames { pointer-events: none; transition: opacity 0.2s; }
 .ls-frames.off { opacity: 0; }
 .ls-over { pointer-events: none; }
 
-/* ---- 4D: two pictures, one above the other on a phone, side by side when there is room ---- */
-.ls-four { width: min(440px, calc(100vw - 16px)); height: min(730px, calc(100dvh - 12px)); }
-@media (min-width: 760px) {
-  .ls-four { width: 720px; height: min(530px, calc(100dvh - 16px)); }
-  .ls-four .ls-stage { flex-direction: row; gap: 44px; }
+/* ---- 4D: on the page with the 3D picture it lies above the slices on a phone, beside them when there is room ---- */
+@media (min-width: 760px) and (min-height: 481px) {
+  .ls-four { width: 720px; }
+  .ls-four .ls-stage { flex-direction: row; gap: 40px; }
   .ls-four figure { align-self: stretch; }
 }
 /* a phone on its side: the words on the left, the board on the right */
 @media (max-height: 480px) and (min-width: 480px) {
-  .ls, .ls-four { width: min(820px, calc(100vw - 16px)); height: calc(100dvh - 12px); }
+  .ls { width: min(820px, calc(100vw - 16px)); height: calc(100dvh - 12px); }
   .ls-head { height: 40px; }
   .ls-in { flex-direction: row; align-items: center; }
-  .ls-text { width: 38%; height: auto; padding-right: 0; align-self: flex-start; padding-top: clamp(4px, 9dvh, 40px); }
-  .ls-stage, .ls-four .ls-stage { align-self: stretch; flex-direction: row; gap: 18px; }
-  .ls-four figure, .ls-plain figure { align-self: stretch; }
-  .ls-plain .ls-text { width: 47%; height: auto; padding-top: clamp(0px, 6dvh, 32px); }
+  .ls-text { width: 47%; height: auto; padding-right: 0; align-self: flex-start; padding-top: clamp(0px, 6dvh, 32px); }
+  .ls-stage { align-self: stretch; flex-direction: row; gap: 18px; }
+  .ls-stage figure { align-self: stretch; }
+  .ls-four figure:not(:only-child) { flex: 1 1 0; }
   .ls-msg { position: absolute; left: 110px; right: 130px; bottom: 6px; height: 48px; }
   .ls-foot { height: 54px; padding-bottom: 8px; }
 }
 
-@media (max-width: 370px) { .ls { font-size: 14.5px; } .ls-text { height: 9.2em; } }
+@media (max-width: 370px) { .ls { font-size: 14.5px; } }
+@media (max-height: 340px) and (min-width: 480px) { .ls { font-size: 13.5px; } }
 
 /* the button that opens it, at the top of the explanations */
 .ls-open { margin: 1.1rem 0 1.4rem !important; text-align: center; }
