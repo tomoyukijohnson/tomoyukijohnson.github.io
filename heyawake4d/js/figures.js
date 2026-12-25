@@ -1,6 +1,6 @@
 // Small figures for the help dialog, drawn with the same shapes and classes as
 // the slices view (slices.js), so they look cut out of the game.
-import { darkRoomColors } from './palette.js?v=202612251406';
+import { darkRoomColors } from './palette.js?v=202612251520';
 
 const D = 28.35, CR = 6.5, RPAD = 8.5;
 const ROOMS = {
@@ -89,20 +89,10 @@ export const FIGURES = {
   neighbors: () => {
     const C = [1, 1, 1, 1];
     const nbs = [];
-    for (let a = 0; a < 4; a++) for (const dlt of [-1, 1]) { const c = [...C]; c[a] += dlt; nbs.push([c, a]); }
-    return board4([3, 3, 3, 3], () => 'u', {
-      under: (pos, r) => {
-        let s = `<circle cx="${pos(...C)[0]}" cy="${pos(...C)[1]}" r="${r + 3.2}" fill="${HL}" opacity="0.9"/>`;
-        for (const [c, a] of nbs) {
-          const [x, y] = pos(...c);
-          s += `<circle cx="${x}" cy="${y}" r="${r + 2.6}" fill="${HL}" opacity="0.45"/>`;
-          // cells in another panel: dashed arc from the center cell
-          if (a >= 2) s += arc(pos(...C), [x, y], a === 2 ? -10 : 10, 'fig-link-x', HL);
-        }
-        return s;
-      },
-      over: (pos, r) => nbs.map(([c]) => { const [x, y] = pos(...c); return `<circle class="fig-ring" cx="${x}" cy="${y}" r="${r + 2.6}"/>`; }).join('') +
-        `<circle class="fig-ring" cx="${pos(...C)[0]}" cy="${pos(...C)[1]}" r="${r + 3.2}" stroke-width="1.4"/>`,
+    for (let a = 0; a < 4; a++) for (const dlt of [-1, 1]) { const c = [...C]; c[a] += dlt; nbs.push(c); }
+    const ring = (pos, c, r, color, width) => `<circle class="fig-ring" cx="${pos(...c)[0]}" cy="${pos(...c)[1]}" r="${r}" style="stroke: ${color}; stroke-width: ${width}"/>`;
+    return board4([3, 3, 3, 3], () => 'u', { // as in the article: the cell is ringed in yellow, its neighbors in blue
+      over: (pos, r) => ring(pos, C, r + 2.2, HL, 1.7) + nbs.map((c) => ring(pos, c, r + 2, OKC, 1.4)).join(''),
     });
   },
   // C: looks cut off in the w = 1 row, but connects through the w = 2 row
