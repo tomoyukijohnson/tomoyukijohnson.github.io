@@ -25,10 +25,11 @@
 .ls-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 
 .ls-in { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.ls-text { flex: none; height: 11.4em; padding: 0 16px; text-align: center; }
-.ls-text h2 { margin: 0 0 0.15rem; padding: 0; border: 0; font: 700 1.2rem/1.5 var(--font-text); color: inherit; text-align: center; }
-.ls-text p { margin: 0 auto; max-width: 24em; text-align: center; text-wrap: balance; }
-.ls .ph { white-space: nowrap; }
+.ls-text { flex: none; min-height: 11.4em; padding: 0 16px; text-align: center; }
+.ls-text h2 { margin: 0 0 0.15rem; padding: 0; border: 0; font: 700 1.2em/1.5 var(--font-text); color: inherit; text-align: center; }
+.ls-text p { margin: 0 auto; max-width: 24em; text-align: center; }
+.ls .ln { display: block; white-space: nowrap; } /* cut into lines by fit() in lesson.js */
+.ls .ph.long { white-space: normal; }
 .ls var { font-family: 'LM Math', serif; font-style: normal; font-size: 1.1em; }
 .ls-stage { flex: 1 1 0; min-height: 0; padding: 0 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 .ls-stage figure { flex: 0 1 auto; min-height: 0; max-width: 100%; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; }
@@ -36,7 +37,6 @@
 .ls-svg { flex: 0 1 var(--h); min-height: 0; width: var(--w); max-width: 100%; display: block; margin: auto 0; overflow: visible; }
 .ls-msg { flex: none; height: 54px; margin: 0; padding: 0 16px; display: grid; place-content: center; text-align: center; line-height: 1.4; }
 .ls-msg .mark-i { display: inline-block; width: 0.95em; height: 0.95em; margin: 0 0.3em 0 0; vertical-align: -0.12em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.ls-say { text-wrap: balance; }
 
 .ls-foot { flex: none; height: 62px; padding: 0 16px 14px; display: flex; align-items: center; justify-content: space-between; }
 .ls-foot button { font: inherit; font-size: 0.95rem; height: 42px; border-radius: 999px; cursor: pointer; color: inherit; background: none; }
@@ -127,7 +127,7 @@
   .ls { width: min(820px, calc(100vw - 16px)); height: calc(100dvh - 12px); }
   .ls-head { height: 40px; }
   .ls-in { flex-direction: row; align-items: center; }
-  .ls-text { width: 47%; height: auto; padding-right: 0; align-self: flex-start; padding-top: clamp(0px, 6dvh, 32px); }
+  .ls-text { width: 47%; min-height: 0; padding-right: 0; align-self: flex-start; padding-top: clamp(0px, 6dvh, 32px); }
   .ls-stage { align-self: stretch; flex-direction: row; gap: 18px; }
   .ls-stage figure { align-self: stretch; }
   .ls-four figure:not(:only-child) { flex: 1 1 0; }

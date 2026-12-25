@@ -503,7 +503,30 @@
     if (dlg) return dlg;
     const L = document.documentElement.lang === 'en' ? 1 : 0, steps = WALK[kind].steps, four = kind === 'four';
     const t = (x, o) => (typeof x === 'string' ? SAY[x] : x)[L].replace(/\{(\w+)\}/g, (_, k) => o[k]);
-    const phrases = (x) => x.replace(/([^<])\//g, '$1\n').split('\n').map((r) => r.split('|').map((k) => `<span class="ph">${k}</span>`).join(L ? ' ' : '<wbr>')).join('<br>');
+    // one line for each sentence. fit() cuts a sentence between its phrases only when it is too wide, into as few lines
+    // as possible and of about the same length (text-wrap: balance also cuts sentences that fit, in Safari)
+    const phrases = (x, mark = '') => x.replace(/([^<])\//g, '$1\n').split('\n').map((r, n) => `<span class="ln">${r.split('|').map((k, m) => `<span class="ph">${n || m ? '' : mark}${k}</span>`).join(L ? ' ' : '')}</span>`).join('');
+    const fit = (box) => {
+      const css = getComputedStyle(box), room = box.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+      if (room <= 0) return;
+      for (const ln of box.querySelectorAll('.ln')) {
+        ln.querySelectorAll('br').forEach((b) => b.remove());
+        const ph = [...ln.children], n = ph.length;
+        ph.forEach((e) => e.classList.remove('long'));
+        const from = ph.map((e) => e.offsetLeft), to = ph.map((e, k) => from[k] + e.offsetWidth), wide = (a, b) => to[b] - from[a];
+        ph.forEach((e, k) => e.classList.toggle('long', wide(k, k) > room)); // a phrase longer than the window may break anywhere
+        if (wide(0, n - 1) <= room) continue;
+        // best[k]: how the phrases from k on are cut: [lines, sum of the squared widths, where the next line starts]
+        const best = Array(n + 1); best[n] = [0, 0, n];
+        for (let a = n - 1; a >= 0; a--) {
+          for (let b = a; b < n && (b === a || wide(a, b) <= room); b++) {
+            const c = [best[b + 1][0] + 1, best[b + 1][1] + wide(a, b) ** 2, b + 1];
+            if (!best[a] || c[0] < best[a][0] || (c[0] === best[a][0] && c[1] < best[a][1])) best[a] = c;
+          }
+        }
+        for (let k = best[0][2]; k < n; k = best[k][2]) ph[k].before(document.createElement('br'));
+      }
+    };
     dlg = document.createElement('dialog');
     const el = dlg;
     el.className = `ls ls-${kind}`; el.tabIndex = -1; el.setAttribute('aria-label', t('name'));
@@ -516,11 +539,12 @@
     const $ = (c) => el.querySelector(c), stage = $('.ls-stage'), next = $('.ls-next');
     let at = 0, q = null, timer = 0;
 
+    const refit = () => ['h2', '.ls-text p:not(.ls-new)', '.ls-go', '.ls-msg'].forEach((c) => fit($(c)));
     const say = (kindOf, x, o = {}) => {
-      const msg = $('.ls-msg'), html = x ? `<span class="ls-say">${kindOf ? `<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="${kindOf === 'ok' ? '✓' : '×'}"><path d="${MARK[kindOf]}"/></svg> ` : ''}${phrases(t(x, o))}</span>` : '';
+      const msg = $('.ls-msg'), html = x ? `<span class="ls-say">${phrases(t(x, o), kindOf ? `<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="${kindOf === 'ok' ? '✓' : '×'}"><path d="${MARK[kindOf]}"/></svg> ` : '')}</span>` : '';
       if (msg.dataset.html === html) return;
       msg.dataset.html = html; msg.innerHTML = html;
-      window.latexSpacing?.(msg);
+      window.latexSpacing?.(msg); fit(msg);
       if (html) msg.animate([{ opacity: 0 }, { opacity: 1 }], 160);
     };
     const label = (i) => {
@@ -556,7 +580,7 @@
       $('.ls-go').innerHTML = s.go ? phrases(s.go[L]) : '';
       $('.ls-new').textContent = s.tag === undefined ? '' : TAGS[s.tag][L];
       $('.ls-rule').textContent = s.use ? USE[s.use][L] : '';
-      window.latexSpacing?.($('.ls-text'));
+      window.latexSpacing?.($('.ls-text')); refit();
       $('.ls-back').disabled = !at;
       say('ok', '');
       draw();
@@ -644,15 +668,18 @@
     // the page behind stays where it is
     const still = (e) => e.preventDefault();
     for (const ev of ['wheel', 'touchmove']) window.addEventListener(ev, still, { passive: false });
+    window.addEventListener('resize', refit);
+    document.fonts?.addEventListener('loadingdone', refit);
     el.addEventListener('close', () => {
       for (const ev of ['wheel', 'touchmove']) window.removeEventListener(ev, still);
+      window.removeEventListener('resize', refit); document.fonts?.removeEventListener('loadingdone', refit);
       clearTimeout(timer);
       dlg = null; el.remove();
       document.dispatchEvent(new CustomEvent('lesson', { detail: { open: false, play: el.dataset.end === 'play' } }));
       if (el.dataset.end === 'play' && !four) scrollTo({ top: 0, behavior: 'smooth' }); // up to the game
     });
     show(0);
-    el.showModal(); el.focus({ preventScroll: true });
+    el.showModal(); refit(); el.focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent('lesson', { detail: { open: true } }));
     return el;
   }
