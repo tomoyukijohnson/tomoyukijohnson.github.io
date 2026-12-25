@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- a trial page: not linked from the site and not for search engines -->
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#f9f9f9">
+    <title>へやわけ：687 億通りから 1 つへ</title>
+    <meta name="title-ja" content="へやわけ：687 億通りから 1 つへ">
+    <meta name="title-en" content="Heyawake: from 68.7 billion to one">
+    <meta name="description" content="スクロールで見る、へやわけの紹介。">
+    <link rel="icon" type="image/svg+xml" href="../heyawake/icon.svg?v=4b225863">
+    <!-- start the core fonts (Latin Modern, Harano Aji kana) right away -->
+    <link rel="preload" href="../fonts/latin-modern/lmroman10-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../fonts/latin-modern/lmroman10-bold.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- site-wide LaTeX typography (fonts, sizes, Japanese-Latin spacing) -->
+    <!-- the page appears in one piece: assets/steady.js, put here by tools/stamp_assets.py -->
+    <meta name="color-scheme" content="light dark">
+    <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) requestAnimationFrame(function () { root.classList.remove('steady-late'); }); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
+    <link rel="stylesheet" href="../fonts/latin-modern.css?v=ca1698eb">
+    <link rel="stylesheet" href="../fonts/japanese.css?v=561a43b9">
+    <link data-jp-full data-href="../fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
+    <script src="../assets/jp-fallback.js?v=d06c56ff" defer></script>
+    <link rel="stylesheet" href="../assets/site.css?v=b1f20873">
+    <script defer src="../assets/latex-spacing.js?v=23b2b523"></script>
+    <script defer src="../assets/tap.js?v=12694300"></script>
+    <script defer src="../assets/copy-tex.js?v=cd4a2782"></script>
+    <!-- language (日本語 / English): not deferred, so the right one shows from the start -->
+    <script src="../assets/site-lang.js?v=d82d10f6"></script>
+    <link rel="stylesheet" href="../assets/heyawake-intro.css?v=1690559f">
+    <script defer src="../assets/heyawake-intro.js?v=90a89cc7"></script>
+</head>
+<body>
+    <main>
+        <div class="in-track">
+            <div class="in-stage">
+                <svg class="in-svg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+                <div class="in-fog"></div>
+                <header class="in-top">
+                    <a class="in-back" href="../" aria-label="記事一覧へ戻る" data-en-aria-label="Back to the articles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+                    <a class="in-skip" data-l="ja" href="../heyawake/">遊ぶ</a>
+                    <a class="in-skip" data-l="en" lang="en" href="../heyawake/en/">Play</a>
+                </header>
+                <div class="in-count" aria-hidden="true"><div class="in-digits"></div><div class="in-ruler"><div class="in-ticks"></div><div class="in-bar"></div><div class="in-dot"></div></div></div>
+                <div class="in-caps">
+                <div class="in-cap">
+                    <h1 data-l="ja"><span class="ph">へやわけ</span></h1>
+                    <h1 data-l="en" lang="en"><span class="ph">Heyawake</span></h1>
+                    <p data-l="ja"><span class="ph">687 億通りの塗り方。</span><wbr><span class="ph">答えは 1 つ。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">68.7 billion colorings.</span> <span class="ph">One answer.</span></p>
+                    <svg class="in-cue" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+                </div>
+                <div class="in-cap">
+                    <h2 data-l="ja"><span class="ph">マスが 1 つ増えるたび、</span><wbr><span class="ph">塗り方は 2 倍になる。</span></h2>
+                    <h2 data-l="en" lang="en"><span class="ph">Every new cell</span> <span class="ph">doubles the colorings.</span></h2>
+                    <p data-l="ja"><span class="ph">どのマスも、黒か白の 2 通り。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">Each cell is either black or white.</span></p>
+                </div>
+                <div class="in-cap">
+                    <h2 data-l="ja"><span class="ph">36 マスで 687 億通り。</span></h2>
+                    <h2 data-l="en" lang="en"><span class="ph">36 cells,</span> <span class="ph">68.7 billion colorings.</span></h2>
+                    <p data-l="ja"><span class="ph">1 秒に 1 つずつ調べても、</span><wbr><span class="ph">約 2,178 年かかる。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">Checking one every second</span> <span class="ph">would take about 2,178 years.</span></p>
+                </div>
+                <div class="in-cap">
+                    <h2 data-l="ja"><span class="ph">黒マスは隣り合わない。</span></h2>
+                    <h2 data-l="en" lang="en"><span class="ph">Black cells</span> <span class="ph">never touch.</span></h2>
+                    <p data-l="ja"><span class="ph">このルールだけで、</span><wbr><span class="ph">99.99% が消える。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">That rule alone</span> <span class="ph">removes 99.99% of them.</span></p>
+                </div>
+                <div class="in-cap">
+                    <h2 data-l="ja"><span class="ph">白マスはひとつながり。</span></h2>
+                    <h2 data-l="en" lang="en"><span class="ph">White cells</span> <span class="ph">stay connected.</span></h2>
+                    <p data-l="ja"><span class="ph">閉じ込められた白マスが</span><wbr><span class="ph">あってはいけない。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">No white cell may be shut in.</span></p>
+                </div>
+                <div class="in-cap">
+                    <h2 data-l="ja"><span class="ph">数字は、部屋の黒マスの数。</span></h2>
+                    <h2 data-l="en" lang="en"><span class="ph">A number counts</span> <span class="ph">its room’s black cells.</span></h2>
+                    <p data-l="ja"><span class="ph">オレンジの枠が部屋。</span><wbr><span class="ph">数が合わない塗り方は消える。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">The orange boxes are rooms.</span> <span class="ph">A wrong count is out.</span></p>
+                </div>
+                <div class="in-cap">
+                    <h2 data-l="ja"><span class="ph">白い直線は 2 部屋まで。</span></h2>
+                    <h2 data-l="en" lang="en"><span class="ph">White lines cross</span> <span class="ph">at most 2 rooms.</span></h2>
+                    <p data-l="ja"><span class="ph">3 部屋をまたぐ線は、</span><wbr><span class="ph">黒マスで切る。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">A black cell must cut</span> <span class="ph">any line through 3.</span></p>
+                </div>
+                <div class="in-cap">
+                    <h2 data-l="ja"><span class="ph">残ったのは、1 つだけ。</span></h2>
+                    <h2 data-l="en" lang="en"><span class="ph">Only one is left.</span></h2>
+                    <p data-l="ja"><span class="ph">勘はいらない。</span><wbr><span class="ph">論理だけでたどり着ける。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">No guessing.</span> <span class="ph">Logic alone gets you there.</span></p>
+                </div>
+                <div class="in-cap">
+                    <h2 class="eq" data-l="ja"><span class="ph">6 × 6 = 4 × 3 × 3</span></h2>
+                    <h2 class="eq" data-l="en" lang="en"><span class="ph">6 × 6 = 4 × 3 × 3</span></h2>
+                    <p data-l="ja"><span class="ph">同じ 36 マスは、</span><wbr><span class="ph">立体にもなる。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">The same 36 cells</span> <span class="ph">also fill a box in 3D.</span></p>
+                </div>
+                <div class="in-cap">
+                    <h2 class="eq" data-l="ja"><span class="ph">6 × 6 = 3 × 3 × 2 × 2</span></h2>
+                    <h2 class="eq" data-l="en" lang="en"><span class="ph">6 × 6 = 3 × 3 × 2 × 2</span></h2>
+                    <p data-l="ja"><span class="ph">方向をもう 1 つ足すと、4 次元。</span><wbr><span class="ph">ルールはそのまま。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">One more direction makes it 4D.</span> <span class="ph">The rules stay the same.</span></p>
+                </div>
+                </div>
+            </div>
+        </div>
+        <section class="in-end">
+            <h2 data-l="ja"><span class="ph">さあ、その 1 つを</span><wbr><span class="ph">見つけよう。</span></h2>
+            <h2 data-l="en" lang="en">Now find the one.</h2>
+            <a class="in-play" data-l="ja" href="../heyawake/">へやわけで遊ぶ</a>
+            <a class="in-play" data-l="en" lang="en" href="../heyawake/en/">Play Heyawake</a>
+            <p class="in-more" data-l="ja"><a href="../heyawake4d/">4 次元へやわけ</a><a href="../double-heyawake/">ダブルへやわけ</a><a href="../article/heyawake/">記事を読む</a></p>
+            <p class="in-more" data-l="en" lang="en"><a href="../heyawake4d/en/">4D Heyawake</a><a href="../double-heyawake/en/">Double Heyawake</a></p>
+            <p class="in-note" data-l="ja"><span class="ph">途中の数は概算ではなく、</span><wbr><span class="ph">この盤面のすべての塗り方を</span><wbr><span class="ph">計算機で数えた正確な値です。</span></p>
+            <p class="in-note" data-l="en" lang="en"><span class="ph">The numbers along the way</span> <span class="ph">are not estimates:</span> <span class="ph">a computer counted</span> <span class="ph">every coloring of this board.</span></p>
+        </section>
+    </main>
+</body>
+</html>
