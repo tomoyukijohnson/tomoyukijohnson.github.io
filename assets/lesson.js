@@ -1,7 +1,8 @@
 // The first lesson: tiny boards that teach one rule at a time, by pressing cells.
 //   <button data-lesson="plain | double | four"> opens it (Heyawake, Double Heyawake, 4D Heyawake);
 //   4D Heyawake also opens it by itself on a first visit (heyawake4d/js/main.js).
-// Every step is a small position. Only the blue cells can be pressed. A step is done when the
+// In Heyawake it is one 5 x 5 puzzle, solved together from the first cell to the last (WALK).
+// In the other two every step is a small position. Only the blue cells can be pressed. A step is done when the
 // board follows all the rules, so the same checks run in all three games, in 2 or 4 dimensions.
 // While it is open the games stop their clock: they listen for the event 'lesson' on document.
 (() => {
@@ -28,30 +29,117 @@
     ok: ['白なら、|どの白マスも|つながっている。', 'Now every white cell|is connected.'],
     size: '33', b: ['21'], open: ['12'], white: ['12'],
   };
-  const STEPS = {
-    plain: [
+  // Heyawake: one whole puzzle, solved together. Every step says why, frames the cells to press and
+  // what to make of them. want: the cells to press and their colors. then: cells that follow by
+  // themselves. half: a white cell is still black (after a short rest). no: a wrong color, by cell
+  // or for all ('*'). line: the red line. rule: its number in the rules on the page.
+  const TAP = CLICK.toLowerCase();
+  const WALK = {
+    size: '55', b: [], open: 'all',
+    rooms: [['11', '32', 1], ['41', '43', 0], ['51', '51', 1], ['52', '53', 1], ['13', '15', 2], ['23', '35'], ['44', '55', 0]],
+    steps: [
       {
-        h: ['数字は|黒マスの数', 'Numbers count|black cells'],
-        p: ['押すと黒、|もう一度押すと白。|2 つの部屋を|数字どおりに塗ろう。', `${CLICK} a cell for black,|${CLICK.toLowerCase()} again for white.|Color both rooms|to match their numbers.`],
-        calm: ['もう一度押すと白。', `${CLICK} again for white.`],
-        ok: ['1 の部屋は黒、|0 の部屋は白。', 'The 1 is black,|the 0 is white.'],
-        size: '21', rooms: [['11', '11', 1], ['21', '21', 0]], b: [], open: ['11', '21'], white: ['21'],
-      },
-      { ...R1, rooms: [['11', '22', 2], ['31', '32'], ['13', '33']] },
-      { ...R2, rooms: [['11', '31'], ['12', '33']] },
-      {
-        h: ['白い直線は|2 部屋まで', 'White lines cross|at most 2 rooms'],
-        p: ['赤い直線は|3 つの部屋を|またいでいる。|どこか 1 マスを|黒にして止めよう。', 'The red line|crosses 3 rooms.|Turn one cell black|to stop it.'],
-        ok: ['直線が切れた。', 'The line is stopped.'],
-        size: '42', rooms: [['11', '21'], ['31', '31'], ['41', '41'], ['12', '42']], b: [], open: ['11', '21', '31', '41'], line: ['11', '41'],
+        h: ['マスを押してみよう', 'Try the cells'],
+        p: ['へやわけは、|どのマスも|黒か白に塗るパズル。|水色は、|まだ決めていないマス。', 'In Heyawake, every cell|ends up black or white.|Light blue means|not decided yet.'],
+        go: ['好きなマスを|何回か押そう。', `${CLICK} any cell|a few times.`],
+        free: { b: ['1 回押すと黒。|もう 1 回押すと？', `1 ${TAP} makes it black.|And once more?`], w: ['2 回押すと白。', `2 ${TAP}s make it white.`], u: ['3 回押すと、|もとに戻る。', `3 ${TAP}s undo it.`] },
       },
       {
-        h: ['仕上げ', 'Put it together'],
-        p: ['4 つのルールで|全部塗ろう。|右の列から|考えるとよい。', 'Use all 4 rules.|The right column|is a good start.'],
-        ok: ['できた！|これで遊べる。', 'Solved!|You are ready to play.'],
-        size: '33', rooms: [['11', '12'], ['21', '22'], ['31', '33', 2], ['13', '23']], b: [], open: 'all',
+        h: ['ルールは 4 つ', 'There are 4 rules'],
+        list: [['黒マスは隣り合わない。', '白マスはひとつながり。', '数字は、部屋の黒マスの数。', '白い直線は 2 部屋まで。'], ['Black cells never touch.', 'White cells stay connected.', 'Numbers count black cells.', 'White lines cross at most 2 rooms.']],
+        go: ['覚えなくて大丈夫。|1 つずつ使っていこう。', 'We will use them one by one.'],
+      },
+      {
+        rule: 3, h: ['0 の部屋は全部白', 'A 0 room is all white'],
+        p: ['オレンジの枠 1 つが|「部屋」。|数字は、|その部屋の黒マスの数。|0 なら、|黒マスは 1 つもない。', 'Each orange box is a room.|Its number counts|the black cells inside.|0 means there are none.'],
+        go: ['青い枠の 3 マスを|白にしよう。|（2 回ずつ押す）', `Make the 3 framed cells white.|(2 ${TAP}s each)`],
+        want: '41w 42w 43w', then: '44w 54w 45w 55w', frame: ['41', '43'],
+        half: ['0 の部屋に黒は置けない。|もう 1 回押すと白。', `No black in a 0 room.|${CLICK} again for white.`],
+        ok: ['右下の 0 の部屋も、|同じように全部白。', 'The other 0 room|is all white too.'],
+      },
+      {
+        rule: 3, h: ['1 マスだけの部屋に 1', 'A 1 in a single cell'],
+        p: ['右上の部屋は|1 マスしかない。|数字は 1 なので、|このマスが黒に決まる。', 'The top right room|has just one cell,|and its number is 1.|So that cell must be black.'],
+        go: ['枠のマスを|黒にしよう。|（1 回押す）', `Make the framed cell black.|(1 ${TAP})`],
+        want: '51b', frame: ['51', '51'],
+        no: { '*': ['白だと、黒マスが 0 個。|もう 2 回押すと黒。', `White leaves 0 black cells.|${CLICK} twice more for black.`] },
+        ok: ['数字どおり、|黒マスが 1 個になった。', 'Now the room has|its 1 black cell.'],
+      },
+      {
+        rule: 1, h: ['黒マスの隣は白', 'Next to black is white'],
+        p: ['黒マスは、|縦にも横にも|隣り合わない。|だから、黒マスの|上下左右は必ず白。', 'Black cells never touch,|across or down.|So every neighbor|of a black cell is white.'],
+        go: ['枠のマスを|白にしよう。', 'Make the framed cell white.'],
+        want: '52w', frame: ['52', '52'],
+        half: ['黒マスが隣り合った。|もう 1 回押すと白。', `Two black cells touch.|${CLICK} again for white.`],
+        ok: ['左のマスは、|もう白になっている。', 'The cell on the left|is already white.'],
+      },
+      {
+        rule: 3, h: ['3 マスに黒が 2 個', '2 black cells out of 3'],
+        p: ['左下の部屋は 3 マスで、|黒マスは 2 個。|隣り合わないように|置くには、|黒、白、黒と|並べるしかない。', 'This room has 3 cells,|2 of them black.|They cannot touch, so it is|black, white, black.'],
+        go: ['上と下を黒、|真ん中を白にしよう。', 'Top and bottom black,|middle white.'],
+        want: '13b 14w 15b', frame: ['13', '15'],
+        half: ['真ん中が黒だと、2 個目を置けない。|もう 1 回押すと白。', `Then no 2nd black cell fits.|${CLICK} again for white.`],
+        no: { '*': ['ここが白だと、2 個置けない。|もう 2 回押すと黒。', `White here leaves no room for 2.|${CLICK} twice more for black.`] },
+        ok: ['3 マスに 2 個なら、|いつもこの形になる。', '2 in a row of 3|always looks like this.'],
+      },
+      {
+        rule: 1, h: ['増えた黒マスの隣も白', 'Next to the new black cells'],
+        p: ['黒マスが|2 つ増えた。|さっきと同じで、|その隣は|全部白になる。', 'There are 2 new black cells.|As before, all their neighbors|must be white.'],
+        go: ['枠の 3 マスを|白にしよう。', 'Make the 3 framed cells white.'],
+        want: '12w 23w 25w', frame: ['12', '12', '23', '23', '25', '25'],
+        half: ['黒マスが隣り合った。|もう 1 回押すと白。', `Two black cells touch.|${CLICK} again for white.`],
+        ok: ['黒マスを置いたら、|すぐに隣を白にするとよい。', 'A good habit: after each black cell,|make its neighbors white.'],
+      },
+      {
+        rule: 4, h: ['白い直線は 2 部屋まで', 'White lines: 2 rooms at most'],
+        p: ['白マスがまっすぐ並んで、|3 つの部屋を|またいではいけない。|赤い直線のうち、|右の 2 部屋は|もう白になっている。', 'A straight line of white cells|may not run through 3 rooms.|On the red line,|2 rooms are already white.'],
+        go: ['枠のマスを黒にして、|直線を切ろう。', 'Make the framed cell black.'],
+        want: '32b', then: '22w 31w 33w', frame: ['32', '32'], line: ['32', '52'],
+        no: { '*': ['白だと、3 部屋をまたぐ。|もう 2 回押すと黒。', `White runs through 3 rooms.|${CLICK} twice more for black.`] },
+        ok: ['直線が切れた。|黒マスの隣も白になる。', 'The line is cut, and|the neighbors turn white.'],
+      },
+      {
+        rule: 4, h: ['もう一度、直線を切る', 'Cut another line'],
+        p: ['上から 3 行目も同じ形。|左の 2 部屋が|もう白なので、|右の部屋まで白だと、|3 部屋をまたいでしまう。', 'Row 3 is the same:|the 2 rooms on the left|are already white,|so the last cell|cannot be white too.'],
+        go: ['枠のマスを|黒にしよう。', 'Make the framed cell black.'],
+        want: '53b', frame: ['53', '53'], line: ['33', '53'],
+        no: { '*': ['白だと、3 部屋をまたぐ。|もう 2 回押すと黒。', `White runs through 3 rooms.|${CLICK} twice more for black.`] },
+        ok: ['この部屋の数字 1 も、|これでそろった。', 'That also completes|the 1 of this room.'],
+      },
+      {
+        rule: 3, h: ['数がそろったら残りは白', 'The rest is white'],
+        p: ['左上の部屋の数字は 1。|黒マスはもう 1 個あるので、|これ以上は置けない。', 'The top left room|has the number 1|and already 1 black cell.|No more can go in.'],
+        go: ['残りの 2 マスを|白にしよう。', 'Make the other 2 cells white.'],
+        want: '11w 21w', frame: ['11', '21'],
+        half: ['黒マスが 2 個になった。|もう 1 回押すと白。', `That makes 2 black cells.|${CLICK} again for white.`],
+        ok: ['上の 3 行が、|全部決まった。', 'The top 3 rows are done.'],
+      },
+      {
+        rule: 2, h: ['白マスはひとつながり', 'White cells stay connected'],
+        p: ['どの白マスからも、|縦と横に白をたどって、|ほかの全部の白マスへ|行けないといけない。', 'From any white cell,|you must be able to reach|all the others,|moving across and down.'],
+        go: ['枠のマスを、|試しに黒にしてみよう。', 'Try making|the framed cell black.'],
+        want: '24w', frame: ['24', '24'], look: true, path: ['14', '24', '23'],
+        half: ['黄色のマスが閉じ込められた。|もう 1 回押すと白。', `The yellow cell is shut in.|${CLICK} again for white.`],
+        ok: ['白なら、|左のマスも外とつながる。', 'White keeps|the left cell connected.'],
+      },
+      {
+        rule: 4, h: ['残りの 2 マスは自分で', 'The last 2 cells are yours'],
+        p: ['下から 2 行目を|左から見ていこう。|白のままだと、|いくつの部屋を|またぐだろうか。', 'Look along the 4th row.|If it all stays white,|how many rooms|does it run through?'],
+        go: ['2 マスを|黒と白に塗ろう。', 'Color the 2 cells.'],
+        want: '34b 35w',
+        no: { 34: ['白だと、3 部屋をまたぐ。|もう 2 回押すと黒。', `White runs through 3 rooms.|${CLICK} twice more for black.`], 35: ['ここが黒だと上は白になり、|直線が 3 部屋をまたぐ。', 'Black here forces white above,|and the line crosses 3 rooms.'] },
+        line: ['14', '44'], hide: true, both: ['黒マスが隣り合った。|もう 1 回押すと白。', `Two black cells touch.|${CLICK} again for white.`],
+        ok: ['できた！|全部のマスが決まった。', 'Solved!|Every cell is decided.'],
+      },
+      {
+        h: ['迷ったら、この順に見る', 'Stuck? Check in this order'],
+        list: [['0 の部屋は全部白。', '黒マスの隣は白。', '3 部屋をまたぎそうなら黒。', '閉じ込めそうなら白。'], ['A 0 room is all white.', 'Next to black is white.', 'About to cross 3 rooms? Black.', 'About to shut a cell in? White.']],
+        go: ['それでも迷ったら、|ヒントを使おう。', 'Still stuck?|Use a hint.'],
       },
     ],
+  };
+  const STEPS = {
+    plain: WALK.steps,
     double: [
       {
         h: ['数字は|同じ色の部屋のもの', 'Each number|belongs to|its own color'],
@@ -121,6 +209,8 @@
     few: ['この部屋の|数字は {n}。|黒マスが足りない。', 'This room’s number is {n}.|Not enough black cells.'],
     shut: ['黄色のマスが|閉じ込められた。', 'The yellow cells|are shut in.'],
     line: ['赤い直線が|3 つの部屋を|またいでいる。', 'The red line|crosses 3 rooms.'],
+    in: ['青い枠の中を|押そう。', `${CLICK} inside|the blue frame.`], left: ['水色のマスを|押そう。', `${CLICK} a light blue cell.`],
+    rule: ['ルール {k}', 'Rule {k}'],
     back: ['戻る', 'Back'], skip: ['とばす', 'Skip'], next: ['次へ', 'Next'], play: ['遊ぶ', 'Play'], close: ['閉じる', 'Close'],
     name: ['レッスン', 'Lesson'], slices: ['スライス', 'Slices'], step: ['{k} / {n}', 'Step {k} of {n}'],
     cell: { u: ['未定', 'undecided'], b: ['黒', 'black'], w: ['白', 'white'] },
@@ -152,6 +242,15 @@
     for (let d = 0; d < 4; d++) for (const c of co) if (!c[d]) lines.push(Array.from({ length: size[d] }, (_, k) => { const e = [...c]; e[d] = k; return at(e); }));
     const st = co.map((_, i) => (open.has(i) ? 'u' : s.b.some((t) => id(t) === i) ? 'b' : 'w'));
     return { s, size, n, co, id, layers, roomOf, near, open, lines, st };
+  }
+  // step k of the walk: everything the steps before it have decided
+  const moves = (x) => (x ? x.split(' ').map((m) => [m.slice(0, -1), m.slice(-1)]) : []);
+  function walk(k) {
+    const { steps, ...board } = WALK, s = steps[k], p = setUp({ ...board, ...s, b: [] });
+    for (const q of steps.slice(0, k)) for (const [c, v] of [...moves(q.want), ...moves(q.then)]) p.st[p.id(c)] = v;
+    p.want = new Map(moves(s.want).map(([c, v]) => [p.id(c), v]));
+    if (!s.free) p.open = new Set(p.want.keys());
+    return p;
   }
   // the first rule this board breaks. strict: undecided cells count as white
   function problem(p, strict) {
@@ -207,17 +306,26 @@
     const cx = (i) => X0 + p.co[i][0] * D, cy = (i) => X0 + p.co[i][1] * D;
     let s = two ? '' : `<rect class="ls-panel" x="${M}" y="${M}" width="${sx * D}" height="${sy * D}" rx="6"/>`;
     const box = (r, cls, inset, rx) => `<rect class="${cls}" x="${M + r.lo[0] * D + inset}" y="${M + r.lo[1] * D + inset}" width="${(r.hi[0] - r.lo[0] + 1) * D - 2 * inset}" height="${(r.hi[1] - r.lo[1] + 1) * D - 2 * inset}" rx="${rx}"/>`;
-    p.layers[0].forEach((r, k) => { s += box(r, 'ls-room' + isBad(q, 0, k), two ? 3.5 : 5, 8); });
+    const crossed = new Set(p.want ? lineCells(q).map((i) => p.roomOf[0][i]) : []);
+    p.layers[0].forEach((r, k) => { s += box(r, 'ls-room' + (crossed.has(k) ? ' cross' : isBad(q, 0, k)), two ? 3.5 : 5, 8); });
     if (two) p.layers[1].forEach((r) => { s += box(r, 'ls-violet', 0, 11); });
     if (two) s += `<g>${p.layers[1].map((r, k) => (isBad(q, 1, k) ? box(r, 'ls-violet bad', 0, 11) : '')).join('')}</g>`;
     else for (let i = 0; i < p.n; i++) for (const j of p.near[i]) if (j > i) s += `<line class="${p.roomOf[0][i] === p.roomOf[0][j] ? 'ls-edge' : 'ls-dash'}" x1="${cx(i)}" y1="${cy(i)}" x2="${cx(j)}" y2="${cy(j)}"/>`;
-    const l = lineCells(q);
-    s += `<g>${l.length ? `<line class="ls-red" x1="${cx(l[0])}" y1="${cy(l[0])}" x2="${cx(l[l.length - 1])}" y2="${cy(l[l.length - 1])}"/>` : ''}</g>`;
+    const l = lineCells(q), tour = p.want;
+    s += `<g>${l.length && !tour ? `<line class="ls-red" x1="${cx(l[0])}" y1="${cy(l[0])}" x2="${cx(l[l.length - 1])}" y2="${cy(l[l.length - 1])}"/>` : ''}</g>`;
     for (let i = 0; i < p.n; i++) {
       const a = p.layers[0][p.roomOf[0][i]], b = two ? p.layers[1][p.roomOf[1][i]] : null;
       const text = a.num !== null && a.cells[0] === i ? `<text class="${two ? 'ls-num two o' : 'ls-num'}" x="${cx(i)}" y="${cy(i) + (two ? 8 : 6)}">${a.num}</text>`
         : b && b.num !== null && b.cells[b.cells.length - 1] === i ? `<text class="ls-num two v" x="${cx(i)}" y="${cy(i) + 8}">${b.num}</text>` : '';
       s += cellSVG(q, i, cx(i), cy(i), 13, { text, focus: true, label: o.label });
+    }
+    if (tour) { // the line goes over the cells, and the blue frames show where to press
+      const way = l.length ? [l[0], l[l.length - 1]] : q.done && p.s.path ? p.s.path.map(p.id) : null;
+      const num = (i) => { const r = p.layers[0][p.roomOf[0][i]]; return r.num !== null && r.cells[0] === i; };
+      const pt = (i, k) => `${cx(i) - (l.length && k && num(i) ? 9 : 0)} ${cy(i)}`; // the red line stops before a number
+      s += `<g class="ls-over">${way ? `<path class="${l.length ? 'ls-red' : 'ls-blue'}" d="M${way.map(pt).join('L')}"/>` : ''}</g>`;
+      const fr = (p.s.frame || []).map(p.id);
+      s += `<g class="ls-frames${q.done ? ' off' : ''}">${fr.map((a, k) => (k % 2 ? '' : `<rect x="${M + p.co[a][0] * D + 1}" y="${M + p.co[a][1] * D + 1}" width="${(p.co[fr[k + 1]][0] - p.co[a][0] + 1) * D - 2}" height="${(p.co[fr[k + 1]][1] - p.co[a][1] + 1) * D - 2}" rx="11"/>`)).join('')}</g>`;
     }
     return svgTag('flat', sx * D + 2 * M, sy * D + 2 * M, 1.5, s, o.name);
   }
@@ -312,15 +420,15 @@
   let dlg = null;
   function open(kind) {
     if (dlg) return dlg;
-    const L = document.documentElement.lang === 'en' ? 1 : 0, steps = STEPS[kind], four = kind === 'four';
+    const L = document.documentElement.lang === 'en' ? 1 : 0, steps = STEPS[kind], four = kind === 'four', tour = kind === 'plain';
     const t = (x, o) => (typeof x === 'string' ? SAY[x] : x)[L].replace(/\{(\w+)\}/g, (_, k) => o[k]);
     const phrases = (x) => x.split('|').map((k) => `<span class="ph">${k}</span>`).join(L ? ' ' : '<wbr>');
     dlg = document.createElement('dialog');
     const el = dlg;
     el.className = `ls ls-${kind}`; el.tabIndex = -1; el.setAttribute('aria-label', t('name'));
-    el.innerHTML = '<div class="ls-head"><span class="ls-dots" role="img">' + steps.map(() => '<i></i>').join('') + '</span>' +
+    el.innerHTML = '<div class="ls-head">' + (tour ? '<span class="ls-rule"></span><span class="ls-dots ls-count"></span>' : '<span class="ls-dots" role="img">' + steps.map(() => '<i></i>').join('') + '</span>') +
       `<button type="button" class="ls-x" aria-label="${t('close')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` +
-      '<div class="ls-in"><div class="ls-text"><h2></h2><p></p></div><div class="ls-stage"></div></div>' +
+      '<div class="ls-in"><div class="ls-text"><h2></h2><p></p>' + (tour ? '<p class="ls-go"></p>' : '') + '</div><div class="ls-stage"></div></div>' +
       '<p class="ls-msg" role="status"></p>' +
       `<div class="ls-foot"><button type="button" class="ls-back">${t('back')}</button><button type="button" class="ls-next"><span>${t('skip')}</span><span>${t('next')}</span><span>${t('play')}</span></button></div>`;
     document.body.append(el);
@@ -328,7 +436,7 @@
     let at = 0, q = null, timer = 0;
 
     const say = (kindOf, x, o = {}) => {
-      const msg = $('.ls-msg'), html = x ? `<span class="ls-say"><svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="${kindOf === 'ok' ? '✓' : '×'}"><path d="${MARK[kindOf]}"/></svg> ${phrases(t(x, o))}</span>` : '';
+      const msg = $('.ls-msg'), html = x ? `<span class="ls-say">${kindOf ? `<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="${kindOf === 'ok' ? '✓' : '×'}"><path d="${MARK[kindOf]}"/></svg> ` : ''}${phrases(t(x, o))}</span>` : '';
       if (msg.dataset.html === html) return;
       msg.dataset.html = html; msg.innerHTML = html;
       window.latexSpacing?.(msg);
@@ -351,19 +459,22 @@
       el.classList.toggle('done', q.done);
       next.dataset.is = !q.done ? 'skip' : at === steps.length - 1 ? 'play' : 'next';
       next.setAttribute('aria-label', t(next.dataset.is));
+      if (tour) { const c = `${at + 1} / ${steps.length}`; if ($('.ls-count').textContent !== c) $('.ls-count').textContent = c; } else
       $('.ls-dots').setAttribute('aria-label', t('step', { k: at + 1, n: steps.length }));
       el.querySelectorAll('.ls-dots i').forEach((d, k) => { d.className = k < at || (k === at && q.done) ? 'full' : k === at ? 'now' : ''; });
     };
     // the red line of a step is there from the start
-    const start = (p) => (p.s.line ? { kind: 'line', cells: p.lines.find((l) => p.s.line.map(p.id).every((i) => l.includes(i))) } : null);
+    const start = (p) => (p.s.line ? { kind: 'line', cells: between(p, p.s.line.map(p.id)) } : null);
+    const between = (p, [a, b]) => { const l = p.lines.find((x) => x.includes(a) && x.includes(b)); return l.slice(l.indexOf(a), l.indexOf(b) + 1); };
     const show = (k) => {
       clearTimeout(timer);
       at = k;
-      const s = steps[at], p = setUp(s);
-      q = { p, see: start(p), done: false, picked: new Map((s.lit || []).map((c) => [p.id(c), 0])), center: s.center ? p.id(s.center) : -1, miss: -1, wrong: -1 };
+      const s = steps[at], p = tour ? walk(at) : setUp(s);
+      q = { p, see: s.hide ? null : start(p), done: tour && !s.want && !s.free, picked: new Map((s.lit || []).map((c) => [p.id(c), 0])), center: s.center ? p.id(s.center) : -1, miss: -1, wrong: -1 };
       for (const i of q.picked.keys()) q.picked.set(i, p.co[i].findIndex((c, d) => c !== p.co[q.center][d]));
       $('h2').innerHTML = phrases(s.h[L]);
-      $('.ls-text p').innerHTML = phrases(s.p[L]);
+      $('.ls-text p').innerHTML = s.list ? `<span class="ls-list">${s.list[L].map((x, n) => `<span data-n="${n + 1}">${x}</span>`).join('')}</span>` : phrases(s.p[L]);
+      if (tour) { $('.ls-go').innerHTML = phrases(s.go[L]); $('.ls-rule').textContent = s.rule ? t('rule', { k: s.rule }) : ''; }
       window.latexSpacing?.($('.ls-text'));
       $('.ls-back').disabled = !at;
       say('ok', '');
@@ -393,7 +504,45 @@
       }
       draw();
     };
+    // the walk: only the framed cells count, and a cell that is right stays as it is
+    const turn = (i) => {
+      const { p } = q, s = p.s, me = q, next1 = { u: 'b', b: 'w', w: 'u' };
+      if (s.free) {
+        p.st[i] = next1[p.st[i]];
+        if (p.st[i] === 'w') q.done = true;
+        say('', s.free[p.st[i]]); draw(); return;
+      }
+      if (q.done || performance.now() < q.until) return;
+      if (!p.want.has(i)) {
+        say('', s.frame ? 'in' : 'left');
+        stage.querySelectorAll('.ls-frames rect').forEach((r) => r.animate([{ opacity: 1 }, { opacity: 0.15 }, { opacity: 1 }], { duration: 320, iterations: 2 }));
+        return;
+      }
+      if (p.st[i] === p.want.get(i)) return;
+      clearTimeout(timer);
+      p.st[i] = next1[p.st[i]];
+      const wrong = [...p.want].filter(([c, v]) => p.st[c] !== v && p.st[c] !== 'u').map(([c]) => c);
+      if ([...p.want].every(([c, v]) => p.st[c] === v)) {
+        q.done = true; q.see = null; say('ok', s.ok); draw();
+        // what follows from it, one cell after the other
+        moves(s.then).forEach(([c, v], k) => setTimeout(() => { if (q === me && el.isConnected) { p.st[p.id(c)] = v; draw(); } }, 320 + 130 * k));
+        return;
+      }
+      const line = s.line && !s.hide ? start(p) : null;
+      if (!wrong.length) { q.see = line; say('', ''); draw(); return; }
+      const w = wrong.includes(i) ? i : wrong[0], name = p.co[w].slice(0, 2).map((c) => c + 1).join('');
+      const tell = () => {
+        const seen = problem(p), black = p.st[w] === 'b';
+        const x = seen?.kind === 'adj' && s.both ? s.both : black && s.half ? s.half : s.no?.[name] || s.no?.['*'];
+        q.see = x === s.both ? seen : s.line ? start(p) : seen;
+        say('no', x); draw();
+      };
+      q.see = line;
+      // black on the way to white is no mistake: wait a moment before saying why it cannot stay
+      if (p.st[w] === 'b' && !s.look) { say('', ''); draw(); timer = setTimeout(() => { if (q === me) tell(); }, 480); } else { tell(); if (s.look) q.until = performance.now() + 500; }
+    };
     const press = (i) => {
+      if (tour) { turn(i); return; }
       const { p } = q, s = p.s;
       if (q.done || !p.open.has(i)) return;
       if (s.center) { pick(i); return; }
@@ -468,5 +617,5 @@
     b.closest('dialog')?.close();
     open(b.dataset.lesson);
   });
-  window.HeyawakeLesson = { open, isOpen: () => !!dlg, _test: { STEPS, setUp, problem, finished } };
+  window.HeyawakeLesson = { open, isOpen: () => !!dlg, _test: { STEPS, WALK, setUp, walk, problem, finished } };
 })();

@@ -5,7 +5,7 @@
   --ls-undecided: #cfe5f7; --ls-room: #FBE3D6; --ls-edge: #B0603A; --ls-violet: #5a35ad; --ls-num-o: #9a4a24; --ls-num-v: #5a35ad; --ls-disc: #595959;
   box-sizing: border-box; width: min(430px, calc(100vw - 16px)); height: min(530px, calc(100dvh - 16px)); max-width: none; max-height: none; margin: auto; padding: 0;
   border: 0; border-radius: 16px; background: var(--ls-paper); color: var(--ls-fg); overflow: hidden; outline: 0; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.3);
-  font-family: var(--font-text); font-size: 16px; line-height: 1.6; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  font-family: var(--font-text); font-size: 16px; line-height: 1.6; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
 @media (prefers-color-scheme: dark) {
   .ls {
@@ -97,9 +97,25 @@
 .ls-m { fill: var(--ls-fg); font-family: 'LM Math', 'LaTeX Latin', serif; font-size: 14px; text-anchor: middle; }
 .ls-box { stroke: var(--ls-line); stroke-width: 1; }
 .ls-box.far { stroke-dasharray: 3 3; }
-.ls-blue, .ls-red { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+.ls-blue, .ls-red { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
 .ls-blue { stroke: var(--ls-blue); }
 .ls-red { stroke: var(--ls-red); }
+
+/* ---- Heyawake: one puzzle solved together (WALK in lesson.js) ---- */
+.ls-plain { height: min(660px, calc(100dvh - 16px)); }
+.ls-plain .ls-text { height: 11.4em; }
+.ls-plain .ls-text h2 { margin-bottom: 0.15rem; }
+.ls-plain .ls-go { margin-top: 0.3rem; font-weight: 700; color: var(--ls-blue); }
+.ls-count { font-size: 0.95rem; }
+.ls-rule { position: absolute; left: 16px; font-size: 0.86rem; color: var(--ls-gray); }
+.ls-list { display: inline-block; text-align: left; }
+.ls-list > span { display: block; white-space: nowrap; padding-left: 1.5em; position: relative; }
+.ls-list > span::before { content: attr(data-n); position: absolute; left: 0; color: var(--ls-gray); }
+.ls-room.cross { stroke: var(--ls-red); stroke-width: 2.4; }
+.ls-frames rect { fill: none; stroke: var(--ls-blue); stroke-width: 3; }
+.ls-frames { pointer-events: none; transition: opacity 0.2s; }
+.ls-frames.off { opacity: 0; }
+.ls-over { pointer-events: none; }
 
 /* ---- 4D: two pictures, one above the other on a phone, side by side when there is room ---- */
 .ls-four { width: min(440px, calc(100vw - 16px)); height: min(730px, calc(100dvh - 12px)); }
@@ -115,7 +131,8 @@
   .ls-in { flex-direction: row; align-items: center; }
   .ls-text { width: 38%; height: auto; padding-right: 0; align-self: flex-start; padding-top: clamp(4px, 9dvh, 40px); }
   .ls-stage, .ls-four .ls-stage { align-self: stretch; flex-direction: row; gap: 18px; }
-  .ls-four figure { align-self: stretch; }
+  .ls-four figure, .ls-plain figure { align-self: stretch; }
+  .ls-plain .ls-text { width: 47%; height: auto; padding-top: clamp(0px, 6dvh, 32px); }
   .ls-msg { position: absolute; left: 110px; right: 130px; bottom: 6px; height: 48px; }
   .ls-foot { height: 54px; padding-bottom: 8px; }
 }
