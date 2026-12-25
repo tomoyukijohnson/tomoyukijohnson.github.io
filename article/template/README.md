@@ -9,7 +9,7 @@ For an AI assistant: read this whole file before changing anything.
 2. Replace every `TODO`: the title (both languages, in `<title>`, the two
    `<meta name="title-…">` tags and the `<h1>`), the date, and the text.
    For a handwritten title, add `titleJ.svg` and `titleE.svg` (plus `titleJD.svg`
-   and `titleED.svg` for dark mode) and use the commented `<picture>` blocks.
+   and `titleED.svg` for dark mode) and use the commented `<h1>` with the pictures.
    Don't type sizes or a preload script: step 5 adds them.
 3. Add the article to the list in `index.html` (newest first). Copy an
    existing `<li>`: title and date in both languages. The home page fetches

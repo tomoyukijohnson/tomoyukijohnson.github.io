@@ -176,9 +176,7 @@
 .hw-start { display: none; }
 .paused .hw-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.45rem;
   padding: 0.7rem 1.5rem 0.7rem 1.2rem; border: 0; border-radius: 999px; background: #111; color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); animation: hw-pop-mid 0.25s ease-out; }
-/* the same pop, keeping the button centered (hw-pop's transform would drop the translate) */
-@keyframes hw-pop-mid { 0% { transform: translate(-50%, -50%) scale(0.92); } 100% { transform: translate(-50%, -50%); } }
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); animation: fade-in 0.16s ease-out; }
 .paused .hw-start:hover { transform: translate(-50%, -50%) scale(1.04); }
 .hw-start svg { width: 18px; height: 18px; fill: currentColor; }
 /* the 3, 2, 1 after Start */
@@ -205,7 +203,7 @@
 .hw-lv-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s; }
 .hw-lv-btn[aria-expanded='true'] svg { transform: rotate(180deg); }
 .hw-top-lv .hw-levels { position: absolute; top: calc(100% + 4px); left: 0; z-index: 20; flex-direction: column; width: max-content; min-width: 8.5rem; margin: 0; padding: 4px; border-radius: 14px; background: var(--bg, #f9f9f9); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); display: none; }
-.hw-top-lv .hw-levels.open { display: flex; animation: hw-pop 0.18s ease-out; }
+.hw-top-lv .hw-levels.open { display: flex; animation: fade-in 0.16s ease-out; }
 .hw-top-lv .hw-levels button { text-align: left; border-radius: 10px; padding: 0.45rem 0.8rem; font-size: 0.95rem; }
 /* timer, pause, globe and ? sit the same distance apart (about 14px between what you see):
    the icons are 16.5px drawings inside 40px buttons, so the buttons pull together */
@@ -259,9 +257,8 @@ html:has(.hw-app) { scroll-behavior: smooth; }
 .hw-more-btn svg circle { fill: currentColor; stroke: none; }
 .hw-bar .hw-more-btn[aria-expanded='true'] { background-color: var(--fg, #111); color: var(--bg, #f9f9f9); }
 .hw-menu { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 15; display: flex; flex-direction: column; min-width: 11.5rem; padding: 4px;
-  background: var(--bg, #f9f9f9); border: 1px solid var(--box); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); animation: hw-menu-in 0.16s ease-out; }
+  background: var(--bg, #f9f9f9); border: 1px solid var(--box); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); animation: fade-in 0.16s ease-out; }
 .hw-menu[hidden] { display: none; }
-@keyframes hw-menu-in { from { opacity: 0; transform: translate(-50%, 6px); } }
 .hw-bar .hw-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.7rem; border: 0; border-radius: 10px; font-size: 0.92rem; text-align: left; white-space: nowrap; }
 .hw-bar .hw-item:hover, .hw-bar .hw-item:focus-visible { background: rgba(127, 127, 127, 0.14); outline: none; }
 .hw-item svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -345,7 +342,7 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
   .hw-app .hw-bar .hw-sep { margin: 0 3px; }
   .hw-app .hw-bar .hw-text { order: -2; margin: 0 3px 10px; } /* New puzzle, once solved: a row of its own above the icons */
   .hw-app .hw-bar::before { content: ''; order: -1; flex: 0 0 100%; }
-  .hw-app .hw-menu { left: auto; right: 0; bottom: 54px; transform: none; animation: none; }
+  .hw-app .hw-menu { left: auto; right: 0; bottom: 54px; transform: none; }
   .hw-top-lv .hw-levels { max-height: calc(100svh - 58px); box-sizing: border-box; overflow-y: auto; }
   .hw-top-lv .hw-levels button { padding: 0.45rem 0.8rem; }
   .hw-top-lv .hw-levels .hw-race { padding: 0.5rem 0.8rem; }
@@ -355,4 +352,4 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
 /* phones: the top row is full, so the "ASCII" link (assets/site.css) stands right under the globe */
 @media (max-height: 520px) and (pointer: coarse) { .hw-top .ascii-link { position: absolute; top: calc(env(safe-area-inset-top) + 51px); right: 63px; margin: 0; transform: translateX(50%); } }
 @media (max-width: 520px) { .hw-top .ascii-link { position: absolute; top: calc(env(safe-area-inset-top) + 51px); right: 57px; margin: 0; transform: translateX(50%); } }
-@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) { .hw-top:has(.site-lang-btn[aria-expanded='true']) .ascii-link { visibility: hidden; } } /* the menu opens over it */
+@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) { .hw-top .ascii-link { transition: opacity 0.16s; } .hw-top:has(.site-lang-btn[aria-expanded='true']) .ascii-link { opacity: 0; pointer-events: none; } } /* the menu opens over it */

@@ -92,6 +92,10 @@
       const b = e.target.closest('[data-pick]');
       if (b) { setLang(b.dataset.pick); open(false); }
     });
+    // the letters of 日本語 ready before the menu opens: an English page may not have needed the Japanese font yet
+    const warm = () => { const s = getComputedStyle(menu.querySelector('[lang="ja"]')); document.fonts?.load(`${s.fontWeight} 16px ${s.fontFamily}`, '日本語').catch(() => {}); };
+    btn.addEventListener('pointerenter', warm, { once: true });
+    if (document.readyState === 'complete') setTimeout(warm, 800); else window.addEventListener('load', () => setTimeout(warm, 800), { once: true });
     document.addEventListener('pointerdown', (e) => { if (!host.contains(e.target)) open(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
   }

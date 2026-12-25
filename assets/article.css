@@ -20,6 +20,7 @@ header {
   margin-bottom: 6rem;
 }
 header h1 { margin: 0 0 0.6rem; font-size: 2rem; line-height: 1.35; }
+header h1.title-hand { margin: 0; font-size: inherit; line-height: normal; } /* a handwritten title: the pictures keep their own spacing */
 header img { margin-top: 0 !important; margin-bottom: 1rem; user-select: none; -webkit-user-select: none; }
 header .meta, .meta { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.5rem; }
 
