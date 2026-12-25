@@ -1,7 +1,8 @@
 // The scrolling entrance to Heyawake (heyawake-intro/). One set of 36 circles from start to end:
 // a sunflower, a 6 x 6 board, a wall of boards, the four rules, the one answer, then the same 36
-// cells as 4 x 3 x 3 and as 3 x 3 x 2 x 2. Everything is SVG and is a function of the scroll
-// position alone (plus a slow drift over time at the start and the end), so it also runs backwards.
+// cells as 4 x 3 x 3 and as 3 x 3 x 2 x 2. Everything is SVG and is a function of one number, the
+// moment t (plus a slow drift over time at the start and the end), so it also runs backwards.
+// Scrolling moves t from one checkpoint (STOPS) to the next and always comes to rest on one.
 //
 // The numbers are exact, counted by computer for this board (all four rules added one by one):
 const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
@@ -35,9 +36,12 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
   const set = (e, k, v) => { const c = e.seen || (e.seen = {}); if (c[k] !== v) { c[k] = v; e.setAttribute(k, v); } };
   const f = (x) => Math.round(x * 100) / 100, show = (e, o) => { set(e, 'opacity', f(o)); set(e, 'visibility', o > 0.004 ? 'visible' : 'hidden'); };
 
-  // ---- when things happen (in screens of scrolling, times PACE) ----
-  const PACE = 0.8, END = 15.7;
-  const GATHER = [0.4, 1.0], LIGHT = [1.02, 2.06], COLORINGS = [2.3, 2.47, 2.64, 2.81], TO_TOUCH = 3.0;
+  // ---- when things happen (t) ----
+  const STOPS = [0, 2.17, 4.1, 5.85, 7.6, 9.25, 11.2, 12.1, 13.45, 15.1], K = STOPS.length - 1, END = STOPS[K];
+  // how fast the story plays after a swipe (t per second): slower where there is something to see
+  const SLOW = [[1.02, 2.02, 0.8], [5.26, 5.38, 0.2], [7.0, 7.15, 0.2], [8.68, 8.84, 0.2], [10.6, 10.76, 0.25]];
+  const pace = (t) => SLOW.find(([a, b]) => t >= a && t < b)?.[2] ?? 1.05;
+  const GATHER = [0.4, 1.0], LIGHT = [1.02, 1.98], COLORINGS = [2.3, 2.47, 2.64, 2.81], TO_TOUCH = 3.0;
   const inkKeys = Array.from({ length: N }, () => []); // [from, to, black (1) or white (0)]
   const turn = (t0, len, to, spread = 0) => to.forEach((v, i) => { const s = t0 + spread * rand(i * 7 + Math.round(t0 * 100)); inkKeys[i].push([s, s + len, v]); });
   const lit = (k) => mix(LIGHT[0], LIGHT[1], k / (N - 1)); // the cells light up one by one, row by row
@@ -49,7 +53,7 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
   turn(8.82, 0.2, NEARLY, 0.04);
   turn(10.76, 0.14, ANSWER);
   turn(12.6, 0.4, Array(N).fill(0)); // (then the inks of the 3D and the 4D board, below)
-  const CAPS = [[-1, 0.36], [0.72, 2.1], [2.4, 4.25], [4.55, 5.9], [6.15, 7.65], [7.9, 9.3], [9.55, 11.1], [11.35, 12.4], [12.75, 13.85], [14.15, 99]];
+  const CAPS = [[-1, 0.36], [0.72, 2.17], [2.4, 4.25], [4.55, 5.9], [6.15, 7.65], [7.9, 9.3], [9.55, 11.2], [11.42, 12.4], [12.75, 13.85], [14.15, 99]];
 
   // ---- the same 36 cells in 3 and 4 dimensions ----
   const lattice = (dim) => {
@@ -154,22 +158,27 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
   };
 
   // ---- sizes ----
-  let W = 0, H = 0, cx = 0, cy = 0, D = 0, zoomOut = 0.15, sun = 0, sunY = 0, screen = 1;
-  const caps = [...document.querySelectorAll('.in-cap')], fog = document.querySelector('.in-fog'), slot = document.querySelector('.in-caps'), top = document.querySelector('.in-top');
+  let W = 0, H = 0, cx = 0, cy = 0, D = 0, zoomOut = 0.15, sun = 0, sunY = 0, len = 1, tall = 0, at0 = 0, sunUp = 0, side = false, low = 0;
+  const caps = [...document.querySelectorAll('.in-cap')], fog = document.querySelector('.in-fog'), slot = document.querySelector('.in-caps'), top = document.querySelector('.in-top'), after = document.querySelector('.in-end');
+  const probe = (c) => { const e = stage.appendChild(document.createElement('div')); e.className = c; return e; }, small = probe('in-small'), seen = probe('in-seen');
+  const marks = STOPS.map(() => { const e = track.appendChild(document.createElement('div')); e.className = 'in-stop'; return e; });
   function layout() {
-    W = stage.clientWidth; H = stage.clientHeight; screen = H * PACE;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    track.style.height = `${Math.round(END * screen + H)}px`;
+    // H: the screen with the browser's bars, which everything has to fit; tall: without them
+    W = stage.clientWidth; H = small.clientHeight; tall = stage.clientHeight; len = Math.round(H * 0.5);
+    svg.setAttribute('viewBox', `0 0 ${W} ${tall}`);
+    track.style.height = `${K * len + tall}px`;
+    marks.forEach((e, k) => { e.style.top = `${k * len}px`; });
     box.wide = ticks.clientWidth;
-    const s = stage.getBoundingClientRect(), c = box.getBoundingClientRect(), p = slot.getBoundingClientRect(), side = getComputedStyle(stage).getPropertyValue('--side').trim() === '1';
+    side = getComputedStyle(stage).getPropertyValue('--side').trim() === '1';
+    const right = box.offsetLeft + box.offsetWidth, under = box.offsetTop + box.offsetHeight; // (without the move of settle)
     let size;
-    if (side) { const x0 = c.right - s.left + W * 0.03; size = Math.min(W - x0 - W * 0.05, H - 2 * top.clientHeight - 8, 620); cx = (x0 + W - W * 0.03) / 2; cy = H / 2 + 4; }
-    else { const y0 = c.bottom - s.top + 10, y1 = p.top - s.top - 6; size = Math.min(W - 40, y1 - y0); cx = W / 2; cy = (y0 + y1) / 2; }
-    D = size / 6.5; sun = Math.min((side ? 0.585 : 0.56) * D, (W - cx - 12 - R * D * 1.1) / 5.96); sunY = side ? cy : cy - 0.95 * D;
+    if (side) { const x0 = right + W * 0.03; size = Math.min(W - x0 - W * 0.05, H - 2 * top.clientHeight - 8, 620); cx = (x0 + W - W * 0.03) / 2; at0 = H / 2 + 4; }
+    else { const y0 = under + 10, y1 = slot.offsetTop - Math.max(18, Math.min(30, H * 0.042)); size = Math.min(W - 40, y1 - y0); cx = W / 2; at0 = (y0 + y1) / 2; }
+    D = size / 6.5; sun = Math.min((side ? 0.585 : 0.56) * D, (W - cx - 12 - R * D * 1.1) / 5.96); sunUp = side ? 0 : 0.95 * D;
     // the wall: enough boards to fill the screen when it is far away
     const pitch = side ? Math.max(76, W * 0.062) : 58;
     zoomOut = pitch / (7.3 * D);
-    const nx = Math.ceil(Math.max(cx, W - cx) / pitch) + 1, ny = Math.ceil(H / 2 / pitch) + 1, key = `${nx},${ny}`;
+    const nx = Math.ceil(Math.max(cx, W - cx) / pitch) + 1, ny = Math.ceil((tall / 2 + 40) / pitch) + 1, key = `${nx},${ny}`;
     if (wall.key !== key) {
       wall.key = key; wall.replaceChildren(); waves.length = tiles.length = 0;
       // one small path per board and color, in 12 groups that leave one after the other (a few huge paths would be slow to draw)
@@ -186,17 +195,25 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
     }
   }
 
-  // ---- one moment of the story: t in screens, now in seconds ----
+  // When the browser's bars go away there is more room below: the picture and the words move down a little.
+  function settle(px) {
+    low = px;
+    const a = f(px * (side ? 0.5 : 0.25)), b = f(px * (side ? 0.5 : 0.42));
+    cy = at0 + a; sunY = cy - sunUp;
+    box.style.transform = `translateY(${a}px)`; slot.style.transform = fog.style.transform = `translateY(${b}px)`;
+  }
+
+  // ---- one moment of the story: t, now in seconds ----
   let order = '';
   function draw(t, now) {
     const time = still ? 0 : now, zoom = Math.exp(Math.log(zoomOut) * (glide(at(t, 3.2, 3.95)) - glide(at(t, 4.5, 5.0)))) * (1 + 0.05 * step(t, 11.25, 11.6));
     const S = D * zoom, up = step(t, 12.45, 12.6), flatOn = t < 12.65;
     set(B, 'transform', `translate(${f(cx)} ${f(cy)}) scale(${S.toFixed(3)})`); set(over, 'transform', B.seen.transform);
     show(B, flatOn ? 1 : 0);
-    show(panel, step(t, 2.0, 2.2) * (1 - up));
+    show(panel, step(t, 1.95, 2.15) * (1 - up));
     show(wall, t > 3.2 && t < 5 ? 1 : 0);
     if (t > 3.2 && t < 5) {
-      const w = 7.3 * S, right = (W - cx) / w + 0.5, left = cx / w + 0.5, high = Math.max(cy, H - cy) / w + 0.5; // only the boards on the screen
+      const w = 7.3 * S, right = (W - cx) / w + 0.5, left = cx / w + 0.5, high = Math.max(cy, tall - cy) / w + 0.5; // only the boards on the screen
       for (const q of tiles) set(q.g, 'display', q.a < (q.left ? left : right) && q.b < high ? 'inline' : 'none');
     }
     if (t > 3.2 && t < 5) waves.forEach((g, k) => show(g, step(t, 3.2, 3.35) * (1 - step(t, 4.36 + k * 0.025, 4.42 + k * 0.025))));
@@ -233,7 +250,7 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
 
     // where the 36 cells are
     const a3 = A3 + (t - 13.3) * 0.75 + time * 0.12, a4 = A4 + (t - 14.7) * 0.3 + time * 0.07, g4 = 0.35 + (t - 14.7) * 0.9 + time * 0.16, h4 = 0.2 + (t - 14.7) * 0.4 + time * 0.05;
-    const S3 = D * 3.15, S4 = D * 2.8, place = [], P3 = t > 12.4 && t < 14.9 ? L3.co.map((c) => see3(c, a3, B3)) : null, P4 = t > 13.9 ? L4.co.map((c) => see4(c, a4, B4, g4, h4)) : null;
+    const S3 = D * 3.15, S4 = D * 2.65, place = [], P3 = t > 12.4 && t < 14.9 ? L3.co.map((c) => see3(c, a3, B3)) : null, P4 = t > 13.9 ? L4.co.map((c) => see4(c, a4, B4, g4, h4)) : null;
     const turnSun = time * 0.05 + 0.6 * step(t, 0, 1);
     for (let i = 0; i < N; i++) {
       let x = cx + px(i) * S, y = cy + py(i) * S, s = S, z = 0;
@@ -245,7 +262,7 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
       }
       s *= 1 + 0.16 * bump(t, lit(i), lit(i) + 0.16);
       const d = Math.hypot(X(i) - X(LAST), Y(i) - Y(LAST));
-      s *= 1 + 0.15 * bump(t, 10.88 + d * 0.05, 11.06 + d * 0.05);
+      s *= 1 + 0.15 * bump(t, 10.86 + d * 0.025, 11.03 + d * 0.025);
       if (P3) { const p = P3[to3[i]], e = glide(at(t, 12.5 + 0.12 * rand(i), 13.02 + 0.12 * rand(i))); x = mix(x, cx + p[0] * S3, e); y = mix(y, cy + p[1] * S3, e); s = mix(s, D * 0.78 * p[2], e); z = p[3] * e; }
       if (P4) { const p = P4[to4[i]], e = glide(at(t, 14.0 + 0.12 * rand(i + 60), 14.55 + 0.12 * rand(i + 60))); x = mix(x, cx + p[0] * S4, e); y = mix(y, cy + p[1] * S4, e); s = mix(s, D * 0.66 * p[2], e); z = mix(z, p[3], e); }
       place.push([x, y, s, z]);
@@ -285,25 +302,91 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
     if (c > 0) count(left(t));
   }
 
+  // ---- checkpoints ----
+  // Touch screens: the browser itself comes to rest on the .in-stop marks (CSS scroll snapping).
+  // Mouse, trackpad, keyboard: that would throw one turn of the wheel back, so it is done here.
+  const native = matchMedia('(pointer: coarse)').matches;
+  const endY = () => Math.min(after.offsetTop, document.documentElement.scrollHeight - innerHeight);
+  const yOf = (k) => (k > K ? endY() : track.offsetTop + k * len);
+  const where = (y = scrollY) => { const x = (y - track.offsetTop) / len; return x <= K ? Math.max(0, x) : K + Math.min(1, (y - yOf(K)) / Math.max(1, endY() - yOf(K))); };
+  const moment = (x) => { const k = Math.min(K - 1, Math.floor(x)); return x >= K ? END : mix(STOPS[k], STOPS[k + 1], x - k); };
+  let base = 0, dir = 0, lastY = scrollY, gliding = 0, mine = -1, rest = 0, held = false;
+  // the checkpoint this movement is heading for (base: the one it began at)
+  const pick = () => {
+    const x = where(), d = x - base;
+    if (Math.abs(scrollY - yOf(base)) <= 20) return base;
+    if (d > 0) return dir < 0 ? Math.max(base, Math.floor(x)) : Math.max(base + 1, Math.ceil(x - 0.25));
+    return dir > 0 ? Math.min(base, Math.ceil(x)) : Math.min(base - 1, Math.floor(x + 0.25));
+  };
+  const halt = () => { cancelAnimationFrame(gliding); gliding = 0; };
+  const jump = (y) => { mine = Math.round(y); scrollTo({ top: mine, behavior: 'instant' }); };
+  function glideTo(k) {
+    halt(); clearTimeout(rest);
+    base = k;
+    const a = scrollY, b = yOf(k), t0 = performance.now(), ms = 380 + Math.min(320, Math.abs(b - a) * 0.4);
+    if (still || Math.abs(b - a) < 1) { jump(b); ask(); return; }
+    const go = (now) => { const u = clamp((now - t0) / ms); jump(mix(a, b, 1 - (1 - u) ** 3)); gliding = u < 1 ? requestAnimationFrame(go) : 0; };
+    gliding = requestAnimationFrame(go);
+  }
+  const calm = () => {
+    clearTimeout(rest);
+    if (!native) rest = setTimeout(() => { if (held || gliding) return; if (scrollY > endY()) { base = K + 1; return; } glideTo(Math.max(0, Math.min(K + 1, pick()))); }, 130);
+  };
+  if (!native) {
+    addEventListener('wheel', (e) => { if (!e.ctrlKey) { halt(); calm(); } }, { passive: true });
+    addEventListener('touchstart', () => { held = true; halt(); }, { passive: true });
+    for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { held = false; calm(); }, { passive: true });
+    // dragging the scroll bar
+    addEventListener('pointerdown', (e) => { if (e.clientX >= document.documentElement.clientWidth) { held = true; halt(); } });
+    for (const n of ['pointerup', 'pointermove']) addEventListener(n, (e) => { if (held && e.pointerType === 'mouse' && !e.buttons) { held = false; calm(); } });
+    // one key, one checkpoint
+    addEventListener('keydown', (e) => {
+      const to = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (!to || e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.closest?.('a, button'))) return;
+      const k = gliding ? base : Math.round(where());
+      if (scrollY > endY() + 1 || (k > K && to > 0)) { halt(); return; } // the last part scrolls as usual
+      e.preventDefault(); dir = to; glideTo(Math.max(0, k + to));
+    });
+  }
+
   // ---- the loop: runs while something moves ----
-  let cur = null, last = 0, asked = 0;
-  const goal = () => Math.min(END, Math.max(0, (scrollY - track.offsetTop) / screen));
+  let cur = null, last = 0, asked = 0, down = false;
+  const goal = () => moment(Math.min(K, native || !dir ? where() : pick()));
+  const room = () => Math.max(0, Math.min(tall, seen.clientHeight) - H);
   function frame(ms) {
     asked = 0;
-    const to = goal(), dt = Math.min(64, ms - last); last = ms;
-    cur = cur === null || still ? to : cur + (to - cur) * (1 - Math.exp(-dt / 85));
+    const to = goal(), dt = Math.min(64, ms - last), far = cur === null ? 0 : to - cur, more = room(); last = ms;
+    if (cur === null || still) cur = to;
+    else { // follow, but let every scene play at a speed one can watch
+      let most = down ? 4 : far > 0 ? pace(cur) : 2.2;
+      if (Math.abs(far) > 2.3) most = Math.max(most, far * far * 0.5);
+      const go = far * (1 - Math.exp(-dt / 85)), cap = (most * dt) / 1000;
+      cur += Math.max(-cap, Math.min(cap, go));
+    }
     if (Math.abs(to - cur) < 0.0006) cur = to;
+    const slip = more - low; settle(still || Math.abs(slip) < 0.3 ? more : low + slip * (1 - Math.exp(-dt / 160)));
     draw(cur, ms / 1000);
     const drift = !still && (cur < 2.3 || cur > 12.4) && scrollY < track.offsetTop + track.offsetHeight;
-    if (cur !== to || (drift && !document.hidden)) ask();
+    if (cur !== to || low !== more || (drift && !document.hidden)) ask();
   }
   const ask = () => { if (!asked) asked = requestAnimationFrame(frame); };
-  const fit = () => { layout(); draw(cur = goal(), performance.now() / 1000); ask(); };
-  addEventListener('scroll', ask, { passive: true });
+  const fit = () => {
+    const x = len > 1 ? (gliding ? base : where()) : -1; halt(); layout(); settle(room());
+    if (x >= 0 && scrollY <= endY()) jump(x > K ? endY() : yOf(0) + x * len); // the same place in the story after turning the phone
+    draw(cur = goal(), performance.now() / 1000); ask(); if (x >= 0) calm();
+  };
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    if (Math.abs(y - mine) > 2) { if (y !== lastY) dir = Math.sign(y - lastY); if (gliding) halt(); calm(); }
+    lastY = y; ask();
+  }, { passive: true });
+  if (native) { addEventListener('touchstart', () => { down = true; }, { passive: true }); for (const n of ['touchend', 'touchcancel']) addEventListener(n, () => { down = false; ask(); }, { passive: true }); }
   document.addEventListener('visibilitychange', ask);
   let wide = 0;
-  new ResizeObserver(() => { const k = stage.clientWidth * 1e4 + stage.clientHeight; if (k !== wide) { wide = k; fit(); } }).observe(stage);
+  const sized = new ResizeObserver(() => { const k = `${stage.clientWidth},${stage.clientHeight},${small.clientHeight}`; if (k !== wide) { wide = k; fit(); } });
+  sized.observe(stage); sized.observe(small);
+  new ResizeObserver(ask).observe(seen);
   document.addEventListener('site:lang', fit);
-  fit();
-  window.heyawakeIntro = { draw: (t) => { cur = t; draw(t, 0); }, END, screen: () => screen };
+  fit(); base = Math.round(where());
+  window.heyawakeIntro = { draw: (t) => { cur = t; draw(t, 0); }, now: () => cur, END, STOPS, yOf };
 })();
