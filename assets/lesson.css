@@ -106,7 +106,9 @@
 .ls-plain .ls-text { height: 11.4em; }
 .ls-plain .ls-text h2 { margin-bottom: 0.15rem; }
 .ls-plain .ls-go { margin-top: 0.3rem; font-weight: 700; color: var(--ls-blue); }
-.ls-plain .ls-go:empty { display: none; }
+.ls-plain .ls-go:empty, .ls-new:empty { display: none; }
+/* a new rule */
+.ls-text .ls-new { width: max-content; margin: 0 auto 0.15rem; padding: 0 0.9em; border-radius: 999px; background: var(--ls-fg); color: var(--ls-paper); font-size: 0.84rem; line-height: 1.65; }
 .ls-count { font-size: 0.95rem; }
 .ls-rule { position: absolute; left: 16px; font-size: 0.86rem; color: var(--ls-gray); }
 .ls-list { display: inline-block; text-align: left; }
