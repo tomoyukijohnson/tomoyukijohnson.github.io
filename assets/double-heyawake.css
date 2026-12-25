@@ -25,8 +25,6 @@
 .dh-clue.v { fill: var(--clue-v); }
 .hw-cell.black .dh-clue.o { fill: #ffb48e; }
 .hw-cell.black .dh-clue.v { fill: #c9b3ff; }
-.making .hw-board svg { opacity: 0.35; transition: opacity 0.25s; pointer-events: none; }
-.making .hw-bar .hw-icon { opacity: 0.3; pointer-events: none; }
 
 /* the figures of the rules */
 .dh-fig { gap: 0.8rem 2.4rem; }

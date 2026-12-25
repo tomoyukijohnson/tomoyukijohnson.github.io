@@ -6,7 +6,7 @@
 //   R2  a cell whose blackening would cut the white cells apart: white
 // budget: give up after this many tries and return count -1. It counts tries, never time,
 // so the same puzzle gives the same result on every device.
-import { checkSolution } from './engine.js?v=202612250119';
+import { checkSolution } from './engine.js?v=202612250315';
 
 const UNSET = -1, WHITE = 0, BLACK = 1;
 
