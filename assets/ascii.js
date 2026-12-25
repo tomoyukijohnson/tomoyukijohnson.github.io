@@ -688,6 +688,8 @@
     if (small) { const e = document.createElement('span'); e.className = 'asc-icon'; const draw = () => e.replaceChildren(art(SMALL[small]())); draw(); redraws.add(draw); img.replaceWith(e); return; }
     if (name.startsWith('board-3d')) { hang(img, (W) => board3d(W < 640)); return; }
     if (name === 'board-sl.svg') { hang(img, () => boardSlices()); return; }
+    // a drawing with a stacked copy for phones: the wide one is enough here, hang() stacks its parts itself
+    if (img.closest('picture')?.querySelector('source[media*="max-width"]')) img.closest('picture').replaceWith(img);
     if (img.closest('picture') || /^(title|alignment|wall)/.test(name)) { // handwriting and balls: from their pixels
       const pic = img.closest('picture') || img, title = name.startsWith('title'), night = pic.querySelector?.('source')?.getAttribute('srcset');
       const load = (u) => { const i = new Image(); i.src = u; return i.decode().then(() => i); };

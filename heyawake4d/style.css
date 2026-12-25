@@ -136,6 +136,13 @@ body:not([data-view='slices']) .only-slices { display: none; }
 #slices-fit { transition: width 0.22s ease, margin 0.22s ease, opacity 0.22s ease, transform 0.22s ease; overflow: hidden; }
 #slices-fit.off { width: 0; margin-left: -2px; opacity: 0; transform: translateX(-8px); pointer-events: none; }
 
+/* New puzzle: in the bar once the board is solved, as in Heyawake (js/main.js showFresh moves it) */
+.fresh-btn { --fresh-gap: 8px; display: flex; justify-content: center; box-sizing: border-box; width: max-content; margin: 0 var(--fresh-gap) 0 0; padding: calc(0.3rem + 1px) 0; border: 0; border-radius: 999px; overflow: hidden; white-space: nowrap; cursor: pointer;
+  background: var(--fg); color: var(--space); font: inherit; font-size: 0.88rem; transition: width 0.22s ease, margin 0.22s ease, opacity 0.22s ease, transform 0.22s ease, visibility 0.22s; }
+.fresh-btn::before, .fresh-btn::after { content: ''; flex: none; width: 0.95rem; }
+.fresh-btn.off { width: 0; margin-right: -2px; opacity: 0; transform: translateX(-8px); visibility: hidden; pointer-events: none; }
+@media (hover: hover) { .fresh-btn:hover { opacity: 0.85; } }
+
 /* ---- ⋯ menu: the less used tools, above the toolbar ---- */
 .more-menu {
   position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 4;
@@ -198,8 +205,12 @@ body:not([data-view='slices']) .only-slices { display: none; }
 }
 /* phones and tablets: bigger tools at the bottom, the same as in Heyawake */
 @media (pointer: coarse), (max-width: 640px) {
-  .toolbar { gap: 0; bottom: calc(8px + env(safe-area-inset-bottom)); }
-  .toolbar .iconbtn { width: 46px; height: 46px; }
+  /* --icon: a button's width, less on narrow phones, so all of them fit in one row beside New puzzle */
+  .toolbar { gap: 0; bottom: calc(8px + env(safe-area-inset-bottom)); --icon: clamp(36px, (100vw - 144px) / 5, 46px); }
+  .toolbar:has(.fresh-btn:not(.off)):has(#slices-fit:not(.off)) { --icon: clamp(30px, (100vw - 132px) / 6, 46px); } /* zoomed in: one more */
+  .toolbar .iconbtn { width: var(--icon); height: 46px; padding: calc((46px - var(--icon)) / 2) 0; background-clip: content-box; }
+  .fresh-btn { --fresh-gap: 6px; }
+  .fresh-btn.off { margin-right: 0; }
   .toolbar .iconbtn svg { width: 26px; height: 26px; }
   #slices-fit.off { margin-left: 0; }
   .stage-wrap.stage-wrap, .slices-wrap.slices-wrap { bottom: calc(70px + env(safe-area-inset-bottom)); }
@@ -478,22 +489,16 @@ button, a, input, label { touch-action: manipulation; }
 .lost-x:hover { background: var(--hover); }
 .lost-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
-/* ---- races: a blurred cover with a countdown until the common start ---- */
-.race-cover {
-  position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 16px;
-  background: color-mix(in srgb, var(--paper) 55%, transparent);
-  -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
-  transition: opacity 0.4s;
-}
+/* ---- races: a countdown until the common start, in place of the board, as in Heyawake ---- */
+.race-cover { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 16px; background: var(--space); transition: opacity 0.4s; }
 .race-cover.out { opacity: 0; pointer-events: none; }
-.race-card { text-align: center; max-width: 22rem; }
+.race-card { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center; }
 .race-card p { margin: 0; }
-.race-lv { font-weight: 700; font-size: 1.05rem; }
-.race-cd { font-family: 'LM Roman', var(--serif); font-variant-numeric: tabular-nums; font-size: 3.2rem; line-height: 1.15; min-height: 1.15em; margin: 0.3rem 0 !important; }
-.race-cd.big { font-size: 5rem; }
-.race-at { font-size: 0.95rem; }
-.race-note { font-size: 0.85rem; color: var(--faint); margin-top: 0.8rem !important; line-height: 1.6; }
-.race-btns { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+.race-cd { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 3.4rem; line-height: 1; }
+.race-at { font-weight: 700; }
+.race-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; }
+.race-note .ph { white-space: nowrap; }
+.race-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 0.7rem; }
 .race-btn { font: inherit; font-size: 0.88rem; padding: 0.35rem 1rem; border-radius: 999px; cursor: pointer;
   border: 1px solid #b5653e; background: #fbe1d3; color: #111; font-weight: 700; }
 .race-btn.race-quit { background: transparent; border-color: var(--box); color: var(--fg); font-weight: 400; }

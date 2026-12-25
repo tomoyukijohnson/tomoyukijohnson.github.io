@@ -76,12 +76,13 @@ class Board:
                     yield c, n, self.room_of[c] == self.room_of[n]
 
 
-def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=(), mark=None, path=(), plain=False):
+def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=(), mark=None, path=(), plain=False, stack=False):
     """Writes name-3d.svg (the 3D view) and name-sl.svg (the slices view, with the mark).
     state: {cell: 'b'|'w'} (others undecided). clues: {cell: k}. err: cells with a red ring.
     bad: room letters with a red border. focus: the yellow cell, near: blue-ringed cells.
     path: cells joined by a thick blue line in the slices view (a connection to point out).
-    plain: no rooms, only cells and lines."""
+    plain: no rooms, only cells and lines.
+    stack: the 3D view once more for phones, the cubes one above the other (name-3d-v.svg)."""
     state = state or {}; clues = clues or {}
     sx, sy, sz, sw = board.size
     letters = {k: r[0] for k, r in enumerate(board.rooms)}
@@ -90,59 +91,62 @@ def fig(name, board, state=None, clues=None, err=(), bad=(), focus=None, near=()
     sizes = []
 
     # ---------- 3D view: one cube per w, cells projected obliquely ----------
-    used = {'FgSans': set(), 'FgRoman': set(), 'FgIt': set()}
-    els = []
-    # same view as the LaTeX board figure: x across, y down, z back at 45 degrees, half depth
-    EX, EY, EZ = (56, 0), (0, 56), (19.8, -19.8)
-    # box edges run midway between the cells' lines, so no edge sits on a link
-    mx, my, mz = 0.35, 0.35, 0.5
-    GAPC = 36
-    def raw(a, b, c):
-        return (a * EX[0] + b * EY[0] + c * EZ[0], a * EX[1] + b * EY[1] + c * EZ[1])
-    corners = [raw(a, b, c) for a in (-mx, sx - 1 + mx) for b in (-my, sy - 1 + my) for c in (-mz, sz - 1 + mz)]
-    minx = min(p[0] for p in corners); maxx = max(p[0] for p in corners)
-    miny = min(p[1] for p in corners); maxy = max(p[1] for p in corners)
-    cw = maxx - minx
-    LEG = 66  # room on the left for the axis legend
-    def P3(a, b, c, w):
-        x, y = raw(a, b, c)
-        return (LEG + 8 - minx + w * (cw + GAPC) + x, 8 - miny + y)
-    for w in range(sw):
-        xs, ys, zs = (-mx, sx - 1 + mx), (-my, sy - 1 + my), (-mz, sz - 1 + mz)
-        V = {(i, j, k): P3(xs[i], ys[j], zs[k], w) for i in (0, 1) for j in (0, 1) for k in (0, 1)}
-        hidden = (0, 1, 1)  # back-bottom-left corner: its three edges are dashed
-        for a, b in itertools.combinations(V, 2):
-            if sum(p != q for p, q in zip(a, b)) != 1:
-                continue
-            (x1, y1), (x2, y2) = V[a], V[b]
-            els.append(f'<line class="cb{" cbh" if hidden in (a, b) else ""}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>')
-    for c, n, same in board.links():
-        if c[3] != n[3]:
-            continue  # the cubes sit side by side: w links are not drawn
-        (x1, y1), (x2, y2) = P3(*c), P3(*n)
-        cls = f'e3 {rcls(board.room_of[c])}' if same and not plain else 'ex'
-        els.append(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>')
-    for c in sorted(board.cells, key=lambda c: (c[3], -c[2], c[1], c[0])):
-        x, y = P3(*c)
-        r = 9.4
-        k = board.room_of[c]
-        els += cell_svg(c, x, y, r, state, clues, err, focus, near, used, ring_cls=('d2' if plain else f'd3 {rcls(k)}') + (' clue3' if c in clues else ''),
-                        letter=letters[k] if c not in clues and state.get(c) != 'b' and not plain else None)
-    lab_y = 8 + (maxy - miny) + 24
-    for w in range(sw):
-        els.append(math_label(LEG + 8 + w * (cw + GAPC) + cw / 2, lab_y, 'w', w + 1, used))
-    # axis legend, as in the game: w to the right on top, then x, y, z from one point
-    gy = 8 + (maxy - miny) / 2 - 22
-    # (no w arrow: the cubes are already labeled w = 1, w = 2)
-    ox, oy = 16, gy + 30
-    for ax, (dx, dy), lab in ((2, EZ, 'z'), (0, EX, 'x'), (1, EY, 'y')):
-        n = (dx * dx + dy * dy) ** 0.5
-        ex, ey = ox + dx / n * 28, oy + dy / n * 28
-        lx, ly = ex + dx / n * 11, ey + dy / n * 11 + 5
-        els.append(arrow(ox, oy, ex, ey, ax, used, lab, (lx, ly)))
-    W3, H3 = LEG + 16 + sw * cw + (sw - 1) * GAPC, lab_y + 8
-    open(OUT + name + '-3d.svg', 'w').write(assemble(els, W3, H3, board, used))
-    sizes.append((name + '-3d', round(W3 * SCALE), round(H3 * SCALE)))
+    for v in (False, True) if stack else (False,):
+        used = {'FgSans': set(), 'FgRoman': set(), 'FgIt': set()}
+        els = []
+        # same view as the LaTeX board figure: x across, y down, z back at 45 degrees, half depth
+        EX, EY, EZ = (56, 0), (0, 56), (19.8, -19.8)
+        # box edges run midway between the cells' lines, so no edge sits on a link
+        mx, my, mz = 0.35, 0.35, 0.5
+        GAPC = 36
+        def raw(a, b, c):
+            return (a * EX[0] + b * EY[0] + c * EZ[0], a * EX[1] + b * EY[1] + c * EZ[1])
+        corners = [raw(a, b, c) for a in (-mx, sx - 1 + mx) for b in (-my, sy - 1 + my) for c in (-mz, sz - 1 + mz)]
+        minx = min(p[0] for p in corners); maxx = max(p[0] for p in corners)
+        miny = min(p[1] for p in corners); maxy = max(p[1] for p in corners)
+        cw, ch = maxx - minx, maxy - miny
+        LEG = 66  # room on the left for the axis legend
+        def P3(a, b, c, w):
+            x, y = raw(a, b, c)
+            return (LEG + 8 - minx + x, 8 - miny + w * (ch + 18) + y) if v else (LEG + 8 - minx + w * (cw + GAPC) + x, 8 - miny + y)
+        for w in range(sw):
+            xs, ys, zs = (-mx, sx - 1 + mx), (-my, sy - 1 + my), (-mz, sz - 1 + mz)
+            V = {(i, j, k): P3(xs[i], ys[j], zs[k], w) for i in (0, 1) for j in (0, 1) for k in (0, 1)}
+            hidden = (0, 1, 1)  # back-bottom-left corner: its three edges are dashed
+            for a, b in itertools.combinations(V, 2):
+                if sum(p != q for p, q in zip(a, b)) != 1:
+                    continue
+                (x1, y1), (x2, y2) = V[a], V[b]
+                els.append(f'<line class="cb{" cbh" if hidden in (a, b) else ""}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>')
+        for c, n, same in board.links():
+            if c[3] != n[3]:
+                continue  # the cubes sit side by side: w links are not drawn
+            (x1, y1), (x2, y2) = P3(*c), P3(*n)
+            cls = f'e3 {rcls(board.room_of[c])}' if same and not plain else 'ex'
+            els.append(f'<line class="{cls}" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}"/>')
+        for c in sorted(board.cells, key=lambda c: (c[3], -c[2], c[1], c[0])):
+            x, y = P3(*c)
+            r = 9.4
+            k = board.room_of[c]
+            els += cell_svg(c, x, y, r, state, clues, err, focus, near, used, ring_cls=('d2' if plain else f'd3 {rcls(k)}') + (' clue3' if c in clues else ''),
+                            letter=letters[k] if c not in clues and state.get(c) != 'b' and not plain else None)
+        lab_y = 8 + ch + 24
+        for w in range(sw):
+            # stacked: the label stands in the free corner at the top left of each cube
+            els.append(math_label(LEG + 12, 8 + w * (ch + 18) + 14, 'w', w + 1, used) if v else
+                       math_label(LEG + 8 + w * (cw + GAPC) + cw / 2, lab_y, 'w', w + 1, used))
+        # axis legend, as in the game: w to the right on top, then x, y, z from one point
+        gy = 8 + ch / 2 - 22 + ((sw - 1) / 2 * (ch + 18) if v else 0)
+        # (no w arrow: the cubes are already labeled w = 1, w = 2)
+        ox, oy = 16, gy + 30
+        for ax, (dx, dy), lab in ((2, EZ, 'z'), (0, EX, 'x'), (1, EY, 'y')):
+            n = (dx * dx + dy * dy) ** 0.5
+            ex, ey = ox + dx / n * 28, oy + dy / n * 28
+            lx, ly = ex + dx / n * 11, ey + dy / n * 11 + 5
+            els.append(arrow(ox, oy, ex, ey, ax, used, lab, (lx, ly)))
+        W3, H3 = (LEG + 16 + cw, 16 + sw * ch + (sw - 1) * 18) if v else (LEG + 16 + sw * cw + (sw - 1) * GAPC, lab_y + 8)
+        open(OUT + name + ('-3d-v.svg' if v else '-3d.svg'), 'w').write(assemble(els, W3, H3, board, used))
+        sizes.append((name + ('-3d-v' if v else '-3d'), round(W3 * SCALE), round(H3 * SCALE)))
 
     # ---------- slices view ----------
     used = {'FgSans': set(), 'FgRoman': set(), 'FgIt': set()}
@@ -333,7 +337,7 @@ if __name__ == '__main__':
     # the center of a 3x3x3x3 board and all 8 of its neighbors
     B3 = Board((3, 3, 3, 3), [('A', (0, 2), (0, 2), (0, 2), (0, 2))])
     m = (1, 1, 1, 1)
-    out.append(fig('adj8', B3, focus=m, near=[tuple(v + s * (i == d) for i, v in enumerate(m)) for d in range(4) for s in (-1, 1)], plain=True))
+    out.append(fig('adj8', B3, focus=m, near=[tuple(v + s * (i == d) for i, v in enumerate(m)) for d in range(4) for s in (-1, 1)], plain=True, stack=True))
     out.append(fig('r1-ng', B4, state={o: 'b', (0, 0, 1, 0): 'b'}, err=[o, (0, 0, 1, 0)], mark='ng'))
     out.append(fig('r1-ok', B4, state={o: 'b', (1, 0, 1, 0): 'b'}, mark='ok'))
     out.append(fig('r2-ng', B4, state=allw(nb), err=[o], mark='ng'))

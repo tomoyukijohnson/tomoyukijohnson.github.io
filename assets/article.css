@@ -110,6 +110,7 @@ body { -webkit-user-select: none; user-select: none; }
 .content p.eq { text-align: center; margin: 1.1rem 0; }
 /* a room named in the text (A, B, C): the same tag as in the figures' room corners */
 .nobr { white-space: nowrap; }
+.nobr wbr { white-space: normal; } /* a long equation still breaks at its own places, only the period after it stays with it */
 .roomchip {
   display: inline-flex; align-items: center; justify-content: center; vertical-align: 0.12em; padding: 0 0 0.12em;
   width: 1.45em; height: 1.25em; box-sizing: border-box; border-radius: 0.24em; margin: 0;

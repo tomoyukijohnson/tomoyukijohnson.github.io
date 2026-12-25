@@ -3,9 +3,9 @@
 // Same steps as tools/make-puzzle.mjs: random box-shaped rooms, a random valid set of
 // black cells (R1, R2, R4), every room numbered, then numbers removed one at a time
 // while the solution stays unique and at least `keep` of the rooms keep theirs.
-import { createBoard, checkSolution } from './engine.js?v=202612241324';
-import { countSolutions } from './solver.js?v=202612241324';
-import { colorRooms } from './palette.js?v=202612241324';
+import { createBoard, checkSolution } from './engine.js?v=202612250054';
+import { countSolutions } from './solver.js?v=202612250054';
+import { colorRooms } from './palette.js?v=202612250054';
 
 // layout: 'joined' for rooms of very different sizes (Standard), else rooms cut from the whole board
 export function generate({ id, size, keep, seed, maxVol, title, layout = 'cut' }) {
