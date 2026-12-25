@@ -1,7 +1,7 @@
 /* The scrolling entrance to Heyawake (heyawake-intro/, assets/heyawake-intro.js) */
-:root { --in-line: #c9ced3; --in-rim: #5a5a5a; --in-ink: #141414; --in-water: #a9d0f5; --in-red: #e01b1b; --in-blue: #1f6feb; --in-yellow: #f2b705; --in-room: #fbe3d6; --in-orange: #b0603a; --in-pale: #cfcfcf; --in-panel: #fff; }
+:root { --in-line: #c9ced3; --in-rim: #595959; --in-black-rim: #000; --in-frame: #3a3a3a; --in-red: #e01b1b; --in-blue: #1f6feb; --in-room: #fbe3d6; --in-orange: #b0603a; --in-pale: #cfcfcf; --in-tag: #fff; }
 @media (prefers-color-scheme: dark) {
-  :root { --in-line: #454c53; --in-rim: #8d8d8d; --in-ink: #0b0b0b; --in-red: #ff6b6b; --in-blue: #7fb2ff; --in-room: #5c3b2c; --in-orange: #e0956b; --in-pale: #4c4c4c; --in-panel: #262626; }
+  :root { --in-line: #454c53; --in-black-rim: #888; --in-frame: #d8d8d8; --in-room: #5c3b2c; --in-orange: #e0956b; --in-pale: #4c4c4c; --in-tag: #2b1d16; }
 }
 body { overflow-x: clip; }
 .in-track { position: relative; }
@@ -75,27 +75,29 @@ body { overflow-x: clip; }
   .in-cue { margin-top: 0.4rem; }
 }
 
-/* ---- the drawing: units of one cell ---- */
-.in-panel { fill: var(--in-panel); stroke: var(--in-line); stroke-width: 0.03; }
+/* ---- the drawing, as the figures of the article (one cell is 40 units there and 1 here) ---- */
+.in-panel { fill: none; stroke: var(--in-frame); stroke-width: 0.06; }
 .in-cell { fill: #fff; }
-.in-ink { fill: var(--in-ink); }
-.in-water { fill: var(--in-water); }
-.in-rim { fill: none; stroke: var(--in-rim); stroke-width: 0.028; }
+.in-ink { fill: #1b1b1b; }
+.in-rim { fill: none; stroke: var(--in-rim); stroke-width: 0.0175; }
+.in-rim.on { stroke: var(--in-black-rim); }
 path.in-cell { stroke: var(--in-rim); stroke-width: 0.05; }
-@media (prefers-color-scheme: dark) { path.in-ink { stroke: var(--in-rim); stroke-width: 0.05; } }
-.in-ring { fill: var(--in-yellow); fill-opacity: 0.35; stroke: var(--in-yellow); stroke-width: 0.12; }
+@media (prefers-color-scheme: dark) { path.in-ink { stroke: var(--in-black-rim); stroke-width: 0.05; } }
+.in-mark { fill: none; stroke: var(--in-red); stroke-width: 0.0625; }
+.in-mark.way { stroke: var(--in-blue); }
+.in-dash { stroke: #8c8c8c; stroke-width: 0.0175; stroke-dasharray: 0.05 0.05; }
+.in-link { stroke: var(--in-orange); stroke-width: 0.05; }
 .in-room { fill: var(--in-room); }
-.in-roomline { fill: none; stroke: var(--in-orange); stroke-width: 0.035; }
-.in-roomline.bad { stroke: var(--in-red); stroke-width: 0.08; }
-.in-flow { stroke: var(--in-water); stroke-width: 0.3; stroke-linecap: round; }
-.in-bond { stroke: var(--in-red); stroke-width: 0.2; stroke-linecap: round; }
-.in-num { fill: #111; font-family: 'LaTeX Latin', serif; font-size: 0.47px; text-anchor: middle; }
+.in-roomline { fill: none; stroke: var(--in-orange); stroke-width: 0.025; }
+.in-roomline.bad { stroke: var(--in-red); stroke-width: 0.0625; }
+.in-flow, .in-run { stroke: var(--in-blue); stroke-width: 0.1; stroke-linecap: round; }
+.in-num { fill: #111; font-family: 'LaTeX Latin', serif; font-size: 0.425px; text-anchor: middle; }
 .in-num.on { fill: #fff; }
-.in-run { stroke: var(--in-blue); stroke-width: 0.075; stroke-linecap: round; }
-.in-run.bad { stroke: var(--in-red); stroke-width: 0.13; }
+.in-tag { fill: var(--in-tag); stroke: var(--in-orange); stroke-width: 0.0175; }
+.in-letter { fill: var(--in-orange); font: 700 0.2175px 'LM Sans', sans-serif; text-anchor: middle; }
 .in-beam { stroke: var(--in-blue); stroke-width: 0.02; }
 .in-splash { fill: none; stroke: var(--fg); stroke-width: 0.03; }
-.in-edge { stroke: var(--in-rim); stroke-width: 1.1; }
+.in-edge { stroke: #8c8c8c; stroke-width: 1.1; }
 .in-edge.new { stroke: var(--in-orange); stroke-width: 2; }
 
 /* ---- after the story: the way in ---- */

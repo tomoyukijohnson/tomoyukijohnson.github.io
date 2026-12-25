@@ -19,7 +19,7 @@
     <meta name="color-scheme" content="light dark">
     <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) requestAnimationFrame(function () { root.classList.remove('steady-late'); }); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
     <link rel="stylesheet" href="../fonts/latin-modern.css?v=ca1698eb">
-    <link rel="stylesheet" href="../fonts/japanese.css?v=aa721a59">
+    <link rel="stylesheet" href="../fonts/japanese.css?v=d0340678">
     <link data-jp-full data-href="../fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
     <script src="../assets/jp-fallback.js?v=d06c56ff" defer></script>
     <link rel="stylesheet" href="../assets/site.css?v=b1f20873">
@@ -27,9 +27,9 @@
     <script defer src="../assets/tap.js?v=12694300"></script>
     <script defer src="../assets/copy-tex.js?v=cd4a2782"></script>
     <!-- language (日本語 / English): not deferred, so the right one shows from the start -->
-    <script src="../assets/site-lang.js?v=a55f4752"></script>
-    <link rel="stylesheet" href="../assets/heyawake-intro.css?v=7db0edc5">
-    <script defer src="../assets/heyawake-intro.js?v=11ff188e"></script>
+    <script src="../assets/site-lang.js?v=8a9178be"></script>
+    <link rel="stylesheet" href="../assets/heyawake-intro.css?v=d942c51a">
+    <script defer src="../assets/heyawake-intro.js?v=82b0d549"></script>
 </head>
 <body>
     <main>
@@ -76,10 +76,16 @@
                     <p data-l="en" lang="en"><span class="ph">No white cell may be shut in.</span></p>
                 </div>
                 <div class="in-cap">
+                    <h2 data-l="ja"><span class="ph">オレンジの枠が、部屋。</span></h2>
+                    <h2 data-l="en" lang="en"><span class="ph">Each orange box</span> <span class="ph">is a room.</span></h2>
+                    <p data-l="ja"><span class="ph">この盤面は、</span><wbr><span class="ph">12 の部屋に分かれている。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">This board has 12 rooms.</span></p>
+                </div>
+                <div class="in-cap">
                     <h2 data-l="ja"><span class="ph">数字は、部屋の黒マスの数。</span></h2>
                     <h2 data-l="en" lang="en"><span class="ph">A number counts</span> <span class="ph">its room’s black cells.</span></h2>
-                    <p data-l="ja"><span class="ph">オレンジの枠が部屋。</span><wbr><span class="ph">数が合わない塗り方は消える。</span></p>
-                    <p data-l="en" lang="en"><span class="ph">The orange boxes are rooms.</span> <span class="ph">A wrong count is out.</span></p>
+                    <p data-l="ja"><span class="ph">2 の部屋には、黒マスが 2 つ。</span><wbr><span class="ph">数が合わない塗り方は消える。</span></p>
+                    <p data-l="en" lang="en"><span class="ph">A room with a 2 has 2 black cells.</span> <span class="ph">A wrong count is out.</span></p>
                 </div>
                 <div class="in-cap">
                     <h2 data-l="ja"><span class="ph">白い直線は 2 部屋まで。</span></h2>
