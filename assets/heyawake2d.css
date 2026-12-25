@@ -103,29 +103,38 @@
 /* the shape painted behind them is a circle, not a 34 by 40 oval: it leaves out the padding */
 .hw-clock .hw-pause, .hw-top .site-lang-btn, .hw-top #site-lang + .hw-ib { box-sizing: border-box; padding: 3px 0; background-clip: content-box; }
 @media (max-width: 520px) { .hw-clock .hw-pause, .hw-top .site-lang-btn, .hw-top #site-lang + .hw-ib { width: 30px; padding: 5px 0; } }
-/* no pause button (paused, solved, in a race): its place closes and the clock slides over next to the
-   globe; it opens again when the button is back (tuck() in heyawake2d.js adds .slide for the moment) */
-.hw-pause svg { flex: none; }
-.hw-pause[hidden], .racing .hw-pause { width: 0; margin-left: -2px; opacity: 0; visibility: hidden; }
-.hw-pause.slide { transition: width 0.3s ease, margin-left 0.3s ease, opacity 0.2s ease 0.1s, visibility 0.3s; }
-.hw-pause.slide[hidden] { transition: width 0.3s ease, margin-left 0.3s ease, opacity 0.12s ease, visibility 0.3s; }
-.hw-timer.done { font-weight: 700; }
+/* it stays where it is: paused, it is a play button; solved or in a race, there is nothing to pause and it is gray */
+.hw-pause:disabled { opacity: 0.25; cursor: default; background: transparent; }
+.hw-pause, .hw-bar .hw-icon { transition: opacity 0.2s; }
+.hw-pause .play { fill: currentColor; display: none; }
+.paused .hw-pause .play { display: inline; }
+.paused .hw-pause .bars { display: none; }
 .hw-stage { position: relative; }
 /* waiting for a race: the board is hidden behind a countdown */
 .hw-cover { display: none; }
 .waiting .hw-board { visibility: hidden; }
-.waiting .hw-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; position: absolute; inset: 0; text-align: center; }
+.waiting .hw-cover, .starting .hw-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; position: absolute; inset: 0; text-align: center; }
 .hw-count { font-size: 3.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .hw-at { font-weight: 700; }
-.hw-note { font-size: 0.85rem; color: var(--muted, #6b6b6b); max-width: 18em; }
-.hw-note .ph { white-space: nowrap; }
 .racing [data-act='fresh'], .racing .hw-bar [data-act='hint'], .racing .hw-code { display: none; }
 .racing:not(.waiting) .hw-levels [data-lv] { display: none; } /* the level can change until the start */
 .hw-cover-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.7rem; }
 .hw-cover-btns button { font: inherit; font-size: 0.88rem; padding: 0.35rem 1rem; border-radius: 999px; cursor: pointer; color: inherit; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
 .hw-cover-btns .hw-quit { background: transparent; border-color: rgba(127, 127, 127, 0.5); font-weight: 400; }
 .waiting .hw-seed { visibility: hidden; } /* the seed would give the puzzle away */
-.waiting .hw-bar .hw-icon, .waiting .hw-bar .hw-sep { display: none; }
+.waiting .hw-bar { visibility: hidden; }
+/* the start: the countdown fades out, then the board, the seed and the buttons fade in */
+.waiting .hw-cover { animation: fade-in 0.2s ease-out; }
+.starting .hw-cover { pointer-events: none; animation: fade-out 0.12s ease-out both; }
+.starting :is(.hw-board, .hw-seed, .hw-bar, .hw-msgwrap) { animation: fade-in 0.25s ease-out 0.1s backwards; }
+@keyframes fade-out { to { opacity: 0; } }
+/* another puzzle: the old board, seed and message fade out; the new ones fade in together, once it is made */
+.hw-board, .hw-seed { transition: opacity 0.16s ease; }
+.making :is(.hw-board, .hw-seed, .hw-msgwrap) { opacity: 0; transition: opacity 0.16s ease; }
+.making .hw-stage, .making .hw-bar { pointer-events: none; }
+.hw-making { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s ease; }
+.making .hw-making { opacity: 1; transition: opacity 0.2s ease 0.5s; } /* only when it takes a while */
+.waiting .hw-making { display: none; }
 .hw-row2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 1rem; }
 .hw-row2 .hw-race { font: inherit; font-size: 0.88rem; color: inherit; cursor: pointer; padding: 0.3rem 1rem; border-radius: 999px; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
 /* the seed, like a verification code: two word boxes and two digit boxes; one hidden input behind them */
@@ -213,7 +222,7 @@
    so a gap above makes up the difference; on a low screen it gives way before the board does */
 .hw-app .hw2d { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 0 12px; }
 .hw-app .hw2d::before { content: ''; flex: 0 1000 38px; }
-.hw-app .hw-status { flex: none; justify-content: center; gap: 0.9rem; max-width: none; margin: 0.35rem auto 0.4rem; }
+.hw-app .hw-status { flex: none; min-height: 2.05rem; box-sizing: border-box; justify-content: center; gap: 0.9rem; max-width: none; margin: 0.35rem auto 0.4rem; }
 .hw-app .hw-status .hw-race { font: inherit; font-size: 0.85rem; color: inherit; cursor: pointer; padding: 0.22rem 0.9rem; border-radius: 999px; border: 1px solid var(--room-edge); background: var(--room); font-weight: 700; }
 .hw-app { --blur: 28px; --pad: 76px; }
 @media (min-width: 600px) and (min-height: 521px) { .hw-app { --blur: 42px; --pad: 114px; } } /* bigger cells */
@@ -229,6 +238,17 @@
 .hw-app .hw-bar { flex: none; margin-top: 0.5rem; }
 .hw-app .hw-msgwrap { flex: none; height: 5.1rem; align-content: start; } /* a fixed slot (three lines): a message never moves the board */
 .hw-app .hw-msg { padding-top: 0.3rem; }
+/* the slot is always there, so a message only fades */
+.hw-app .hw-msgwrap { grid-template-rows: 1fr; transition: opacity 0.28s ease; }
+.hw-app .hw-msgwrap > .hw-msg { transform: none; }
+/* solved: a new puzzle (in a race: copy the result) beside the message, so the icons stay where they are */
+.solved .hw-app .hw-msgwrap { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem 0.9rem; }
+.solved .hw-app .hw-msgwrap > .hw-msg { flex: none; padding: 0; margin: 0 !important; }
+.hw-after { display: none; }
+.solved .hw-after { display: block; }
+.hw-after button { font: inherit; font-size: 0.88rem; line-height: 1.4; padding: 0.32rem 0.95rem; border: 0; border-radius: 999px; background: #111; color: #fff; white-space: nowrap; cursor: pointer; }
+.hw-after button[hidden] { display: none; }
+@media (prefers-color-scheme: dark) { .hw-after button { background: #f2f2f2; color: #111; } }
 @media (min-width: 721px) { /* wide lines: two are enough (--hw-lines is read by balance() in heyawake2d.js) */
   .hw-app .hw2d::before { flex-basis: 12px; }
   .hw-app .hw-msgwrap { height: 3.5rem; }
@@ -251,7 +271,6 @@ html:has(.hw-app) { scroll-behavior: smooth; }
 @media (max-width: 400px) {
   .hw-bar { --bar-gap: 0px; }
   .hw-bar .hw-sep { margin: 0 3px; }
-  .hw-bar .hw-text { margin-right: 6px; }
 }
 @media (max-width: 355px) { .hw-bar .hw-icon { width: 33px; padding: 3.5px 0; background-clip: content-box; } }
 .hw-more-btn svg circle { fill: currentColor; stroke: none; }
@@ -262,22 +281,16 @@ html:has(.hw-app) { scroll-behavior: smooth; }
 .hw-bar .hw-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.7rem; border: 0; border-radius: 10px; font-size: 0.92rem; text-align: left; white-space: nowrap; }
 .hw-bar .hw-item:hover, .hw-bar .hw-item:focus-visible { background: rgba(127, 127, 127, 0.14); outline: none; }
 .hw-item svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-/* the game page: a new puzzle is in the level menu, and by the bar once the board is solved */
-.hw-app .hw-bar [data-act='fresh'] { display: flex; justify-content: center; box-sizing: border-box; width: max-content; padding: calc(0.3rem + 1px) 0; border: 0; overflow: hidden; white-space: nowrap; }
-.hw-app .hw-bar [data-act='fresh']::before, .hw-app .hw-bar [data-act='fresh']::after { content: ''; flex: none; width: 0.95rem; }
-/* closed until then. It opens and closes like the fit-to-screen icon of 4D Heyawake (--new-w: glideNew in the scripts) */
-body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: calc(-1 * var(--bar-gap)); opacity: 0; transform: translateX(-8px); visibility: hidden; pointer-events: none; }
-.racing .hw-app .hw-bar [data-act='fresh'] { display: none; }
-.solved.gliding .hw-app .hw-bar [data-act='fresh'] { width: var(--new-w); }
-.gliding .hw-app .hw-bar [data-act='fresh'] { transition: width 0.22s ease, margin 0.22s ease, opacity 0.22s ease, transform 0.22s ease, visibility 0.22s; }
 .hw-top .hw-new { font: inherit; font-size: 0.88rem; cursor: pointer; border: 0; border-radius: 999px; background: #111; color: #fff; text-align: center; white-space: nowrap; }
 .hw-top .hw-new:hover { opacity: 0.85; }
 @media (prefers-color-scheme: dark) { .hw-top .hw-new { background: #f2f2f2; color: #111; } }
 .hw-topnew { padding: 0.32rem 0.95rem; margin-left: 6px; }
+/* as wide as the longest level name, so the button beside it never moves */
+.hw-lv-size { display: flex; flex-direction: column; height: 0; overflow: hidden; visibility: hidden; font-size: 0.95rem; padding: 0 calc(0.75rem + 18px) 0 0.7rem; white-space: nowrap; }
 .hw-lv-seed, .hw-top-lv .hw-levels .hw-race, .hw-top-lv .hw-levels .hw-new { display: none; } /* a computer has these on the page */
 /* a phone: the menu is the levels, then a seed to play, compete, and a new puzzle, one row each */
 @media (max-width: 720px), (orientation: landscape) and (min-width: 560px) and (max-height: 520px) and (pointer: coarse) {
-  .hw-topnew { display: none; }
+  .hw-topnew, .hw-lv-size { display: none; }
   .hw-top-lv .hw-levels { min-width: 14rem; padding: 6px; border-radius: 16px; }
   .hw-top-lv .hw-levels button { padding: 0.6rem 0.8rem; }
   .hw-lv-seed { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 5px; padding: 0.55rem 0.3rem 0.55rem 0.8rem; border-top: 1px solid rgba(127, 127, 127, 0.3); font-size: 0.95rem; }
@@ -293,6 +306,7 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
   .hw-levels button:not([aria-pressed='true'], .hw-new):hover, .hw-cover-btns .hw-quit:hover, .hw-code-sug button:hover, .hw-bar .hw-text:hover { background: rgba(127, 127, 127, 0.14); }
   .hw-status .hw-race:hover, .hw-row2 .hw-race:hover, .hw-cover-btns .hw-invite:hover, .hw-code-sug button:first-child:hover { background: color-mix(in srgb, var(--room-edge) 20%, var(--room)); }
   .hw-bar button[data-act='fresh']:hover { background: #111; opacity: 0.85; }
+  .hw-after button:hover { opacity: 0.85; }
   .hw-code-go:enabled:hover { opacity: 0.85; }
 }
 @media (hover: hover) and (prefers-color-scheme: dark) { .hw-bar button[data-act='fresh']:hover { background: #f2f2f2; } }
@@ -340,8 +354,6 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
   .hw-app .hw-msg .ph { white-space: normal; } /* a phrase longer than the side may break */
   .hw-app .hw-bar { grid-area: 2 / 3; align-self: end; margin: 0 0 6px; --icon: clamp(29px, (100vw - 100svh - 42px) / 10, 44px); } /* as wide as the side allows */
   .hw-app .hw-bar .hw-sep { margin: 0 3px; }
-  .hw-app .hw-bar .hw-text { order: -2; margin: 0 3px 10px; } /* New puzzle, once solved: a row of its own above the icons */
-  .hw-app .hw-bar::before { content: ''; order: -1; flex: 0 0 100%; }
   .hw-app .hw-menu { left: auto; right: 0; bottom: 54px; transform: none; }
   .hw-top-lv .hw-levels { max-height: calc(100svh - 58px); box-sizing: border-box; overflow-y: auto; }
   .hw-top-lv .hw-levels button { padding: 0.45rem 0.8rem; }
@@ -349,7 +361,3 @@ body:not(.solved) .hw-app .hw-bar [data-act='fresh'] { width: 0; margin-right: c
   .hw-top-lv .hw-levels .hw-new { padding: 0.45rem 0.9rem; }
 }
 
-/* phones: the top row is full, so the "ASCII" link (assets/site.css) stands right under the globe */
-@media (max-height: 520px) and (pointer: coarse) { .hw-top .ascii-link { position: absolute; top: calc(env(safe-area-inset-top) + 51px); right: 63px; margin: 0; transform: translateX(50%); } }
-@media (max-width: 520px) { .hw-top .ascii-link { position: absolute; top: calc(env(safe-area-inset-top) + 51px); right: 57px; margin: 0; transform: translateX(50%); } }
-@media (max-width: 520px), (max-height: 520px) and (pointer: coarse) { .hw-top .ascii-link { transition: opacity 0.16s; } .hw-top:has(.site-lang-btn[aria-expanded='true']) .ascii-link { opacity: 0; pointer-events: none; } } /* the menu opens over it */

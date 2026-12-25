@@ -4,7 +4,7 @@
 // shared with Heyawake (assets/heyawake2d.js).
 (() => {
   const { LEVELS, engineFor, puzzleFor, unpack, UNK, WHITE, BLACK } = globalThis.DoubleHeyawake;
-  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, tuck, settled, menuRows, setupMenuRows, labelMenuRows, lockSize, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips } = globalThis.Heyawake2D;
+  const { seedText, parseSeed, readSeed, randomSeed, phrases, balance, esc, fmt, LINK, barTools, setupMore, menuRows, setupMenuRows, labelMenuRows, afterSolving, fadeStart, lockSize, SEEDS, hash, now, syncClock, clockText, raceSlot, setupTips } = globalThis.Heyawake2D;
   const D = 40, PAD = 20, CR = 13, M = 3; // whole numbers; M: room for the outer violet line
   const ENGINE = document.querySelector('script[src*="double-heyawake-engine.js"]').src;
 
@@ -53,9 +53,9 @@
       lv: { easy: 'かんたん', normal: 'ふつう', oni: '鬼' }, seedK: 'シード', seedPh: 'シード（例：あかいねこ42）', seedPlay: 'シードで遊ぶ', word: 'ことば', go: '遊ぶ',
       badSeed: 'シードが|読み取れません。', copied: 'コピーしました', link: 'この問題のリンクをコピー', resume: '再開', pause: '一時停止',
       race: '対戦', quit: '対戦をやめる', quitAsk: '対戦をやめますか？', invite: 'URL をコピー', raceReplay: 'この対戦は|もう始まっています。|今から|同じ問題を解きます。', result: '結果をコピー', startAt: '{t} に開始', raceOn: '対戦中は|ヒントを|使えません。',
-      waitNote: '同じ難易度で|「対戦」を押した人は、|同じ問題で|同時に始まります。|この間に URL を送れば、|相手も同じ対戦に|入れます。', resultText: 'ダブルへやわけ 対戦（{lv}・{at} 開始）{t}',
+      resultText: 'ダブルへやわけ 対戦（{lv}・{at} 開始）{t}',
       tip: { more: 'その他', undo: '取り消し', redo: 'やり直し', reset: 'リセット', hint: 'ヒント：次の\u20051\u2005手を表示', check: 'チェック', save: '保存する (S)', load: '保存に戻す (L)', race: '対戦をやめる' },
-      top: { back: 'ブログに戻る', ascii: ['ASCII（絵を文字で表示）', 'ASCII をやめる'], lang: '言語', help: '遊び方' } },
+      top: { back: 'ブログに戻る', lang: '言語', help: '遊び方' } },
     en: { fresh: 'New puzzle', good: 'No rule broken|so far.', solvedIn: 'Solved!|{t}', making: 'Making|a puzzle…',
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.',
       r3: ['An orange room|has the wrong number|of black cells.', 'A violet room|has the wrong number|of black cells.'],
@@ -64,9 +64,9 @@
       lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play',
       badSeed: 'That seed|cannot be read.', copied: 'Copied', link: 'Copy a link to this puzzle', resume: 'Resume', pause: 'Pause',
       race: 'Compete', quit: 'Quit the race', quitAsk: 'Quit the race?', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}', raceOn: 'Hints are off|while competing.',
-      waitNote: 'Everyone who presses Compete|on the same level|gets the same puzzle,|at the same moment.|Send the link now|and they can join|this race too.', resultText: 'Double Heyawake race ({lv}, started {at}): {t}',
+      resultText: 'Double Heyawake race ({lv}, started {at}): {t}',
       tip: { more: 'More', undo: 'Undo', redo: 'Redo', reset: 'Reset', hint: 'Hint: show the next step', check: 'Check', save: 'Save (S)', load: 'Restore (L)', race: 'Quit the race' },
-      top: { back: 'Back to the blog', ascii: ['ASCII: pictures as text', 'Leave ASCII'], lang: 'Language', help: 'How to play' } },
+      top: { back: 'Back to the blog', lang: 'Language', help: 'How to play' } },
   };
   // no keyboard on phones: leave out the (S) and (L) of save and restore
   if (globalThis.matchMedia && !matchMedia('(pointer: fine)').matches) {
@@ -123,8 +123,8 @@
 
     el.innerHTML =
       '<div class="hw-levels" role="group">' + Object.keys(LEVELS).map((k) => `<button type="button" data-lv="${k}"></button>`).join('') + menuRows(true) + '</div>' +
-      `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 8.8v6.4M14.2 8.8v6.4"/></svg></button></span><button type="button" class="hw-race" data-act="race"></button></div>` +
-      '<div class="hw-stage"><div class="hw-board"></div><button type="button" class="hw-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button><b class="hw-cd" aria-live="assertive"></b><div class="hw-cover" aria-live="polite"><b class="hw-count"></b><span class="hw-at"></span><span class="hw-note"></span><div class="hw-cover-btns"><button type="button" class="hw-invite" data-act="invite"></button><button type="button" class="hw-race hw-quit" data-act="race"></button></div></div></div>' +
+      `<div class="hw-status"><button type="button" class="hw-seed" data-act="link"><span class="hw-seed-k"></span> <b></b><svg viewBox="0 0 24 24" aria-hidden="true">${LINK}</svg></button><span class="hw-clock"><span class="hw-timer">0:00.0</span><button type="button" class="hw-pause" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="bars" d="M9.8 8.8v6.4M14.2 8.8v6.4"/><path class="play" d="M10.2 8.6v6.8l5.4-3.4z"/></svg></button></span><button type="button" class="hw-race" data-act="race"></button></div>` +
+      '<div class="hw-stage"><div class="hw-board"></div><button type="button" class="hw-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button><b class="hw-cd" aria-live="assertive"></b><div class="hw-cover" aria-live="polite"><b class="hw-count"></b><span class="hw-at"></span><div class="hw-cover-btns"><button type="button" class="hw-invite" data-act="invite"></button><button type="button" class="hw-race hw-quit" data-act="race"></button></div></div></div>' +
       '<div class="hw-bar"><button type="button" class="hw-text" data-act="fresh"></button><button type="button" class="hw-text hw-result" data-act="result" hidden></button>' +
       barTools() + '</div>' +
       '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>' +
@@ -143,6 +143,7 @@
     document.addEventListener('click', () => openLv(false));
     q('.hw-top-clock').append(el.querySelector('.hw-clock'));
     q('.hw-code-slot').append(el.querySelector('.hw-code'));
+    afterSolving(el);
     const board = el.querySelector('.hw-board'), msgEl = el.querySelector('.hw-msg'), timerEl = q('.hw-timer');
 
     const message = () => {
@@ -162,10 +163,8 @@
       root.querySelectorAll('[data-act="fresh"]').forEach((b) => { b.textContent = t.fresh; });
       root.querySelectorAll('.hw-race').forEach((b) => { b.textContent = mode === 'solo' ? t.race : t.quit; });
       q('.hw-result').textContent = t.result;
-      q('.hw-at').textContent = mode === 'wait' && raceReady ? t.startAt.replace('{t}', clockText(raceStart)) : '';
+      q('.hw-at').textContent = mode === 'wait' && raceStart > now() ? t.startAt.replace('{t}', clockText(raceStart)) : '';
       q('.hw-invite').textContent = copiedAt ? t.copied : t.invite;
-      q('.hw-note').innerHTML = phrases(t.waitNote, l);
-      balance(q('.hw-note'));
       root.querySelectorAll('[data-lv]').forEach((b) => { b.textContent = t.lv[b.dataset.lv]; b.setAttribute('aria-pressed', b.dataset.lv === level); });
       lvBtn.firstChild.textContent = t.lv[level];
       labelMenuRows(t);
@@ -173,11 +172,11 @@
       q('.hw-seed b').textContent = seedText(seedId, l);
       q('.hw-seed').dataset.tip = t.link;
       q('.hw-start span').textContent = t.resume;
-      name(q('.hw-pause'), t.pause);
+      name(q('.hw-pause'), paused ? t.resume : t.pause);
       q('.hw-code-cap').textContent = t.seedPlay;
       q('.hw-code-go').setAttribute('aria-label', t.go);
       q('.hw-code input').setAttribute('aria-label', t.seedPh);
-      name(q('.hw-top a[href="../"]'), t.top.back); name(q('.hw-top a[href="#rules"]'), t.top.help); name(q('.hw-top .site-lang-btn'), t.top.lang); name(q('.hw-top .ascii-link'), t.top.ascii[+('ascii' in document.documentElement.dataset)]);
+      name(q('.hw-top a[href="../"]'), t.top.back); name(q('.hw-top a[href="#rules"]'), t.top.help); name(q('.hw-top .site-lang-btn'), t.top.lang);
       drawCode();
       const text = message(), wrap = msgEl.parentElement;
       msgEl.innerHTML = paint(phrases(text, l));
@@ -190,7 +189,7 @@
     new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     // a message stays long enough to read, then fades away together with its marks on the board.
     // The solved message stays
-    const STAY = ['solved', 'shown', 'solvedIn', 'making'];
+    const STAY = ['solved', 'shown', 'solvedIn'];
     let fadeTimer = 0;
     const fadeAway = () => {
       msgEl.parentElement.classList.add('gone'); board.classList.add('fading');
@@ -264,42 +263,35 @@
       return (whole ? location.origin : '') + location.pathname + '?' + p.toString();
     };
     const load = (id = randomSeed(), then) => {
-      busy = true; seedId = id;
-      root.classList.add('making'); root.classList.remove('paused', 'counting');
-      if (root.classList.contains('solved')) glideNew(() => root.classList.remove('solved'));
-      paused = false; counting = 0; endAt = 0; startAt = pausedAt = now();
-      clearMarks(); say('making');
+      // the old board fades out first (.making), then the level's name, the seed and the new board come
+      // together. Making a hard one takes a moment: then "Making a puzzle" shows meanwhile
+      busy = true;
+      q('.hw-making').textContent = TEXT[lang()].making.replace(/\|/g, lang() === 'en' ? ' ' : '');
+      root.classList.add('making');
+      const from = performance.now(), first = !pz;
       make(id, level, (made) => {
+        const n = asked, left = first ? 0 : 180 - (performance.now() - from);
+        if (left > 0) setTimeout(() => { if (n === asked) show(made); }, left); else show(made);
+      });
+      const show = (made) => {
+        root.classList.remove('paused', 'counting', 'solved');
+        paused = false; counting = 0; endAt = 0; seedId = id;
+        clearMarks();
         pz = made; ({ W, H, N } = pz); E = engineFor(W, H);
         if (cur >= N) cur = N - 1;
         st = E.blank(); undo = []; redo = []; saved = null;
         startAt = pausedAt = now();
-        busy = false; root.classList.remove('making');
+        busy = false;
         history.replaceState(null, '', urlFor(false));
         say(null);
         then?.();
         draw(); tick();
-        window.pageDrawn?.(); settled(); // the page can appear (assets/steady.js)
-      });
+        root.classList.remove('making');
+        window.pageDrawn?.(); // the page can appear (assets/steady.js)
+      };
     };
     const solved = () => E.full(st) && !E.breaks(pz, st).length;
-    // the New puzzle button opens like the fit-to-screen icon of 4D Heyawake: its width grows from 0,
-    // so the icons beside it move with it. A width in px is needed for that, only while it moves
-    let glideTimer = 0;
-    const glideNew = (change) => {
-      const b = q('.hw-bar [data-act="fresh"]');
-      b.style.cssText = 'transition: none; width: max-content';
-      root.style.setProperty('--new-w', b.getBoundingClientRect().width + 'px');
-      b.style.width = '';
-      root.classList.add('gliding');
-      void b.offsetWidth; // start from where it is now
-      b.style.transition = '';
-      change();
-      clearTimeout(glideTimer);
-      glideTimer = setTimeout(() => { root.classList.remove('gliding'); root.style.removeProperty('--new-w'); }, 300);
-    };
-    // back: the solved board of last time, opened again (the New puzzle button is simply there)
-    const finish = (back = false) => { const show = () => root.classList.add('solved'); if (back) show(); else glideNew(show); endAt = now(); q('.hw-result').hidden = mode !== 'race'; say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
+    const finish = () => { root.classList.add('solved'); endAt = now(); q('.hw-result').hidden = mode !== 'race'; say({ keys: ['solvedIn'], t: fmt(endAt - startAt) }, 'ok'); };
     const setMode = (m) => {
       mode = m;
       root.classList.toggle('racing', m !== 'solo');
@@ -312,7 +304,11 @@
     // keep: a level picked while waiting keeps the same start time
     // slot: joining from a link (the start time, counted in half minutes)
     const startRace = async (keepTime, slot) => {
-      raceReady = false; setMode('wait');
+      raceReady = false;
+      // the countdown is complete from its first moment; the checked clock below only corrects it
+      const from = () => (slot ? slot * 30000 : keepTime && raceStart - now() > 4000 ? raceStart : Math.ceil((now() + 8000) / 30000) * 30000);
+      raceStart = from();
+      setMode('wait'); say(null); tick();
       const token = ++raceToken;
       await syncClock();
       if (token !== raceToken || mode !== 'wait') return; // quit while the clock was checked
@@ -321,7 +317,7 @@
         load(hash(slot) % SEEDS, () => say('raceReplay'));
         return;
       }
-      raceStart = slot ? slot * 30000 : keepTime && raceStart - now() > 4000 ? raceStart : Math.ceil((now() + 8000) / 30000) * 30000;
+      raceStart = from();
       load(hash(raceStart / 30000) % SEEDS, () => { startAt = raceStart; raceReady = true; label(); });
     };
     // one move: [[cell, new value], ...]; undo keeps the old values, and a new move ends redo
@@ -334,25 +330,24 @@
 
     const pause = () => {
       if (paused || busy || !pz || endAt || mode !== 'solo') return;
-      paused = true; pausedAt = now(); root.classList.add('paused'); tick();
+      paused = true; pausedAt = now(); root.classList.add('paused'); label(); tick();
     };
     const tick = () => {
       if (counting) {
         const left = counting - now();
-        if (left <= 0) { startAt += now() - pausedAt; counting = 0; paused = false; root.classList.remove('counting', 'paused'); }
+        if (left <= 0) { startAt += now() - pausedAt; counting = 0; paused = false; root.classList.remove('counting', 'paused'); label(); }
         else {
           const n = Math.ceil(left / 1000), cd = q('.hw-cd');
           if (n !== shownCount) { shownCount = n; cd.textContent = n; cd.classList.remove('go'); void cd.offsetWidth; cd.classList.add('go'); }
         }
       }
-      tuck(q('.hw-pause'), paused || !!endAt || mode !== 'solo');
+      q('.hw-pause').disabled = mode !== 'solo' || !!endAt;
       if (mode === 'wait') {
         const left = raceStart - now();
-        q('.hw-count').textContent = raceReady ? Math.max(1, Math.ceil(left / 1000)) : '…';
-        if (raceReady && left <= 0) { setMode('race'); startAt = raceStart; say('raceOn'); }
+        q('.hw-count').textContent = left > 0 ? Math.ceil(left / 1000) : raceReady ? 1 : '…';
+        if (raceReady && left <= 0) { fadeStart(root); setMode('race'); startAt = raceStart; say('raceOn'); }
       }
-      timerEl.textContent = busy || mode === 'wait' ? '0:00.0' : fmt(elapsed());
-      timerEl.classList.toggle('done', !!endAt);
+      timerEl.textContent = !pz || mode === 'wait' ? '0:00.0' : fmt(elapsed());
       if (copiedAt && now() - copiedAt > 1500) { copiedAt = 0; label(); }
     };
     setInterval(tick, 100);
@@ -400,8 +395,8 @@
         try { await navigator.clipboard.writeText(urlFor(true)); copiedAt = now(); label(); } catch { /* no clipboard */ }
         return;
       }
-      if (act === 'pause') return pause();
-      if (act === 'start') { if (!counting) { counting = now() + 3000; shownCount = 0; root.classList.add('counting'); tick(); } return; }
+      if (act === 'pause' && !paused) return pause();
+      if (act === 'start' || act === 'pause') { if (!counting) { counting = now() + 3000; shownCount = 0; root.classList.add('counting'); tick(); } return; }
       if (busy || !pz || paused || endAt) return; // a solved board stays as it is
       const after = () => { if (solved()) finish(); draw(); };
       if (act === 'undo' && undo.length) { const l = undo.pop(); clearMarks(); say(null); change(l, redo); after(); }
@@ -536,7 +531,7 @@
     const first = params.get('s') !== null ? parseSeed(params.get('s')) : null, old = keep.get();
     const same = old && old.v === 1 && LEVELS[old.level] && Number.isInteger(old.seed) && (first === null || first === old.seed) && (!params.get('d') || params.get('d') === old.level);
     const slot = raceSlot(params);
-    if (slot) { startRace(false, slot); window.pageDrawn?.(); settled(); }
+    if (slot) { const live = slot * 30000 > now(); startRace(false, slot); if (live) window.pageDrawn?.(); } // over: the page waits for its puzzle
     else if (same) {
       level = old.level;
       load(old.seed, () => {
@@ -545,7 +540,7 @@
         st = cells; saved = dec(old.saved, N);
         undo = Array.isArray(old.u) ? old.u : []; redo = Array.isArray(old.r) ? old.r : [];
         startAt = now() - Math.max(0, Number(old.t) || 0);
-        if (old.done && solved()) finish(true);
+        if (old.done && solved()) finish();
       });
     } else load(first ?? undefined);
   }

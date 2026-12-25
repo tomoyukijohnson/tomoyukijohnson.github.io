@@ -44,11 +44,10 @@ def in_ascii(html, p):
     game = 'data-wait-board' in html[:400]
     # a normal page also waits (assets/steady.js) until its pictures are characters
     html = re.sub(r'<html ([^>]*)>', lambda m: f'<html {m.group(1)} data-ascii{" data-ascii-game" if game else " data-wait-board"}>', html, count=1)
-    # the "ASCII" link is on here, and leads back to the normal page
-    html, n = re.subn(r'<a( id="ascii-link")? class="ascii-link" href="[^"]*"( data-i18n-title="ascii)?[^>]*>',
-                      lambda m: f'<a{m[1] or ""} class="ascii-link on" href="/{p}"' + (m[2] + 'Off"' if m[2] else '')
-                      + ' aria-label="ASCII をやめる" data-en-aria-label="Leave ASCII">', html)
-    assert n == 1, p
+    # the "ASCII" link (only the list of articles has one) is on here, and leads back to the normal page
+    html, n = re.subn(r'<a class="ascii-link" href="[^"]*"[^>]*>',
+                      f'<a class="ascii-link on" href="/{p}" aria-label="ASCII をやめる" data-en-aria-label="Leave ASCII">', html)
+    assert n == (p in ('', 'en/')), p
     # the language menu goes from one ASCII page to the other
     html = re.sub(r'(<link rel="alternate" hreflang="[^"]*" href="[^"]*)(">)', r'\1ascii/\2', html)
     # the text in typewriter letters (assets/ascii.css, fonts/japanese-typed.css): these are the fonts to fetch first

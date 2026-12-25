@@ -44,7 +44,7 @@
   window.pageDrawn = function () {
     if (drawn) return;
     drawn = true;
-    if (shown) setTimeout(function () { root.classList.remove('steady-late'); }, 400);
+    if (shown) requestAnimationFrame(function () { root.classList.remove('steady-late'); }); // it fades in now
     Promise.resolve().then(settle);
   };
   document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); });

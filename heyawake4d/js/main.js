@@ -1,12 +1,12 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612250119';
-import { createHints } from './hint.js?v=202612250119';
-import { View3D } from './view3d.js?v=202612250119';
-import { SlicesView } from './slices.js?v=202612250119';
-import { t } from './i18n.js?v=202612250119';
-import { FIGURES } from './figures.js?v=202612250119';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612250119';
+} from './engine.js?v=202612250315';
+import { createHints } from './hint.js?v=202612250315';
+import { View3D } from './view3d.js?v=202612250315';
+import { SlicesView } from './slices.js?v=202612250315';
+import { t } from './i18n.js?v=202612250315';
+import { FIGURES } from './figures.js?v=202612250315';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612250315';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -107,10 +107,11 @@ async function main() {
       start(puzzle);
     } else if (race) {
       const cover = raceCover(race);
-      window.pageDrawn?.(); // the page can appear (assets/steady.js)
+      if (race.start > now()) window.pageDrawn?.(); // the page can appear (assets/steady.js)
+      else cover.hide(); // already started: straight to the board
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612250119');
+      const { generate } = await import('./generate.js?v=202612250315');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, ...entry.gen,
@@ -124,6 +125,7 @@ async function main() {
       await loadFonts();
       start(puzzle);
     }
+    await firstFrame; // the 3D board is on the screen, so the page appears with it
     window.pageDrawn?.();
   } catch (e) {
     console.error(e);
@@ -136,9 +138,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612250119').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612250315').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612250119', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612250315', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -196,19 +198,15 @@ function raceCover(race) {
   const el = document.createElement('div');
   el.className = 'race-cover';
   el.innerHTML = '<div class="race-card"><p class="race-cd"></p><p class="race-at"></p>' +
-    '<p class="race-note"></p><div class="race-btns"><button type="button" class="race-btn race-invite"></button>' +
+    '<div class="race-btns"><button type="button" class="race-btn race-invite"></button>' +
     '<button type="button" class="race-btn race-quit"></button></div></div>';
   document.body.appendChild(el);
-  let ready = false, copied = 0, timer = 0, noteIn = '';
+  let ready = false, copied = 0, timer = 0;
   const q = (c) => el.querySelector(c);
   const draw = () => {
     const left = race.start - now();
-    q('.race-cd').textContent = ready ? String(Math.max(1, Math.ceil(left / 1000))) : '…';
-    q('.race-at').textContent = ready ? t(lang, 'raceAt', { t: clockText(race.start) }) : t(lang, 'racePrep');
-    if (noteIn !== lang) { // phrases that never break inside
-      noteIn = lang;
-      q('.race-note').innerHTML = t(lang, 'raceNote').split('|').map((x) => `<span class="ph">${x}</span>`).join(lang === 'en' ? ' ' : '');
-    }
+    q('.race-cd').textContent = left > 0 ? String(Math.ceil(left / 1000)) : ready ? '1' : '…';
+    q('.race-at').textContent = left > 0 || ready ? t(lang, 'raceAt', { t: clockText(race.start) }) : t(lang, 'racePrep');
     q('.race-invite').textContent = Date.now() - copied < 1500 ? t(lang, 'raceCopied') : t(lang, 'raceInvite');
     q('.race-quit').textContent = t(lang, 'raceQuit');
     window.latexSpacing?.(el);
@@ -218,7 +216,7 @@ function raceCover(race) {
   q('.race-quit').onclick = () => { location.href = raceURL(null, race.entry, true); };
   timer = setInterval(draw, 100);
   draw();
-  return { ready() { ready = true; draw(); }, redraw: draw };
+  return { ready() { ready = true; draw(); }, hide() { el.style.display = 'none'; }, redraw: draw };
 }
 
 // ---------------------------------------------------------------------------
@@ -321,7 +319,7 @@ function setupSeedDialog() {
   const play = () => {
     const r = readSeed(inp.value);
     if (!r.complete) { const e = dlg.querySelector('.seed-err'); e.textContent = t(lang, 'seedBad'); e.hidden = false; return; }
-    if (seedEntry) location.href = seedURL(seedEntry, r.id);
+    if (seedEntry) { dlg.close(); location.href = seedURL(seedEntry, r.id); }
   };
   inp.addEventListener('input', () => {
     dlg.querySelector('.seed-err').hidden = true;
@@ -376,6 +374,7 @@ function setupLevels(list, current, race, seedId = null) {
     // in a race "Race · Easy"; a phone's header only has room for the level
     if (race) btn.innerHTML = `<span><span class="lv-pre">${t(lang, 'raceLevel', { lv: '' })}</span>${name(current)}</span>`;
     else btn.textContent = name(current);
+    $('#lv-size').replaceChildren(...(race ? [] : list.map((e) => Object.assign(document.createElement('span'), { textContent: name(e) }))));
     menu.innerHTML = '';
     if (race) {
       // before the start, another level can still be picked: it joins the same start time
@@ -395,7 +394,7 @@ function setupLevels(list, current, race, seedId = null) {
             if (e.id === current.id) { open(false); return; }
             const slot = race.start - now() > 4000 ? race.slot : Math.ceil((now() + 8000) / 30000);
             store.set('heyawake4d:puzzle', e.id);
-            location.href = raceURL(slot, e, true);
+            open(false); location.href = raceURL(slot, e, true);
           };
           menu.append(b);
         }
@@ -417,7 +416,7 @@ function setupLevels(list, current, race, seedId = null) {
         if (e.id === current.id && seedId === null) { open(false); return; }
         store.set('heyawake4d:puzzle', e.id);
         store.set('heyawake4d:seed:' + e.id, '');
-        location.href = seedURL(e, null);
+        open(false); location.href = seedURL(e, null);
       };
       menu.append(b);
     }
@@ -465,7 +464,7 @@ function setupLevels(list, current, race, seedId = null) {
       b.className = 'race-item';
       b.innerHTML = `<span><strong></strong></span>`;
       b.querySelector('strong').textContent = t(lang, 'raceMenu');
-      b.onclick = () => { location.href = raceURL(Math.ceil((now() + 8000) / 30000), current, true); };
+      b.onclick = () => { open(false); location.href = raceURL(Math.ceil((now() + 8000) / 30000), current, true); };
       menu.append(b);
       // a new puzzle: the last row on a phone; on a computer it is beside the level instead (#new-btn)
       const nb = document.createElement('button');
@@ -477,7 +476,7 @@ function setupLevels(list, current, race, seedId = null) {
       menu.append(nb);
     }
   };
-  const newPuzzle = () => { location.href = seedURL(current, randomSeed()); };
+  const newPuzzle = () => { open(false); location.href = seedURL(current, randomSeed()); };
   $('#new-btn').onclick = newPuzzle;
   $('#fresh-btn').onclick = newPuzzle;
   $('#new-btn').hidden = !!race || !current.gen;
@@ -617,6 +616,7 @@ function fillHelp() {
   }
 }
 
+let firstFrame = null; // resolved once the board has been drawn
 function start(puzzle, race = null) {
   const board = createBoard(puzzle);
   // rev: a new number when a puzzle file changes, so a board kept from the old one is not put on it
@@ -666,8 +666,7 @@ function start(puzzle, race = null) {
     : game.elapsed + (game.runStart ? performance.now() - game.runStart : 0);
   const fmtTime = (ms) => {
     const s = Math.floor(ms / 1000);
-    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = String(s % 60).padStart(2, '0');
-    return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
   let paused = false;
   const clockRun = () => {
@@ -681,42 +680,12 @@ function start(puzzle, race = null) {
       game.runStart = null;
     }
   };
-  // the pause button goes or comes back: the clock slides into its place, or makes room for it
-  // (not while the page is loading: there it is simply where it belongs)
-  const loadedAt = performance.now();
-  let slideTimer = 0;
-  const tuckPause = (off) => {
-    const b = $('#pause-btn');
-    if (b.classList.contains('off') === off) return;
-    b.classList.toggle('off', off);
-    if (performance.now() - loadedAt < 600) return;
-    b.classList.add('slide');
-    clearTimeout(slideTimer);
-    requestAnimationFrame(() => { slideTimer = setTimeout(() => b.classList.remove('slide'), 400); }); // counted from the first frame that shows it
-  };
-  // New puzzle in the bar once the board is solved, as in Heyawake: it opens like the fit-to-screen icon.
-  // Its width grows from 0, so the icons beside it move with it (a width in px is needed only while it moves)
-  let freshTimer = 0;
-  const showFresh = (on) => {
-    const b = $('#fresh-btn');
-    if (b.classList.contains('off') !== on) return;
-    clearTimeout(freshTimer);
-    b.style.cssText = '';
-    if (performance.now() - loadedAt < 600) { b.classList.toggle('off', !on); return; } // solved last time: simply there
-    b.style.cssText = 'transition: none; width: max-content; margin-right: var(--fresh-gap)';
-    const w = b.getBoundingClientRect().width;
-    b.style.cssText = `transition: none; width: ${on ? 0 : w}px`;
-    void b.offsetWidth; // start from where it is now
-    b.classList.toggle('off', !on);
-    b.style.cssText = `width: ${on ? w : 0}px`;
-    freshTimer = setTimeout(() => { b.style.cssText = ''; }, 300);
-  };
+  // New puzzle beside the bar once the board is solved, as in Heyawake
+  const showFresh = (on) => $('#fresh-btn').classList.toggle('off', !on);
   const showClock = () => {
     const ms = elapsedNow();
     $('#timer').textContent = fmtTime(ms);
-    $('#timer').classList.toggle('mid', ms >= 600000);
-    $('#timer').classList.toggle('long', ms >= 3600000);
-    tuckPause(!!race || game.solved || paused);
+    $('#pause-btn').disabled = !!race || game.solved;
     showFresh(game.solved && !race && !$('#new-btn').hidden); // a level that can make new puzzles
   };
   setInterval(showClock, 250);
@@ -734,11 +703,18 @@ function start(puzzle, race = null) {
     counting = 0;
     paused = on;
     document.body.classList.toggle('paused', on);
+    const name = t(lang, on ? 'resume' : 'pause');
+    $('#pause-btn').dataset.tip = name;
+    $('#pause-btn').setAttribute('aria-label', name);
     document.body.classList.remove('counting');
     if (on) { clockStop(); save(); } else clockRun();
     showClock();
   };
-  $('#pause-btn').onclick = () => { setPaused(true); $('#resume-btn').focus({ preventScroll: true }); };
+  $('#pause-btn').onclick = () => {
+    if (paused) return $('#resume-btn').click();
+    setPaused(true);
+    $('#resume-btn').focus({ preventScroll: true });
+  };
   $('#resume-btn').onclick = () => {
     if (counting) return;
     const cd = $('#count-down'), end = performance.now() + 3000;
@@ -767,8 +743,11 @@ function start(puzzle, race = null) {
       dark: cs.getPropertyValue('--dark').trim() === '1',
     };
   };
+  let drawn;
+  firstFrame = new Promise((r) => { drawn = r; });
   const view = new View3D($('#stage'), board, {
     colors: themeColors(),
+    onDrawn: () => drawn(),
     onLost: (lost) => showLost(lost),
     onTap(i) {
       if (i === null) {
@@ -1163,6 +1142,7 @@ function start(puzzle, race = null) {
   $('#zoom-out').onclick = () => slices && slices.zoomBy(1 / 1.4);
   for (const b of document.querySelectorAll('[data-view-pick]')) b.onclick = () => setViewMode(b.dataset.viewPick);
   setViewMode(store.get('heyawake4d:view') === 'slices' ? 'slices' : '3d');
+  if (viewMode === 'slices') drawn();
 
   // language, help
   // language: a small drop-down under the globe icon
@@ -1177,9 +1157,6 @@ function start(puzzle, race = null) {
     if (!langMenu.hidden && !langMenu.contains(e.target) && !langBtn.contains(e.target)) setLangMenu(false);
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setLangMenu(false); });
-  // "ASCII" leads to this very page, so a race (?race=...) comes along
-  const ascii = $('#ascii-link');
-  for (const ev of ['pointerdown', 'focus', 'click']) ascii.addEventListener(ev, () => { ascii.search = location.search; });
   langMenu.onclick = (e) => {
     const b = e.target.closest('[data-lang-pick]');
     if (!b) return;
