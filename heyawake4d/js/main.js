@@ -1,12 +1,12 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612250315';
-import { createHints } from './hint.js?v=202612250315';
-import { View3D } from './view3d.js?v=202612250315';
-import { SlicesView } from './slices.js?v=202612250315';
-import { t } from './i18n.js?v=202612250315';
-import { FIGURES } from './figures.js?v=202612250315';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612250315';
+} from './engine.js?v=202612250349';
+import { createHints } from './hint.js?v=202612250349';
+import { View3D } from './view3d.js?v=202612250349';
+import { SlicesView } from './slices.js?v=202612250349';
+import { t } from './i18n.js?v=202612250349';
+import { FIGURES } from './figures.js?v=202612250349';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612250349';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -69,11 +69,11 @@ async function main() {
   setupSeedDialog();
   fillHelp();
   applyLang();
-  // first visit: open the explanation straight away, before the puzzle and the 3D
-  // scene are ready (once; the ? button opens it later). Not in a race.
+  // first visit: the first lesson, straight away, before the puzzle and the 3D scene
+  // are ready (once; the explanation behind the ? button opens it later). Not in a race.
   if (!/^\d{6,}$/.test(params.get('race') || '') && !store.get('heyawake4d:helpSeen')) {
     store.set('heyawake4d:helpSeen', '1');
-    $('#help').showModal();
+    window.HeyawakeLesson.open('four');
   }
   try {
     const list = await fetchJSON('puzzles/index.json');
@@ -111,7 +111,7 @@ async function main() {
       else cover.hide(); // already started: straight to the board
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612250315');
+      const { generate } = await import('./generate.js?v=202612250349');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, ...entry.gen,
@@ -138,9 +138,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612250315').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612250349').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612250315', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612250349', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -669,9 +669,10 @@ function start(puzzle, race = null) {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   };
   let paused = false;
+  const lessonOpen = () => window.HeyawakeLesson.isOpen(); // the clock stands still during the lesson
   const clockRun = () => {
     if (race) return;
-    if (game.active && !paused && !game.runStart && !document.hidden) game.runStart = performance.now();
+    if (game.active && !paused && !game.runStart && !document.hidden && !lessonOpen()) game.runStart = performance.now();
   };
   const clockStop = () => {
     if (race) return;
@@ -729,7 +730,7 @@ function start(puzzle, race = null) {
     tick();
   };
   // no shortcuts reach the board while it is paused
-  window.addEventListener('keydown', (e) => { if (paused && !$('#help').open) e.stopImmediatePropagation(); }, true);
+  window.addEventListener('keydown', (e) => { if (paused && !$('#help').open && !lessonOpen()) e.stopImmediatePropagation(); }, true);
 
   // ---- views ----
   const themeColors = () => {
@@ -998,7 +999,7 @@ function start(puzzle, race = null) {
   $('#load-board').onclick = $('#load-race').onclick = loadBoard;
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-    if (e.target.closest?.('input, textarea, select, [contenteditable], dialog') || $('#help').open) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable], dialog') || document.querySelector('dialog[open]')) return;
     if (document.querySelector('.race-cover:not(.out)')) return;
     const k = e.key.toLowerCase();
     if (k === 's') { e.preventDefault(); saveBoard(); }
@@ -1133,7 +1134,7 @@ function start(puzzle, race = null) {
   // first time in the 3D view on a touch screen: show the gestures once
   const maybeTouchTip = () => {
     const seen = coarse ? 'heyawake4d:touchTipSeen' : 'heyawake4d:mouseTipSeen';
-    if (!started || viewMode !== '3d' || $('#help').open || store.get(seen)) return;
+    if (!started || viewMode !== '3d' || $('#help').open || lessonOpen() || store.get(seen)) return;
     store.set(seen, '1');
     showTouchTip();
   };
@@ -1264,6 +1265,7 @@ function start(puzzle, race = null) {
   started = true;
   if ($('#help').open) $('#help').addEventListener('close', maybeTouchTip, { once: true });
   else maybeTouchTip();
+  document.addEventListener('lesson', (e) => { if (e.detail.open) clockStop(); else { clockRun(); maybeTouchTip(); } });
 
   if (race) {
     document.body.classList.add('racing');

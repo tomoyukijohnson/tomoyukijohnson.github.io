@@ -91,7 +91,9 @@
   <script defer src="../assets/latex-spacing.js?v=23b2b523"></script>
   <script defer src="../assets/tap.js?v=12694300"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=ed4a6b74">
-  <link rel="stylesheet" href="style.css?v=202612250315">
+  <link rel="stylesheet" href="style.css?v=202612250349">
+  <link rel="stylesheet" href="../assets/lesson.css?v=d55e5c23">
+  <script defer src="../assets/lesson.js?v=b3ee0f3d"></script>
   <script type="importmap">
     {
       "imports": {
@@ -103,14 +105,14 @@
   <!-- fetch the game's parts side by side, not one after the other -->
   <link rel="preload" href="fonts/lm-math.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/latin-modern/lmsans10-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="js/engine.js?v=202612250315">
-  <link rel="modulepreload" href="js/hint.js?v=202612250315">
-  <link rel="modulepreload" href="js/view3d.js?v=202612250315">
-  <link rel="modulepreload" href="js/slices.js?v=202612250315">
-  <link rel="modulepreload" href="js/i18n.js?v=202612250315">
-  <link rel="modulepreload" href="js/figures.js?v=202612250315">
-  <link rel="modulepreload" href="js/seeds.js?v=202612250315">
-  <link rel="modulepreload" href="js/palette.js?v=202612250315">
+  <link rel="modulepreload" href="js/engine.js?v=202612250349">
+  <link rel="modulepreload" href="js/hint.js?v=202612250349">
+  <link rel="modulepreload" href="js/view3d.js?v=202612250349">
+  <link rel="modulepreload" href="js/slices.js?v=202612250349">
+  <link rel="modulepreload" href="js/i18n.js?v=202612250349">
+  <link rel="modulepreload" href="js/figures.js?v=202612250349">
+  <link rel="modulepreload" href="js/seeds.js?v=202612250349">
+  <link rel="modulepreload" href="js/palette.js?v=202612250349">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegments2.js">
@@ -118,7 +120,7 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/Line2.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineGeometry.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js">
-  <script type="module" src="js/main.js?v=202612250315"></script>
+  <script type="module" src="js/main.js?v=202612250349"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->
@@ -242,6 +244,7 @@
       <section data-lang="ja">
         <h1 class="help-title">4次元へやわけ</h1>
         <p class="help-intro">へやわけ（部屋分け）の 4 次元版です。</p>
+        <p class="ls-open"><button type="button" data-lesson="four">さわって覚える</button></p>
         <h2>遊び方</h2>
         <h3>盤面</h3>
         <p>各マスは 4 つの座標をもつ点 <span class="nobr"><span class="tex">(</span><var>𝑥</var><span class="tex">,</span> <var>𝑦</var><span class="tex">,</span> <var>𝑧</var><span class="tex">,</span> <var>𝑤</var><span class="tex">)</span></span> である。表示の仕方は二種類。</p>
@@ -295,6 +298,7 @@
       <section data-lang="en">
         <h1 class="help-title">4D Heyawake</h1>
         <p class="help-intro">Heyawake (へやわけ, 部屋分け) in four dimensions.</p>
+        <p class="ls-open"><button type="button" data-lesson="four">Learn by playing</button></p>
         <h2>How to play</h2>
         <h3>The board</h3>
         <p>Each cell is a point <span class="nobr"><span class="tex">(</span><var>𝑥</var><span class="tex">,</span> <var>𝑦</var><span class="tex">,</span> <var>𝑧</var><span class="tex">,</span> <var>𝑤</var><span class="tex">)</span></span> with four coordinates. The board can be shown in two ways.</p>

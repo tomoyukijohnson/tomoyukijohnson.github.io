@@ -105,7 +105,7 @@
     let marks, bad, why, whyRoom, trap, cutOff, fresh, hintTimer = 0, hintFill = null; // set in clearMarks
     let cur = -1, showCur = false;
     let mode = 'solo', raceStart = 0, raceReady = false, raceToken = 0; // solo, wait (for the start) or race
-    let startAt = now(), endAt = 0, paused = false, pausedAt = 0, counting = 0, shownCount = 0, copiedAt = 0;
+    let startAt = now(), endAt = 0, held = 0, paused = false, pausedAt = 0, counting = 0, shownCount = 0, copiedAt = 0;
 
     // the board is kept in this browser, so a reload carries on where it was
     const KEY = 'double-heyawake:game2'; // new name whenever the generator changes: the same seed is then another puzzle
@@ -115,7 +115,7 @@
     };
     const enc = (a) => Array.from(a, (v) => v + 1).join('');
     const dec = (x, n) => (typeof x === 'string' && x.length === n && /^[012]+$/.test(x) ? Int8Array.from(x, (c) => Number(c) - 1) : null);
-    const elapsed = () => Math.max(0, (paused ? pausedAt : endAt || now()) - startAt);
+    const elapsed = () => Math.max(0, (paused ? pausedAt : endAt || held || now()) - startAt);
     const persist = () => {
       if (!pz || busy || mode !== 'solo') return; // a race is never kept
       keep.set({ v: 1, level, seed: seedId, s: enc(st), saved: saved ? enc(saved) : null, u: undo.slice(-300), r: redo.slice(-300), t: elapsed(), done: !!endAt });
@@ -329,7 +329,7 @@
     const move = (list) => { change(list); redo = []; };
 
     const pause = () => {
-      if (paused || busy || !pz || endAt || mode !== 'solo') return;
+      if (paused || held || busy || !pz || endAt || mode !== 'solo') return;
       paused = true; pausedAt = now(); root.classList.add('paused'); label(); tick();
     };
     const tick = () => {
@@ -350,6 +350,11 @@
       timerEl.textContent = !pz || mode === 'wait' ? '0:00.0' : fmt(elapsed());
       if (copiedAt && now() - copiedAt > 1500) { copiedAt = 0; label(); }
     };
+    // the clock stands still while the first lesson is open (assets/lesson.js), except in a race
+    document.addEventListener('lesson', (e) => {
+      if (e.detail.open) held = pz && mode === 'solo' && !paused && !endAt ? now() : 0;
+      else if (held) { startAt += now() - held; held = 0; }
+    });
     setInterval(tick, 100);
     window.addEventListener('pagehide', persist);
     document.addEventListener('visibilitychange', () => {
@@ -464,7 +469,7 @@
     const MOVES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     document.addEventListener('keydown', (e) => {
       const t = e.target, k = e.key.toLowerCase();
-      if (!pz || busy || t.closest?.('input, textarea, select, [contenteditable]')) return;
+      if (!pz || busy || t.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey) {
         const a = k === 'z' ? (e.shiftKey ? 'redo' : 'undo') : k === 'y' ? 'redo' : null;
         if (a) { e.preventDefault(); tool(a); }
