@@ -598,6 +598,10 @@
           scene.fog = new THREE.Fog(colors.bg, envRadius * 0.55, envRadius * 2.4);
         }
 
+        // the background color, for the ASCII pages (assets/ascii.js)
+        const tellBack = () => { for (const t of [tank, overviewTank]) if (t) t.dataset.back = '#' + scene.background.getHexString(); };
+        tellBack();
+
         const camera = new THREE.PerspectiveCamera(fishCam ? 70 : 50, 1, 1, 5000);
         camera.position.set(424, 300, 735);
         camera.lookAt(0, 0, 0);
@@ -747,6 +751,7 @@
         prefersDark.addEventListener('change', () => {
           colors = themeColors();
           scene.background.set(colors.bg);
+          tellBack();
           if (scene.fog) scene.fog.color.set(colors.bg);
           boxMat.color.set(colors.edge);
         });
