@@ -1,7 +1,7 @@
 // The next sure step from the player's board, with its reason (pure, no DOM).
 // The same ideas, in the same order, as the hints of Heyawake (assets/heyawake2d.js).
 //   { kind, cells (to decide), to (BLACK / WHITE), why (cells to ring), room (index or -1), trap (cells to flash), k }
-import { UNKNOWN, BLACK, WHITE } from './engine.js?v=202612250716';
+import { UNKNOWN, BLACK, WHITE } from './engine.js?v=202612251246';
 
 export function createHints(board, solution) {
   const { n, neighbors: nbrs, rooms } = board;

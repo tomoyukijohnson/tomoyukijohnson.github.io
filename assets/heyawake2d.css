@@ -233,7 +233,8 @@
 .hw-app .hw-board { flex: none; width: calc(100% + 24px); height: calc(100% + 2 * var(--pad)); margin: calc(-1 * var(--pad)) 0; display: flex; align-items: center; justify-content: center; }
 .hw-app .hw-board svg { --side: clamp(12px, (100vw - 560px) / 2, var(--pad)); box-sizing: border-box; padding: var(--pad) var(--side); width: 100%; height: 100%; max-width: calc(560px + 2 * var(--side)); }
 .hw-top { position: relative; z-index: 2; }
-.hw-app .hw-status, .hw-app .hw-bar { position: relative; z-index: 1; }
+/* the board's unseen margin (room for the blur) reaches over these rows: they lie in front, so their buttons can be pressed */
+.hw-app :is(.hw-status, .hw-msgwrap, .hw-bar) { position: relative; z-index: 1; }
 .hw-app .hw-bar:has(.hw-menu:not([hidden])) { z-index: 3; } /* its open menu may reach up to the top row */
 .hw-app .hw-bar { flex: none; margin-top: 0.5rem; }
 .hw-app .hw-msgwrap { flex: none; height: 5.1rem; align-content: start; } /* a fixed slot (three lines): a message never moves the board */
