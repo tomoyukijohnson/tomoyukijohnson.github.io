@@ -19,12 +19,12 @@
   // want: the cells to press and their colors. then: cells that follow by themselves. go: what to
   // press, in blue, only where the rest does not say it. half: a white cell is still black (after a
   // short rest; look: at once, it is meant to be tried). no: a wrong color, by cell or for all ('*').
-  // line: the red line (layer 1: it counts the violet rooms). use: the rule a page uses again. own: the
+  // line: the cells of a line ringed in red (layer 1: it counts the violet rooms). use: the rule a page uses again. own: the
   // cells are not marked. free, tap, near: any cell may be pressed
   // (colors, its room, its neighbors). only: 0, the orange rooms alone.
   // acts: a page about the buttons, one thing to do after the other. do: the button (undo, redo, save,
   // load, hint, 3d; turn: turn the 3D board), or cell: the cell and the color to try. then: what follows on
-  // the board, say: what is said, line: a red line from then on. last: the cells of the move to take back.
+  // the board, say: what is said, line: a line ringed in red from then on. last: the cells of the move to take back.
   // why: the cells a hint starts from. adds: what the page leaves decided.
   // In the texts | allows a line break, / makes one, and {save} is the picture of that button.
   const TAP = CLICK.toLowerCase();
@@ -35,7 +35,7 @@
   const CUT = ['白だと、直線が|3 部屋を通る。|もう 2 回押すと黒。', `White runs through 3 rooms.|${CLICK} twice more for black.`];
   const TRY = ['枠のマスを、|試しに黒にしてみよう。', 'Try making|the framed cell black.'];
   const TRY4 = ['青く囲んだマスを、|試しに黒にしてみよう。', 'Try making|the ringed cell black.'];
-  const SHUT = ['黄色のマスが閉じ込められた。|もう 1 回押すと白。', `The yellow cells are shut in.|${CLICK} again for white.`];
+  const SHUT = ['赤く囲んだマスが|閉じ込められた。|もう 1 回押すと白。', `The red cells are shut in.|${CLICK} again for white.`];
   const FEW = ['ここが白だと、2 個置けない。|もう 2 回押すと黒。', `White here leaves no room for 2.|${CLICK} twice more for black.`];
   const ANY = ['好きなマスを|何回か押そう。', `${CLICK} any cell|a few times.`], ROOM = ['好きな部屋を|押してみよう。', `${CLICK} any room.`];
   const HERE = ['ここが 1 つの部屋。|マスは {n} 個。', 'This is one room,|with {n} cell{s}.'];
@@ -103,7 +103,7 @@
         },
         {
           tag: 2, h: ['白い直線は 2 部屋まで', 'White lines: 2 rooms at most'],
-          p: ['白マスがまっすぐ並んで、|3 つの部屋を|通ってはいけない。/赤い直線は、|3 つの部屋を通っている。', 'A straight line of white cells|may not run through 3 rooms./The red line does.'],
+          p: ['白マスがまっすぐ並んで、|3 つの部屋を|通ってはいけない。/赤く囲んだ 3 マスが|全部白だと、|3 つの部屋を|通ってしまう。', 'A straight line of white cells|may not run through 3 rooms./The 3 red cells|would make such a line.'],
           go: ['枠のマスを黒にして、|直線を切ろう。', 'Make the framed cell black.'],
           want: '32b', then: '22w 31w 33w', frame: ['32', '32'], line: ['32', '52'], no: { '*': CUT },
           ok: ['直線が切れた。|黒マスの隣も白になる。', 'The line is cut, and|the neighbors turn white.'],
@@ -125,7 +125,7 @@
           tag: 3, h: ['白マスはひとつながり', 'White cells stay connected'],
           p: ['白マスは、|縦と横で|全部つながっていないと|いけない。/閉じ込められた白マスが|あってはいけない。', 'All white cells must|hang together,|across and down./None may be shut in.'],
           go: TRY, want: '24w', frame: ['24', '24'], look: true, path: ['14', '24', '23'],
-          half: ['黄色のマスが閉じ込められた。|もう 1 回押すと白。', `The yellow cell is shut in.|${CLICK} again for white.`],
+          half: ['赤く囲んだマスが|閉じ込められた。|もう 1 回押すと白。', `The red cell is shut in.|${CLICK} again for white.`],
           ok: ['白なら、|左のマスも外とつながる。', 'White keeps|the left cell connected.'],
         },
         {
@@ -213,7 +213,7 @@
         },
         {
           tag: 2, h: ['白い直線は 2 部屋まで', 'White lines: 2 rooms at most'],
-          p: ['白い直線は、|同じ色の部屋を|3 つ通ってはいけない。/赤い直線は|オレンジを 3 つ通っている。', 'A straight line of white cells|may not run through|3 rooms of one color./The red line does.'],
+          p: ['白い直線は、|同じ色の部屋を|3 つ通ってはいけない。/赤く囲んだ 3 マスが|全部白だと、|オレンジを 3 つ|通ってしまう。', 'A straight line of white cells|may not run through|3 rooms of one color./The 3 red cells|would make such a line.'],
           go: ['枠のマスを黒にして、|直線を切ろう。', 'Make the framed cell black.'],
           want: '32b', frame: ['32', '32'], line: ['12', '32'], no: { '*': CUT },
           ok: ['直線が切れた。', 'The line is cut.'],
@@ -260,7 +260,7 @@
         {
           use: 'start', h: ['隣のマスはどれ？', 'Which cells are neighbors?'],
           p: ['細い枠 1 つが、|1 枚のパネル。/隣のマスは、|同じパネルの上下左右と、|隣のパネルの|同じ場所。', 'Each thin frame is one panel./Neighbors are beside a cell|in its panel, or at the same place|in the next panel.'],
-          go: ['好きなマスを|押してみよう。', `${CLICK} any cell.`], near: ['隣は {n} マス。|文字は、隣の方向。', 'It has {n} neighbors.|The letters show the direction.'],
+          go: ['好きなマスを|押してみよう。', `${CLICK} any cell.`], near: ['隣は、|青く囲んだ {n} マス。', 'It has {n} neighbors,|ringed in blue.'],
         },
         {
           use: 'start', h: ['同じ文字は、同じ「部屋」', 'Same letter, same room'],
@@ -277,7 +277,7 @@
         },
         {
           tag: 1, h: ['白い直線は 2 部屋まで', 'White lines: 2 rooms at most'],
-          p: ['白マスの直線は、|3 つの部屋を|通ってはいけない。/赤い直線は、|部屋 E, F, C を|通っている。', 'A straight line of white cells|may not run through 3 rooms./The red one does: E, F and C.'],
+          p: ['白マスの直線は、|3 つの部屋を|通ってはいけない。/赤く囲んだ 3 マスが|全部白だと、|部屋 E, F, C を|通ってしまう。', 'A straight line of white cells|may not run through 3 rooms./The 3 red cells would make one|through E, F and C.'],
           go: ['青く囲んだマスを|黒にしよう。|（1 回押す）', `Make the ringed cell black.|(1 ${TAP})`],
           want: '1212b', line: ['1212', '1232'], no: { '*': CUT },
           ok: ['直線が切れた。', 'The line is cut.'],
@@ -319,7 +319,7 @@
         {
           tag: 3, h: ['白マスはひとつながり', 'White cells stay connected'],
           p: ['白マスは、|隣から隣へ|全部つながっていないと|いけない。/隣のパネルを|通ってもよい。', 'All white cells must hang together,|from neighbor to neighbor./The way may lead|through other panels.'],
-          go: TRY4, want: '1111w', look: true, path: ['1211', '1111', '1112'], half: ['黄色のマスが閉じ込められた。|もう 1 回押すと白。', `The yellow cell is shut in.|${CLICK} again for white.`],
+          go: TRY4, want: '1111w', look: true, path: ['1211', '1111', '1112'], half: ['赤く囲んだマスが|閉じ込められた。|もう 1 回押すと白。', `The red cell is shut in.|${CLICK} again for white.`],
           ok: ['白なら、|下のマスも外とつながる。', 'White keeps|the cell below connected.'],
         },
         {
@@ -367,7 +367,7 @@
   };
 
   // ---- a position and its rules ----
-  const HUES = [290, 141, 190, 38, 232, 338];
+  const HUES = [300, 140, 200, 40, 260, 0]; // A to F, as in the article
   function setUp(s) {
     const size = [...s.size.padEnd(4, '1')].map(Number), [sx, sy, sz, sw] = size;
     const n = sx * sy * sz * sw, co = [];
@@ -433,87 +433,62 @@
   }
   const finished = (p) => !problem(p, true);
 
-  // ---- drawing: q.see is what to point out (a problem, or the red line at the start) ----
+  // ---- drawing, with the sizes and marks of the figures in the article (article/heyawake/fig, figdh, fig4d) ----
+  // q.see is what to point out: a problem, or a line of three rooms at the start of a step
   const f1 = (x) => Math.round(x * 10) / 10;
-  const mathLetter = (d) => ['\u{1D465}', '\u{1D466}', '\u{1D467}', '\u{1D464}'][d];
   function cellSVG(q, i, x, y, r, o = {}) {
-    const { p, see } = q, st = p.st[i], err = see?.kind === 'adj' && see.cells.includes(i), shut = see?.kind === 'shut' && see.cells.includes(i);
-    const pick = q.picked.get(i), open = p.any || (p.want.has(i) && !q.done);
+    const { p, see } = q, st = p.st[i], err = ['adj', 'shut', 'line'].includes(see?.kind) && see.cells.includes(i), open = p.any || (p.want.has(i) && !q.done);
     const cls = ['ls-cell', { b: 'black', w: 'white', u: '' }[st], err ? 'err' : '', open ? 'open' : ''].filter(Boolean).join(' ');
-    const ring = q.why.has(i) ? 'why' : i === q.center || shut ? 'yellow' : pick !== undefined || q.glow.has(i) ? 'blue' : '';
-    const text = pick !== undefined ? `<text class="ls-axis" x="${f1(x)}" y="${f1(y + r * 0.42)}" font-size="${f1(r * 1.55)}">${mathLetter(pick)}</text>` : o.text || '';
+    const ring = q.why.has(i) ? 'why' : i === q.center ? 'yellow' : q.picked.has(i) || q.glow.has(i) ? 'blue' : '';
     const key = o.focus ? ` tabindex="${open ? 0 : -1}" role="button" aria-label="${o.label(i)}"` : '';
-    return `<g class="${cls}" data-i="${i}"${key}><circle class="ls-ring ${ring}" cx="${f1(x)}" cy="${f1(y)}" r="${r + 3.5}"/><circle class="ls-disc" cx="${f1(x)}" cy="${f1(y)}" r="${r}"${o.style || ''}/>${text}</g>`;
+    return `<g class="${cls}" data-i="${i}"${key}><circle class="ls-ring ${ring}" cx="${f1(x)}" cy="${f1(y)}" r="${r + 4}"/><circle class="ls-disc" cx="${f1(x)}" cy="${f1(y)}" r="${r}"${o.style || ''}/>${o.text || ''}</g>`;
   }
-  const lineCells = (q) => (q.see?.kind === 'line' ? q.see.cells : []);
   const svgTag = (cls, w, h, scale, body, label) =>
     `<svg xmlns="http://www.w3.org/2000/svg" class="ls-svg ${cls}" viewBox="0 0 ${f1(w)} ${f1(h)}" style="--w:${f1(w * scale)}px;--h:${f1(h * scale)}px"${label ? ` role="group" aria-label="${label}"` : ' aria-hidden="true"'}>${body}</svg>`;
   const isBad = (q, L, k) => (q.see?.room && q.see.room[0] === L && q.see.room[1] === k ? ' bad' : '');
 
   // one flat board, as in Heyawake (orange rooms) or Double Heyawake (orange and violet rooms)
   function flat(q, o) {
-    const { p } = q, [sx, sy] = p.size, D = 40, two = p.layers.length > 1, all = p.s.only !== 0, M = two ? 4 : 3, X0 = M + D / 2;
+    const { p } = q, [sx, sy] = p.size, D = 40, two = p.layers.length > 1, all = p.s.only !== 0, F = two ? 8 : 5, M = F + 2, X0 = M + D / 2; // F: how far the frame is from the cells' squares
     const cx = (i) => X0 + p.co[i][0] * D, cy = (i) => X0 + p.co[i][1] * D;
-    let s = two ? '' : `<rect class="ls-panel" x="${M}" y="${M}" width="${sx * D}" height="${sy * D}" rx="6"/>`;
+    let s = `<rect class="ls-frame" x="2" y="2" width="${sx * D + 2 * F}" height="${sy * D + 2 * F}" rx="${two ? 15 : 12}"/>`;
     const box = (r, cls, inset, rx) => `<rect class="${cls}" x="${M + r.lo[0] * D + inset}" y="${M + r.lo[1] * D + inset}" width="${(r.hi[0] - r.lo[0] + 1) * D - 2 * inset}" height="${(r.hi[1] - r.lo[1] + 1) * D - 2 * inset}" rx="${rx}"/>`;
-    const l = lineCells(q), L = q.see?.layer || 0, crossed = new Set(l.map((i) => p.roomOf[L][i]));
-    const mark = (at, k) => (at === L && crossed.has(k) ? ' cross' : isBad(q, at, k));
-    p.layers[0].forEach((r, k) => { s += box(r, 'ls-room' + mark(0, k), two ? 3.5 : 5, 8); });
+    p.layers[0].forEach((r, k) => { s += box(r, 'ls-room' + isBad(q, 0, k), two ? 3.5 : 5, 8); });
     if (two && all) p.layers[1].forEach((r) => { s += box(r, 'ls-violet', 0, 11); });
-    if (two) s += `<g>${p.layers[1].map((r, k) => (mark(1, k) ? box(r, 'ls-violet' + mark(1, k), 0, 11) : '')).join('')}</g>`; // over the others
+    if (two) s += `<g>${p.layers[1].map((r, k) => (isBad(q, 1, k) ? box(r, 'ls-violet bad', 0, 11) : '')).join('')}</g>`; // over the others
     else for (let i = 0; i < p.n; i++) for (const j of p.near[i]) if (j > i) s += `<line class="${p.roomOf[0][i] === p.roomOf[0][j] ? 'ls-edge' : 'ls-dash'}" x1="${cx(i)}" y1="${cy(i)}" x2="${cx(j)}" y2="${cy(j)}"/>`;
+    // the way that connects the cells, under them
+    s += `<g>${q.done && p.s.path ? `<path class="ls-way" d="M${p.s.path.map(p.id).map((i) => `${cx(i)} ${cy(i)}`).join('L')}"/>` : ''}</g>`;
     for (let i = 0; i < p.n; i++) {
       const a = p.layers[0][p.roomOf[0][i]], b = two && all ? p.layers[1][p.roomOf[1][i]] : null;
       const text = a.num !== null && a.cells[0] === i ? `<text class="${two ? 'ls-num two o' : 'ls-num'}" x="${cx(i)}" y="${cy(i) + (two ? 8 : 6)}">${a.num}</text>`
         : b && b.num !== null && b.cells[b.cells.length - 1] === i ? `<text class="ls-num two v" x="${cx(i)}" y="${cy(i) + 8}">${b.num}</text>` : '';
       s += cellSVG(q, i, cx(i), cy(i), 13, { text, focus: true, label: o.label });
     }
-    // the line goes over the cells, and the blue frames show where to press
-    const way = l.length ? [l[0], l[l.length - 1]] : q.done && p.s.path ? p.s.path.map(p.id) : null;
-    const num = (i) => { const r = p.layers[0][p.roomOf[0][i]]; return r.num !== null && r.cells[0] === i; };
-    const pt = (i, k) => `${cx(i) - (l.length && k && num(i) ? 9 : 0)} ${cy(i)}`; // the red line stops before a number
-    s += `<g class="ls-over">${way ? `<path class="${l.length ? 'ls-red' : 'ls-blue'}" d="M${way.map(pt).join('L')}"/>` : ''}</g>`;
+    // the blue frames show where to press
     const fr = q.room ? [q.room.cells[0], q.room.cells[q.room.cells.length - 1]] : p.s.acts ? [...p.want.keys()].flatMap((i) => [i, i]) : (p.s.frame || []).map(p.id);
     s += `<g class="ls-frames${q.done && !q.room ? ' off' : ''}">${fr.map((a, k) => (k % 2 ? '' : `<rect x="${M + p.co[a][0] * D + 1}" y="${M + p.co[a][1] * D + 1}" width="${(p.co[fr[k + 1]][0] - p.co[a][0] + 1) * D - 2}" height="${(p.co[fr[k + 1]][1] - p.co[a][1] + 1) * D - 2}" rx="11"/>`)).join('')}</g>`;
-    return svgTag('flat', sx * D + 2 * M, sy * D + 2 * M, 309 / (sx * D + 2 * M), s, o.name);
+    return svgTag(two ? 'flat double' : 'flat', sx * D + 2 * M, sy * D + 2 * M, 309 / (sx * D + 2 * M), s, o.name);
   }
 
   const hueStyle = (r) => ` style="--hue:${r.hue}"`;
-  const arc = (cls, a, b, bend) => { // a gentle arc between two cells, around the ones in between
-    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
-    return `<path class="${cls}" d="M${f1(a[0])} ${f1(a[1])}Q${f1((a[0] + b[0]) / 2 + (dy / L) * bend)} ${f1((a[1] + b[1]) / 2 - (dx / L) * bend)} ${f1(b[0])} ${f1(b[1])}"/>`;
-  };
-  // the lines to point out in 4D: center to neighbor, the connection found, the red line
-  function links(q, pos, bend) {
-    const { p } = q, out = [];
-    const join = (cls, i, j) => {
-      const d = p.co[i].findIndex((c, k) => c !== p.co[j][k]), up = p.co[i][d] < p.co[j][d];
-      out.push(arc(cls, pos(up ? i : j), pos(up ? j : i), bend[d]));
-    };
-    for (const i of q.picked.keys()) join('ls-blue', q.center, i);
-    if (q.done && p.s.path) p.s.path.map(p.id).forEach((i, k, a) => { if (k) join('ls-blue', a[k - 1], i); });
-    const l = lineCells(q);
-    l.forEach((i, k) => { if (k) join('ls-red', l[k - 1], i); });
-    if (q.see?.kind === 'adj') join('ls-red', ...q.see.cells); // they may lie in two panels
-    return `<g>${out.join('')}</g>`;
-  }
   const roomAt = (p, i) => (p.layers.length ? p.layers[0][p.roomOf[0][i]] : null);
 
   // the slices view: one panel for each (z, w)
   function slices(q, o) {
-    const { p } = q, [sx, sy, sz, sw] = p.size, D = 42, G = 9, ML = 24, MT = 21, R = 11, RP = 15.5;
-    const PW = sx * D, PH = sy * D, px = (z) => ML + z * (PW + G), py = (w) => MT + w * (PH + G);
-    const cx = (i) => px(p.co[i][2]) + (p.co[i][0] + 0.5) * D, cy = (i) => py(p.co[i][3]) + (p.co[i][1] + 0.5) * D;
+    const { p } = q, [sx, sy, sz, sw] = p.size, D = 40, PAD = 25, G = 12, ML = 26, MT = 26, R = 11.5, RP = 16;
+    const PW = (sx - 1) * D + 2 * PAD, PH = (sy - 1) * D + 2 * PAD, px = (z) => ML + z * (PW + G), py = (w) => MT + w * (PH + G);
+    const cx = (i) => px(p.co[i][2]) + PAD + p.co[i][0] * D, cy = (i) => py(p.co[i][3]) + PAD + p.co[i][1] * D;
+    const W = ML + sz * (PW + G) - G + 4, H = MT + sw * (PH + G) - G + 4;
     let s = '', tags = '';
-    for (let z = 0; z < sz; z++) s += `<text class="ls-m" x="${px(z) + PW / 2}" y="${MT - 7}">\u{1D467} = ${z + 1}</text>`;
-    for (let w = 0; w < sw; w++) { const y = py(w) + PH / 2; s += `<text class="ls-m" x="${ML - 9}" y="${y}" transform="rotate(-90 ${ML - 9} ${y})">\u{1D464} = ${w + 1}</text>`; }
-    for (let w = 0; w < sw; w++) for (let z = 0; z < sz; z++) s += `<rect class="ls-panel" x="${px(z)}" y="${py(w)}" width="${PW}" height="${PH}" rx="6"/>`;
+    for (let z = 0; z < sz; z++) s += `<text class="ls-m" x="${px(z) + PW / 2}" y="${MT - 9}">\u{1D467} = ${z + 1}</text>`;
+    for (let w = 0; w < sw; w++) { const y = py(w) + PH / 2; s += `<text class="ls-m" x="${ML - 10}" y="${y}" transform="rotate(-90 ${ML - 10} ${y})">\u{1D464} = ${w + 1}</text>`; }
+    for (let w = 0; w < sw; w++) for (let z = 0; z < sz; z++) s += `<rect class="ls-panel" x="${px(z)}" y="${py(w)}" width="${PW}" height="${PH}" rx="7"/>`;
     (p.layers[0] || []).forEach((r, k) => {
       for (let w = r.lo[3]; w <= r.hi[3]; w++) for (let z = r.lo[2]; z <= r.hi[2]; z++) {
-        const x0 = px(z) + (r.lo[0] + 0.5) * D - RP, y0 = py(w) + (r.lo[1] + 0.5) * D - RP;
-        const cross = lineCells(q).some((i) => p.roomOf[0][i] === k && p.co[i][2] === z && p.co[i][3] === w);
-        s += `<rect class="ls-hue${cross ? ' cross' : isBad(q, 0, k)}"${hueStyle(r)} x="${x0}" y="${y0}" width="${(r.hi[0] - r.lo[0]) * D + 2 * RP}" height="${(r.hi[1] - r.lo[1]) * D + 2 * RP}" rx="8"/>`;
-        tags += `<g class="ls-tag"${hueStyle(r)}><rect x="${x0 - 4}" y="${y0 - 4}" width="13" height="12" rx="2.5"/><text x="${x0 + 2.5}" y="${y0 + 5.6}">${r.id}</text></g>`;
+        const x0 = px(z) + PAD + r.lo[0] * D - RP, y0 = py(w) + PAD + r.lo[1] * D - RP;
+        s += `<rect class="ls-hue${isBad(q, 0, k)}"${hueStyle(r)} x="${x0}" y="${y0}" width="${(r.hi[0] - r.lo[0]) * D + 2 * RP}" height="${(r.hi[1] - r.lo[1]) * D + 2 * RP}" rx="8"/>`;
+        tags += `<g class="ls-tag"${hueStyle(r)}><rect x="${x0 - 4}" y="${y0 - 3.5}" width="14" height="13" rx="2.5"/><text x="${x0 + 3}" y="${y0 + 7}">${r.id}</text></g>`;
       }
     });
     for (let i = 0; i < p.n; i++) for (const j of p.near[i]) {
@@ -521,12 +496,18 @@
       const r = roomAt(p, i), same = r && r === roomAt(p, j);
       s += `<line class="${same ? 'ls-hedge' : 'ls-dash'}"${same ? hueStyle(r) : ''} x1="${cx(i)}" y1="${cy(i)}" x2="${cx(j)}" y2="${cy(j)}"/>`;
     }
-    s += links(q, (i) => [cx(i), cy(i)], [0, 0, 44, -44]);
+    // the way that connects the cells, under them: straight in a panel, and around its side to the next panel
+    let way = '';
+    (q.done && p.s.path ? p.s.path.map(p.id) : []).forEach((i, k, path) => {
+      const x = cx(i), y = cy(i), j = path[k - 1], out = px(p.co[i][2]) - 3;
+      way += !k ? `M${x} ${y}` : p.co[j][3] !== p.co[i][3] ? `C${out} ${cy(j)} ${out} ${y} ${x} ${y}` : `L${x} ${y}`;
+    });
+    s += `<g>${way ? `<path class="ls-way" d="${way}"/>` : ''}</g>`;
     for (let i = 0; i < p.n; i++) {
-      const r = roomAt(p, i), text = r && r.num !== null && r.cells[0] === i ? `<text class="ls-num" x="${cx(i)}" y="${cy(i) + 5.5}">${r.num}</text>` : '';
+      const r = roomAt(p, i), text = r && r.num !== null && r.cells[0] === i ? `<text class="ls-num" x="${cx(i)}" y="${f1(cy(i) + 5)}">${r.num}</text>` : '';
       s += cellSVG(q, i, cx(i), cy(i), R, { text, focus: true, label: o.label });
     }
-    return svgTag('slices', ML + sz * (PW + G) - G + 3, MT + sw * (PH + G) - G + 3, 1.3, s + tags, o.name);
+    return svgTag('slices', W, H, 1.2, s + tags, o.name);
   }
 
   // the 3D view: one cube for each w, seen as in the figures of the article
@@ -545,7 +526,7 @@
       const a = pos(i), b = pos(j), r = roomAt(p, i), same = r && r === roomAt(p, j);
       s += `<line class="${same ? 'ls-hedge' : 'ls-dash'}"${same ? hueStyle(r) : ''} x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"/>`;
     }
-    s += links(q, pos, [0, 0, 0, -40]);
+    s += `<g>${q.done && p.s.path ? `<path class="ls-way" d="M${p.s.path.map(p.id).map((i) => pos(i).map(f1).join(' ')).join('L')}"/>` : ''}</g>`;
     const order = p.co.map((_, i) => i).sort((a, b) => p.co[b][2] - p.co[a][2] || a - b); // the ones at the back first
     for (const i of order) {
       const r = roomAt(p, i), [x, y] = pos(i), num = r && r.num !== null && r.cells[0] === i;
@@ -699,7 +680,7 @@
     };
     const flatten = () => { cube?.dispose(); cube = null; };
 
-    // the red line of a step is there from the start
+    // the line of a step is ringed in red from the start
     const between = (p, [a, b]) => { const l = p.lines.find((x) => x.includes(a) && x.includes(b)); return l.slice(l.indexOf(a), l.indexOf(b) + 1); };
     const redLine = (p, l, layer = 0) => ({ kind: 'line', cells: between(p, l.map(p.id)), layer });
     const start = (p) => (p.s.line && !p.s.hide ? redLine(p, p.s.line, p.s.layer) : null);
@@ -733,7 +714,7 @@
       if (typed && p.s.solid) p.s = { ...p.s, acts: p.s.acts.filter((a) => a.do !== 'turn'), ok: '' }; // a still picture there
       const s = p.s;
       q = {
-        p, at: 0, see: start(p), done: !s.want && !p.any && !s.acts, picked: new Map(), center: -1, glow: new Set(four && !s.own ? p.want.keys() : []),
+        p, at: 0, see: start(p), done: !s.want && !p.any && !s.acts, picked: new Set(), center: -1, glow: new Set(four && !s.own ? p.want.keys() : []),
         why: new Set(), past: [], later: [], soon: [], kept: null, view: 'slices',
       };
       if (s.last) { q.past.push(shot()); q.past[0].st[p.id(s.last)] = 'u'; }
@@ -783,7 +764,7 @@
       if (name === 'save') { q.kept = [...p.st]; say('', s.acts ? '' : ['この盤面を保存した。', 'The board is saved.']); }
       if (name === 'load') {
         if (!q.kept) return say('', 'empty');
-        q.picked = new Map(); q.center = -1;
+        q.picked = new Set(); q.center = -1;
         if (q.kept.some((v, i) => v !== p.st[i])) {
           q.past.push(shot()); q.later = [];
           p.st = [...q.kept];
@@ -830,7 +811,7 @@
       }
       if (s.near) { // which cells are next to this one?
         q.center = i; q.done = true;
-        q.picked = new Map(p.near[i].map((j) => [j, p.co[i].findIndex((c, d) => c !== p.co[j][d])]));
+        q.picked = new Set(p.near[i]);
         say('', s.near, { n: p.near[i].length }); draw(); return;
       }
       if (q.done || performance.now() < q.until) return;
@@ -843,7 +824,7 @@
         const a = act();
         if (p.st[i] !== p.want.get(i)) { draw(); return; }
         q.see = a.line ? redLine(p, a.line) : problem(p);
-        if (four && !q.see) p.near[i].forEach((j) => { if (p.st[j] === 'u') q.picked.set(j, p.co[i].findIndex((c, d) => c !== p.co[j][d])); });
+        if (four && !q.see) p.near[i].forEach((j) => { if (p.st[j] === 'u') q.picked.add(j); });
         q.center = q.picked.size ? i : -1;
         list(a.then).forEach(([c, v]) => { p.st[c] = v; });
         did(); return;

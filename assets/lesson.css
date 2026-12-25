@@ -3,12 +3,12 @@
    from page to page; only the colors and the words change. */
 .ls, .ls-title, .ls-quit, .ls-point {
   --ls-paper: #fff; --ls-fg: #111; --ls-gray: #6b6b6b; --ls-line: #bfc6cc; --ls-blue: #1f6feb; --ls-red: #e01b1b; --ls-yellow: #f2b705;
-  --ls-undecided: #cfe5f7; --ls-room: #FBE3D6; --ls-edge: #B0603A; --ls-violet: #5a35ad; --ls-num-o: #9a4a24; --ls-num-v: #5a35ad; --ls-disc: #595959;
+  --ls-undecided: #cfe5f7; --ls-room: #FBE3D6; --ls-edge: #B0603A; --ls-violet: #5a35ad; --ls-num-o: #9a4a24; --ls-num-v: #5a35ad; --ls-disc: #595959; --ls-black-edge: #000;
 }
 @media (prefers-color-scheme: dark) {
   .ls, .ls-title, .ls-quit, .ls-point {
     --ls-paper: #262626; --ls-fg: #f2f2f2; --ls-gray: #a3a9af; --ls-line: #56616b; --ls-blue: #7fb2ff; --ls-red: #ff6b6b;
-    --ls-undecided: #b7d2ea; --ls-room: #5C3B2C; --ls-edge: #E0956B; --ls-violet: #a98cf0; --ls-disc: #888;
+    --ls-undecided: #b7d2ea; --ls-room: #5C3B2C; --ls-edge: #E0956B; --ls-violet: #a98cf0; --ls-disc: #888; --ls-black-edge: #888;
   }
 }
 .ls {
@@ -82,51 +82,57 @@
   .ls-cell.open:hover .ls-disc { stroke-width: 2; }
 }
 
-/* ---- the boards ---- */
-.ls-panel { fill: none; stroke: var(--ls-line); stroke-width: 0.9; }
-.ls-room { fill: var(--ls-room); stroke: var(--ls-edge); stroke-width: 1.2; }
+/* ---- the boards, drawn as the figures of the article ---- */
+.ls-frame { fill: none; stroke: #3a3a3a; stroke-width: 2.4; } /* around a whole flat board */
+.ls-panel { fill: none; stroke: var(--ls-line); stroke-width: 1.2; }
+.ls-room { fill: var(--ls-room); stroke: var(--ls-edge); stroke-width: 1; }
+.double .ls-room { stroke-width: 1.4; }
 .ls-violet { fill: none; stroke: var(--ls-violet); stroke-width: 1.8; }
 .ls-edge { stroke: var(--ls-edge); stroke-width: 2; }
-.ls-dash { stroke: #8c8c8c; stroke-width: 0.8; stroke-dasharray: 2.5 2.5; }
-.ls-hue { --fill: hsl(var(--hue), 100%, 85%); fill: var(--fill); stroke: hsl(var(--hue), 74%, 36%); stroke-width: 1.2; }
-.ls-hedge { stroke: hsl(var(--hue), 74%, 36%); stroke-width: 2.4; }
-.ls-tag rect { fill: var(--ls-paper); stroke: hsl(var(--hue), 74%, 36%); stroke-width: 0.9; }
+.ls-dash { stroke: #8c8c8c; stroke-width: 0.7; stroke-dasharray: 2 2; }
+.ls-svg:not(.flat) .ls-dash { stroke-width: 1; stroke-dasharray: 3 3; }
+.ls-hue { fill: hsl(var(--hue), 100%, 85%); stroke: hsl(var(--hue), 74%, 36%); stroke-width: 1.4; }
+.ls-hedge { stroke: hsl(var(--hue), 74%, 36%); stroke-width: 3.2; stroke-linecap: round; }
+.cubes .ls-hedge { stroke-width: 2.6; }
+.ls-tag rect { fill: var(--ls-paper); stroke: hsl(var(--hue), 74%, 36%); stroke-width: 1; }
 .ls-tag text, .ls-letter { fill: hsl(var(--hue), 74%, 36%); font: 700 10px 'LM Sans', sans-serif; text-anchor: middle; }
 .ls-letter { font-size: 11.5px; }
 @media (prefers-color-scheme: dark) {
-  .ls-hue { --fill: hsl(var(--hue), 35%, 27%); stroke: hsl(var(--hue), 65%, 65%); }
+  .ls-frame { stroke: #d8d8d8; }
+  .ls-hue { fill: hsl(var(--hue), 35%, 27%); stroke: hsl(var(--hue), 65%, 65%); }
   .ls-hedge { stroke: hsl(var(--hue), 65%, 65%); }
   .ls-tag rect { stroke: hsl(var(--hue), 65%, 65%); }
   .ls-tag text { fill: hsl(var(--hue), 65%, 65%); }
 }
-.ls-room.bad, .ls-hue.bad { fill: color-mix(in srgb, var(--ls-red) 22%, var(--fill, var(--ls-room))); stroke: var(--ls-red); stroke-width: 2.6; }
-.ls-violet.bad { stroke: var(--ls-red); stroke-width: 3.6; }
-.ls-disc { fill: var(--ls-undecided); stroke: var(--ls-disc); stroke-width: 1; transition: fill 0.16s; }
-.ls-disc[style] { stroke: hsl(var(--hue), 74%, 36%); }
+.ls-disc { fill: var(--ls-undecided); stroke: #595959; stroke-width: 0.7; transition: fill 0.16s; }
+.ls-svg:not(.flat) .ls-disc { stroke: var(--ls-disc); stroke-width: 1; }
+.ls-svg .ls-disc[style] { stroke: hsl(var(--hue), 74%, 36%); stroke-width: 1.6; }
 .ls-cell.white .ls-disc { fill: #fff; }
-.ls-cell.black .ls-disc { fill: #1b1b1b; }
-.ls-cell.err .ls-disc { stroke: var(--ls-red) !important; stroke-width: 3; }
+.ls-cell.black .ls-disc { fill: #1b1b1b; stroke: var(--ls-black-edge) !important; }
+/* what breaks a rule: the cells, or the room whose number is wrong */
+.ls-cell.err .ls-disc { stroke: var(--ls-red) !important; stroke-width: 2.5 !important; }
+.ls-svg:not(.flat) .ls-cell.err .ls-disc { stroke-width: 3 !important; }
+.ls-room.bad { stroke: var(--ls-red); stroke-width: 2.5; }
+.ls-hue.bad, .ls-violet.bad { stroke: var(--ls-red); stroke-width: 3; }
 .ls-cell.open { cursor: pointer; }
 .ls-cell { outline: 0; }
-.ls-cell:focus-visible .ls-disc { stroke: var(--ls-blue) !important; stroke-width: 3; }
+.ls-cell:focus-visible .ls-disc { stroke: var(--ls-blue) !important; stroke-width: 3 !important; }
 .ls-ring { fill: none; stroke: transparent; stroke-width: 3; }
 .ls-ring.yellow { stroke: var(--ls-yellow); }
 .ls-ring.blue { stroke: var(--ls-blue); }
 .ls-ring.why { stroke: var(--ls-fg); stroke-width: 1.6; stroke-dasharray: 3.4 2.6; } /* what a hint starts from */
 .ls-num { fill: #111; font-family: 'LaTeX Latin', serif; font-size: 17px; text-anchor: middle; pointer-events: none; }
+.ls-svg:not(.flat) .ls-num { font-size: 15.5px; }
 .ls-num.two { font: 700 23px 'LM Sans', 'LaTeX Latin', sans-serif; }
 .ls-num.o { fill: #9a4a24; }
 .ls-num.v { fill: #5a35ad; }
 .black .ls-num, .black .ls-letter { fill: #fff; }
 .black .ls-num.o { fill: #ffb48e; }
 .black .ls-num.v { fill: #c9b3ff; }
-.ls-axis { fill: #111; font-family: 'LM Math', serif; text-anchor: middle; }
-.ls-m { fill: var(--ls-fg); font-family: 'LM Math', 'LaTeX Latin', serif; font-size: 14px; text-anchor: middle; }
+.ls-m { fill: var(--ls-fg); font-family: 'LM Math', 'LaTeX Latin', serif; font-size: 15px; text-anchor: middle; }
 .ls-box { stroke: var(--ls-line); stroke-width: 1; }
 .ls-box.far { stroke-dasharray: 3 3; }
-.ls-blue, .ls-red { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-.ls-blue { stroke: var(--ls-blue); }
-.ls-red { stroke: var(--ls-red); }
+.ls-way { fill: none; stroke: #1f6feb; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.75; } /* how cells are connected */
 
 /* ---- the words above the board ---- */
 /* what a page is about; a new rule stands out */
@@ -140,12 +146,9 @@
 .ls-list > span::before { content: attr(data-n); position: absolute; left: 0; color: var(--ls-gray); }
 
 /* ---- what is pointed out on the board ---- */
-.ls-room.cross, .ls-hue.cross { stroke: var(--ls-red); stroke-width: 2.4; }
-.ls-violet.cross { stroke: var(--ls-red); stroke-width: 3; }
 .ls-frames rect { fill: none; stroke: var(--ls-blue); stroke-width: 3; }
 .ls-frames { pointer-events: none; transition: opacity 0.2s; }
 .ls-frames.off { opacity: 0; }
-.ls-over { pointer-events: none; }
 
 /* a phone on its side: the words on the left, the board on the right, one row of buttons below */
 @media (max-height: 480px) and (min-width: 480px) {
