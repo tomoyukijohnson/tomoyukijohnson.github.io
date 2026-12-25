@@ -8,7 +8,7 @@ import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { BLACK, WHITE } from './engine.js?v=202612251337';
+import { BLACK, WHITE } from './engine.js?v=202612251406';
 
 const R = 0.4; // disc radius (world units) for the front layer
 const BASE = 1.5; // cell spacing at spread = 1
@@ -210,6 +210,28 @@ export class View3D {
     this.selected = i;
     this.updateLines();
     this.updateCells();
+  }
+
+  // the view is no longer needed (the one of the first lesson)
+  dispose() {
+    this.gone = true;
+    cancelAnimationFrame(this.frame);
+    clearTimeout(this.fadeTimer); clearTimeout(this.lostTimer);
+    this.resizeObserver.disconnect();
+    this.controls.dispose();
+    for (const x of this.texCache.values()) x.dispose?.();
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.container.replaceChildren();
+  }
+
+  // so far away that nothing leaves the picture, however the board is turned
+  fitTurned() {
+    const r = this.box.getSize(new THREE.Vector3()).length() / 2;
+    this.camera.zoom = Math.min(this.camera.zoom, (Math.min(this.aspect, 1) * V * 0.98) / r);
+    this.camera.updateProjectionMatrix();
+    this.cameraMoved = true;
+    this.requestRender();
   }
 
   resetView() { this.aimCamera(DEFAULT_DIR); }
@@ -822,7 +844,7 @@ export class View3D {
   }
 
   requestRender() {
-    if (this.frame || this.warming) return;
+    if (this.frame || this.warming || this.gone) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
       this.controls.update(); // keeps damping going; emits 'change' while moving
