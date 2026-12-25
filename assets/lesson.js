@@ -31,7 +31,7 @@
   };
   // Heyawake: one whole puzzle, solved together. Every step says why, frames the cells to press and
   // what to make of them. want: the cells to press and their colors. then: cells that follow by
-  // themselves. half: a white cell is still black (after a short rest). no: a wrong color, by cell
+  // themselves. go: what to press, in blue, only where the rest does not say it. half: a white cell is still black (after a short rest). no: a wrong color, by cell
   // or for all ('*'). line: the red line. rule: its number in the rules on the page.
   const TAP = CLICK.toLowerCase();
   const WALK = {
@@ -47,7 +47,6 @@
       {
         h: ['ルールは 4 つ', 'There are 4 rules'],
         list: [['黒マスは隣り合わない。', '白マスはひとつながり。', '数字は、部屋の黒マスの数。', '白い直線は 2 部屋まで。'], ['Black cells never touch.', 'White cells stay connected.', 'Numbers count black cells.', 'White lines cross at most 2 rooms.']],
-        go: ['覚えなくて大丈夫。|1 つずつ使っていこう。', 'We will use them one by one.'],
       },
       {
         rule: 3, h: ['0 の部屋は全部白', 'A 0 room is all white'],
@@ -68,7 +67,6 @@
       {
         rule: 1, h: ['黒マスの隣は白', 'Next to black is white'],
         p: ['黒マスは、|縦にも横にも|隣り合わない。|だから、黒マスの|上下左右は必ず白。', 'Black cells never touch,|across or down.|So every neighbor|of a black cell is white.'],
-        go: ['枠のマスを|白にしよう。', 'Make the framed cell white.'],
         want: '52w', frame: ['52', '52'],
         half: ['黒マスが隣り合った。|もう 1 回押すと白。', `Two black cells touch.|${CLICK} again for white.`],
         ok: ['左のマスは、|もう白になっている。', 'The cell on the left|is already white.'],
@@ -76,7 +74,6 @@
       {
         rule: 3, h: ['3 マスに黒が 2 個', '2 black cells out of 3'],
         p: ['左下の部屋は 3 マスで、|黒マスは 2 個。|隣り合わないように|置くには、|黒、白、黒と|並べるしかない。', 'This room has 3 cells,|2 of them black.|They cannot touch, so it is|black, white, black.'],
-        go: ['上と下を黒、|真ん中を白にしよう。', 'Top and bottom black,|middle white.'],
         want: '13b 14w 15b', frame: ['13', '15'],
         half: ['真ん中が黒だと、2 個目を置けない。|もう 1 回押すと白。', `Then no 2nd black cell fits.|${CLICK} again for white.`],
         no: { '*': ['ここが白だと、2 個置けない。|もう 2 回押すと黒。', `White here leaves no room for 2.|${CLICK} twice more for black.`] },
@@ -85,7 +82,6 @@
       {
         rule: 1, h: ['増えた黒マスの隣も白', 'Next to the new black cells'],
         p: ['黒マスが|2 つ増えた。|さっきと同じで、|その隣は|全部白になる。', 'There are 2 new black cells.|As before, all their neighbors|must be white.'],
-        go: ['枠の 3 マスを|白にしよう。', 'Make the 3 framed cells white.'],
         want: '12w 23w 25w', frame: ['12', '12', '23', '23', '25', '25'],
         half: ['黒マスが隣り合った。|もう 1 回押すと白。', `Two black cells touch.|${CLICK} again for white.`],
         ok: ['黒マスを置いたら、|すぐに隣を白にするとよい。', 'A good habit: after each black cell,|make its neighbors white.'],
@@ -101,7 +97,6 @@
       {
         rule: 4, h: ['もう一度、直線を切る', 'Cut another line'],
         p: ['上から 3 行目も同じ形。|左の 2 部屋が|もう白なので、|右の部屋まで白だと、|3 部屋をまたいでしまう。', 'Row 3 is the same:|the 2 rooms on the left|are already white,|so the last cell|cannot be white too.'],
-        go: ['枠のマスを|黒にしよう。', 'Make the framed cell black.'],
         want: '53b', frame: ['53', '53'], line: ['33', '53'],
         no: { '*': ['白だと、3 部屋をまたぐ。|もう 2 回押すと黒。', `White runs through 3 rooms.|${CLICK} twice more for black.`] },
         ok: ['この部屋の数字 1 も、|これでそろった。', 'That also completes|the 1 of this room.'],
@@ -109,7 +104,6 @@
       {
         rule: 3, h: ['数がそろったら残りは白', 'The rest is white'],
         p: ['左上の部屋の数字は 1。|黒マスはもう 1 個あるので、|これ以上は置けない。', 'The top left room|has the number 1|and already 1 black cell.|No more can go in.'],
-        go: ['残りの 2 マスを|白にしよう。', 'Make the other 2 cells white.'],
         want: '11w 21w', frame: ['11', '21'],
         half: ['黒マスが 2 個になった。|もう 1 回押すと白。', `That makes 2 black cells.|${CLICK} again for white.`],
         ok: ['上の 3 行が、|全部決まった。', 'The top 3 rows are done.'],
@@ -125,7 +119,6 @@
       {
         rule: 4, h: ['残りの 2 マスは自分で', 'The last 2 cells are yours'],
         p: ['下から 2 行目を|左から見ていこう。|白のままだと、|いくつの部屋を|またぐだろうか。', 'Look along the 4th row.|If it all stays white,|how many rooms|does it run through?'],
-        go: ['2 マスを|黒と白に塗ろう。', 'Color the 2 cells.'],
         want: '34b 35w',
         no: { 34: ['白だと、3 部屋をまたぐ。|もう 2 回押すと黒。', `White runs through 3 rooms.|${CLICK} twice more for black.`], 35: ['ここが黒だと上は白になり、|直線が 3 部屋をまたぐ。', 'Black here forces white above,|and the line crosses 3 rooms.'] },
         line: ['14', '44'], hide: true, both: ['黒マスが隣り合った。|もう 1 回押すと白。', `Two black cells touch.|${CLICK} again for white.`],
@@ -134,7 +127,6 @@
       {
         h: ['迷ったら、この順に見る', 'Stuck? Check in this order'],
         list: [['0 の部屋は全部白。', '黒マスの隣は白。', '3 部屋をまたぎそうなら黒。', '閉じ込めそうなら白。'], ['A 0 room is all white.', 'Next to black is white.', 'About to cross 3 rooms? Black.', 'About to shut a cell in? White.']],
-        go: ['それでも迷ったら、|ヒントを使おう。', 'Still stuck?|Use a hint.'],
       },
     ],
   };
@@ -474,7 +466,7 @@
       for (const i of q.picked.keys()) q.picked.set(i, p.co[i].findIndex((c, d) => c !== p.co[q.center][d]));
       $('h2').innerHTML = phrases(s.h[L]);
       $('.ls-text p').innerHTML = s.list ? `<span class="ls-list">${s.list[L].map((x, n) => `<span data-n="${n + 1}">${x}</span>`).join('')}</span>` : phrases(s.p[L]);
-      if (tour) { $('.ls-go').innerHTML = phrases(s.go[L]); $('.ls-rule').textContent = s.rule ? t('rule', { k: s.rule }) : ''; }
+      if (tour) { $('.ls-go').innerHTML = s.go ? phrases(s.go[L]) : ''; $('.ls-rule').textContent = s.rule ? t('rule', { k: s.rule }) : ''; }
       window.latexSpacing?.($('.ls-text'));
       $('.ls-back').disabled = !at;
       say('ok', '');

@@ -106,6 +106,7 @@
 .ls-plain .ls-text { height: 11.4em; }
 .ls-plain .ls-text h2 { margin-bottom: 0.15rem; }
 .ls-plain .ls-go { margin-top: 0.3rem; font-weight: 700; color: var(--ls-blue); }
+.ls-plain .ls-go:empty { display: none; }
 .ls-count { font-size: 0.95rem; }
 .ls-rule { position: absolute; left: 16px; font-size: 0.86rem; color: var(--ls-gray); }
 .ls-list { display: inline-block; text-align: left; }
