@@ -61,7 +61,7 @@
       r3: ['An orange room|has the wrong number|of black cells.', 'A violet room|has the wrong number|of black cells.'],
       r4: ['A white line|crosses 3 orange rooms.', 'A white line|crosses 3 violet rooms.'],
       saved: 'Board saved.', loaded: 'Back to the|saved board.', noSave: 'No board|saved yet.',
-      lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play',
+      lv: { easy: 'Easy', normal: 'Normal', oni: 'Difficult' }, seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play',
       badSeed: 'That seed|cannot be read.', copied: 'Copied', link: 'Copy a link to this puzzle', resume: 'Resume', pause: 'Pause',
       race: 'Compete', quit: 'Quit the race', quitAsk: 'Quit the race?', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}', raceOn: 'Hints are off|while competing.',
       resultText: 'Double Heyawake race ({lv}, started {at}): {t}',
