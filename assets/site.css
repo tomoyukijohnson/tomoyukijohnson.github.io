@@ -121,6 +121,11 @@ html.steady-late :is(.view3d-canvas, .slices-svg, .hw-board svg) { animation: st
 /* ---- languages (assets/site-lang.js): only the current language is shown ---- */
 html[lang='ja'] [data-l='en'], html[lang='en'] [data-l='ja'] { display: none !important; }
 
+/* every menu and pop-up (the games' too) fades in where it stands: nothing slides or grows, so no text shakes */
+@keyframes fade-in { from { opacity: 0; } }
+/* iPhone: no gray flash over a button when it is tapped; the buttons show it themselves */
+button, .hw-ib, .iconbtn { -webkit-tap-highlight-color: transparent; }
+
 /* the globe drop-down (id="site-lang"), same look as in the puzzle */
 .site-lang { position: relative; display: inline-block; }
 .site-lang-btn {
@@ -135,6 +140,7 @@ html[lang='ja'] [data-l='en'], html[lang='en'] [data-l='ja'] { display: none !im
   position: absolute; top: 46px; right: 0; z-index: 10; min-width: 8.5rem;
   display: flex; flex-direction: column; padding: 4px;
   background: var(--bg); border: 1px solid rgba(127, 127, 127, 0.45); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  animation: fade-in 0.16s ease-out;
 }
 .site-lang-menu[hidden] { display: none; }
 .site-lang-menu button {
