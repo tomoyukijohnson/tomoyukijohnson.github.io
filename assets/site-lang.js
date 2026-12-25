@@ -33,7 +33,7 @@
   if (lang === 'ja' && document.currentScript) {
     // (the ASCII pages name their own: tools/make_ascii.py)
     const typed = document.documentElement.getAttribute('data-jp-fonts');
-    for (const href of typed ? typed.split(' ') : ['../fonts/harano-aji-subset/mincho.woff2?v=d0670f7ef6', '../fonts/harano-aji-subset/gothic.woff2?v=6bd295bdec']) {
+    for (const href of typed ? typed.split(' ') : ['../fonts/harano-aji-subset/mincho.woff2?v=980eacc0f9', '../fonts/harano-aji-subset/gothic.woff2?v=c06a23d62a']) {
       const l = document.createElement('link');
       Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href: new URL(href, document.currentScript.src).href });
       document.head.appendChild(l);

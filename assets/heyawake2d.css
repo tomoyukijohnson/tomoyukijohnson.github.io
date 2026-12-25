@@ -238,12 +238,14 @@
 .hw-app .hw-bar:has(.hw-menu:not([hidden])) { z-index: 3; } /* its open menu may reach up to the top row */
 .hw-app .hw-bar { flex: none; margin-top: 0.5rem; }
 .hw-app .hw-msgwrap { flex: none; height: 5.1rem; align-content: start; } /* a fixed slot (three lines): a message never moves the board */
-.hw-app .hw-msg { padding-top: 0.3rem; }
+.hw-app .hw-msg { padding-top: 0.3rem; flex: none; }
 /* the slot is always there, so a message only fades */
-.hw-app .hw-msgwrap { grid-template-rows: 1fr; transition: opacity 0.28s ease; }
+.hw-app .hw-msgwrap { display: flex; flex-direction: column; transition: opacity 0.28s ease; }
+.hw-app .hw-msgwrap::before { content: ''; flex: 0 1 1rem; } /* clear of the board; three lines take this room back */
 .hw-app .hw-msgwrap > .hw-msg { transform: none; }
 /* solved: a new puzzle (in a race: copy the result) beside the message, so the icons stay where they are */
-.solved .hw-app .hw-msgwrap { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3rem 0.9rem; }
+.solved .hw-app .hw-msgwrap { flex-flow: row wrap; justify-content: center; align-items: center; gap: 0.3rem 0.9rem; box-sizing: border-box; padding-top: 1rem; }
+.solved .hw-app .hw-msgwrap::before { display: none; }
 .solved .hw-app .hw-msgwrap > .hw-msg { flex: none; padding: 0; margin: 0 !important; }
 .hw-after { display: none; }
 .solved .hw-after { display: block; }
@@ -351,6 +353,8 @@ html:has(.hw-app) { scroll-behavior: smooth; }
   .hw-app .hw-seed-k { flex-basis: 100%; }
   .hw-app .hw-seed b { white-space: normal; }
   .hw-app .hw-msgwrap { grid-area: 2 / 1; height: auto; margin-bottom: 10px; position: relative; z-index: 1; }
+  .hw-app .hw-msgwrap::before { display: none; } /* it is beside the board here, not under it */
+  .solved .hw-app .hw-msgwrap { padding-top: 0; }
   .hw-app .hw-msg { --hw-lines: 3; }
   .hw-app .hw-msg .ph { white-space: normal; } /* a phrase longer than the side may break */
   .hw-app .hw-bar { grid-area: 2 / 3; align-self: end; margin: 0 0 6px; --icon: clamp(29px, (100vw - 100svh - 42px) / 10, 44px); } /* as wide as the side allows */

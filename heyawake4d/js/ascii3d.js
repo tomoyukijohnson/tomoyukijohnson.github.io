@@ -3,7 +3,7 @@
 // its last step: instead of sending the scene to the graphics card, it draws the same cells
 // and lines on a grid of characters, on a canvas that lies over the (unseen) original.
 import * as THREE from 'three';
-import { View3D } from './view3d.js?v=202612251303';
+import { View3D } from './view3d.js?v=202612251337';
 
 const A = window.ASCII, P = View3D.prototype;
 const R = 0.4; // a cell's radius, as in view3d.js
