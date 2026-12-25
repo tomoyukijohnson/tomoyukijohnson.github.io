@@ -459,12 +459,17 @@
   }
   // draw(ctx, width, height): paints the picture. back: its background color, or null when it is
   // transparent. shade: solid parts by brightness (a ball), else with one full character.
-  function fromPixels(draw, cols, rows, { back = null, shade = false, color = null, solid = '#', wash = 0, scratch = {}, fine = true } = {}) {
+  // keep: a moving picture's memory ({ mix } at first). Each frame is mixed with the one before (mix: how much of the new one), and a
+  // character stays until another one fits clearly better: without it they flicker.
+  function fromPixels(draw, cols, rows, { back = null, shade = false, color = null, solid = '#', wash = 0, scratch = {}, fine = true, keep = null } = {}) {
     const u = fine ? 6 : 4, v = fine ? 9 : 6, w = cols * u, h = rows * v, G = shapesOfGlyphs().filter((p) => fine || !/[A-Za-z0-9]/.test(p.ch));
     const c = scratch.c || (scratch.c = document.createElement('canvas'));
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; scratch.x = null; }
     const x = scratch.x || (scratch.x = c.getContext('2d', { willReadFrequently: true }));
-    x.clearRect(0, 0, w, h); if (back) { x.fillStyle = `rgb(${back})`; x.fillRect(0, 0, w, h); } draw(x, w, h);
+    const key = `${cols} ${rows} ${back}`, old = keep?.key === key;
+    if (keep && !old) Object.assign(keep, { key, ch: new Array(cols * rows).fill(' '), solid: new Uint8Array(cols * rows), by: new Map(G.map((p) => [p.ch, p])) });
+    if (old) x.globalAlpha = keep.mix; else { x.clearRect(0, 0, w, h); if (back) { x.fillStyle = `rgb(${back})`; x.fillRect(0, 0, w, h); } }
+    draw(x, w, h); x.globalAlpha = 1;
     const d = x.getImageData(0, 0, w, h).data, g = new Grid(cols, rows), cov = new Float32Array(6);
     for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
       cov.fill(0); let R = 0, Gr = 0, B = 0, A = 0;
@@ -475,16 +480,29 @@
         if (a < 0.04) continue;
         cov[((j * 3 / v) | 0) * 2 + ((i * 2 / u) | 0)] += (a * 6) / (u * v); R += d[o] * a; Gr += d[o + 1] * a; B += d[o + 2] * a; A += a;
       }
-      const full = A / (u * v); if (full < 0.03) continue;
+      const full = A / (u * v), at = r * cols + q, was = old ? keep.ch[at] : null, solidWas = old && keep.solid[at];
+      const isSolid = full > (!old ? 0.8 : solidWas ? 0.68 : 0.86);
+      if (keep) { keep.ch[at] = ' '; keep.solid[at] = isSolid ? 1 : 0; }
+      if (full < (!old ? 0.03 : was === ' ' ? 0.06 : 0.025)) continue;
       const ink = color || `rgb(${(R / A) | 0},${(Gr / A) | 0},${(B / A) | 0})`;
       let ch;
-      if (full > 0.8) ch = shade ? RAMP[Math.max(2, Math.min(9, Math.round(11.5 - (Math.max(R, Gr, B) / A / 255) * 9)))] : solid;
-      else {
-        let best = Infinity;
-        for (const p of G) { let e = 0; for (let k = 0; k < 6; k++) e += (p.v[k] - cov[k]) ** 2; if (e < best) { best = e; ch = p.ch; } }
+      if (isSolid) {
+        const level = 11.5 - (Math.max(R, Gr, B) / A / 255) * 9;
+        ch = !shade ? solid : solidWas && Math.abs(Math.max(2, Math.min(9, level)) - RAMP.indexOf(was)) < 0.9 ? was : RAMP[Math.max(2, Math.min(9, Math.round(level)))];
       }
+      else {
+        // a moving picture: an even, faint veil (the bowl's glass) is a quiet dot, and what swims behind it is drawn without it
+        const veil = keep ? Math.min(...cov) : 0;
+        if (veil > 0.03 && full < 0.5 && Math.max(...cov) - veil < (was === '.' ? 0.22 : 0.14)) { keep.ch[at] = '.'; g.set(q, r, '.', wash ? stand(ink, back) : ink); continue; }
+        if (veil < 0.5) for (let k = 0; k < 6; k++) cov[k] -= veil;
+        const miss = (p) => { let e = 0; for (let k = 0; k < 6; k++) e += (p.v[k] - cov[k]) ** 2; return e; };
+        let best = Infinity;
+        for (const p of G) { const e = miss(p); if (e < best) { best = e; ch = p.ch; } }
+        if (old && was !== ' ' && !solidWas && miss(keep.by.get(was)) < best + 0.25) ch = was;
+      }
+      if (keep) keep.ch[at] = ch;
       if (ch !== ' ') g.set(q, r, ch, wash ? stand(ink, back) : ink);
-      if (wash && full > 0.8) g.bg[r * cols + q] = alpha(ink, wash);
+      if (wash && isSolid) g.bg[r * cols + q] = alpha(ink, wash);
     }
     return g;
   }
@@ -688,6 +706,8 @@
     if (small) { const e = document.createElement('span'); e.className = 'asc-icon'; const draw = () => e.replaceChildren(art(SMALL[small]())); draw(); redraws.add(draw); img.replaceWith(e); return; }
     if (name.startsWith('board-3d')) { hang(img, (W) => board3d(W < 640)); return; }
     if (name === 'board-sl.svg') { hang(img, () => boardSlices()); return; }
+    // a drawing with a stacked copy for phones: the wide one is enough here, hang() stacks its parts itself
+    if (img.closest('picture')?.querySelector('source[media*="max-width"]')) img.closest('picture').replaceWith(img);
     if (img.closest('picture') || /^(title|alignment|wall)/.test(name)) { // handwriting and balls: from their pixels
       const pic = img.closest('picture') || img, title = name.startsWith('title'), night = pic.querySelector?.('source')?.getAttribute('srcset');
       const load = (u) => { const i = new Image(); i.src = u; return i.decode().then(() => i); };
@@ -711,7 +731,7 @@
   // The fish tanks (three.js): the picture of each frame, turned into characters. The canvas
   // has to keep its picture for that: a line in the page's <head> (tools/make_ascii.py) asks for it.
   function tank(canvas) {
-    const over = document.createElement('canvas'), ctx = over.getContext('2d'), scratch = {}, probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const over = document.createElement('canvas'), ctx = over.getContext('2d'), scratch = {}, keep = {}, probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     over.className = 'asc-tank'; over.setAttribute('aria-hidden', 'true'); probe.canvas.width = probe.canvas.height = 1;
     canvas.after(over); canvas.classList.add('asc-under');
     let on = false, last = 0;
@@ -720,12 +740,15 @@
       requestAnimationFrame(frame);
       const W = canvas.clientWidth, H = canvas.clientHeight;
       if (t - last < 48 || !W || !canvas.width) return;
+      keep.mix = 1 - Math.exp((last - t) / 65); // half and half at full speed; on a slow device nearly all new, so that nothing leaves a trail
       last = t;
       const pr = Math.min(devicePixelRatio || 1, 2), cw = Math.min(7, Math.max(3.5, W / 120)), rh = cw * 1.6, cols = Math.ceil(W / cw), rows = Math.ceil(H / rh);
       if (over.width !== Math.round(W * pr) || over.height !== Math.round(H * pr)) { over.width = Math.round(W * pr); over.height = Math.round(H * pr); }
-      probe.drawImage(canvas, 3, 3, 1, 1, 0, 0, 1, 1);
-      const back = [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-      const g = fromPixels((x, w, h) => x.drawImage(canvas, 0, 0, w * (W / (cols * cw)), h * (H / (rows * rh))), cols, rows, { back, shade: true, wash: 0.4, scratch, fine: false });
+      // the color behind everything: the page says which one (a corner of the picture may show a fish or the sand)
+      const water = canvas.parentElement.dataset.back;
+      if (!water) probe.drawImage(canvas, 3, 3, 1, 1, 0, 0, 1, 1);
+      const back = water ? [1, 3, 5].map((k) => parseInt(water.slice(k, k + 2), 16)) : [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      const g = fromPixels((x, w, h) => x.drawImage(canvas, 0, 0, w * (W / (cols * cw)), h * (H / (rows * rh))), cols, rows, { back, shade: true, wash: 0.4, scratch, fine: false, keep });
       ctx.setTransform(pr, 0, 0, pr, 0, 0); ctx.fillStyle = `rgb(${back})`; ctx.fillRect(0, 0, W, H);
       onCanvas(ctx, g, cw, rh);
     };

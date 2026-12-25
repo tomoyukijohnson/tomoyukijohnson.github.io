@@ -84,7 +84,7 @@
   <!-- the page appears in one piece: assets/steady.js, put here by tools/stamp_assets.py -->
   <meta name="color-scheme" content="light dark">
   <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) setTimeout(function () { root.classList.remove('steady-late'); }, 400); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
-  <script defer src="/assets/ascii.js?v=d304f2bf"></script>
+  <script defer src="/assets/ascii.js?v=1263bf16"></script>
   <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
   <link rel="stylesheet" href="/fonts/japanese-typed.css?v=c8620b0b">
   <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
@@ -93,7 +93,7 @@
   <script defer src="/assets/latex-spacing.js?v=23b2b523"></script>
   <script defer src="/assets/tap.js?v=12694300"></script>
   <link rel="stylesheet" href="/heyawake4d/fonts/latex.css?v=ed4a6b74">
-  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612241324">
+  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612250054">
   <script type="importmap">
     {
       "imports": {
@@ -104,14 +104,14 @@
   </script>
   <!-- fetch the game's parts side by side, not one after the other -->
   <link rel="preload" href="/heyawake4d/fonts/lm-math.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="/heyawake4d/js/engine.js?v=202612241324">
-  <link rel="modulepreload" href="/heyawake4d/js/hint.js?v=202612241324">
-  <link rel="modulepreload" href="/heyawake4d/js/view3d.js?v=202612241324">
-  <link rel="modulepreload" href="/heyawake4d/js/slices.js?v=202612241324">
-  <link rel="modulepreload" href="/heyawake4d/js/i18n.js?v=202612241324">
-  <link rel="modulepreload" href="/heyawake4d/js/figures.js?v=202612241324">
-  <link rel="modulepreload" href="/heyawake4d/js/seeds.js?v=202612241324">
-  <link rel="modulepreload" href="/heyawake4d/js/palette.js?v=202612241324">
+  <link rel="modulepreload" href="/heyawake4d/js/engine.js?v=202612250054">
+  <link rel="modulepreload" href="/heyawake4d/js/hint.js?v=202612250054">
+  <link rel="modulepreload" href="/heyawake4d/js/view3d.js?v=202612250054">
+  <link rel="modulepreload" href="/heyawake4d/js/slices.js?v=202612250054">
+  <link rel="modulepreload" href="/heyawake4d/js/i18n.js?v=202612250054">
+  <link rel="modulepreload" href="/heyawake4d/js/figures.js?v=202612250054">
+  <link rel="modulepreload" href="/heyawake4d/js/seeds.js?v=202612250054">
+  <link rel="modulepreload" href="/heyawake4d/js/palette.js?v=202612250054">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegments2.js">
@@ -119,8 +119,8 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/Line2.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineGeometry.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js">
-  <script type="module" src="/heyawake4d/js/ascii3d.js?v=202612241324"></script>
-  <script type="module" src="/heyawake4d/js/main.js?v=202612241324"></script>
+  <script type="module" src="/heyawake4d/js/ascii3d.js?v=202612250054"></script>
+  <script type="module" src="/heyawake4d/js/main.js?v=202612250054"></script>
   <!-- every picture in characters -->
   <link rel="stylesheet" href="/assets/ascii.css?v=c07a6058">
 </head>
@@ -210,6 +210,7 @@
   </div>
 
   <nav class="toolbar" aria-label="tools">
+    <button id="fresh-btn" type="button" class="fresh-btn off" data-i18n="seedNew" data-no-tip>新しい問題</button>
     <button id="undo" type="button" class="iconbtn" disabled data-i18n-title="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
     <button id="redo" type="button" class="iconbtn" disabled data-i18n-title="redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <span class="sep" aria-hidden="true"></span>
@@ -247,15 +248,15 @@
         <p class="help-intro">へやわけ（部屋分け）の 4 次元版です。</p>
         <h2>遊び方</h2>
         <h3>盤面</h3>
-        <p>各マスは 4 つの座標をもつ点 <span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">,</span> <var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span> である。表示の仕方は二種類。</p>
+        <p>各マスは 4 つの座標をもつ点 <span class="nobr"><span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">,</span> <var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span></span> である。表示の仕方は二種類。</p>
         <dl class="views">
           <div><dt>3D</dt><dd><span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var> <span class="tex">×</span> <var>z</var> <span class="tex">×</span> <var>w</var></span> の盤面について、直方体 <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var> <span class="tex">×</span> <var>z</var></span> を <var>w</var> 個並べて表示する。</dd></div>
-          <div><dt>スライス</dt><dd><span class="tex">(</span><var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span> に対応する 2 次元の盤面 <span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">)</span> を列挙している。つまり <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var></span> のマス目が <span class="nw"><var>z</var> <span class="tex">×</span> <var>w</var></span> 個並んでいる。</dd></div>
+          <div><dt>スライス</dt><dd><span class="nobr"><span class="tex">(</span><var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span></span> に対応する 2 次元の盤面 <span class="nobr"><span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">)</span></span> を列挙している。つまり <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var></span> のマス目が <span class="nw"><var>z</var> <span class="tex">×</span> <var>w</var></span> 個並んでいる。</dd></div>
         </dl>
         <h3>隣接</h3>
         <p>2 つのマス <var>p</var>, <var>q</var> は、座標のどれか 1 つだけがちょうど 1 違うとき隣り合う。</p>
         <p class="eq"><span class="tex-math" data-tex="p \sim q \iff \sum_i |p_i - q_i| = 1" role="img" aria-label="p \sim q \iff \sum_i |p_i - q_i| = 1"><span class="tw" aria-hidden="true"><span class="tw-u"><u><i class="k3">p</i></u></span> <span class="tw-u"><svg class="tw-pen" viewBox="0 -50 52.5 54" style="width:0.525em;height:0.54em;vertical-align:-0.04em" aria-hidden="true"><path d="M5 -20 C11 -36 21 -35 27 -27 C33 -19 42 -19 47 -33"/></svg></span> <span class="tw-u"><u><i class="k1">q</i></u></span> <span class="tw-u"><svg class="tw-pen" viewBox="0 -58 157.5 66" style="width:1.575em;height:0.66em;vertical-align:-0.08em" aria-hidden="true"><path d="M23 -33 C60 -35 100 -31 135 -33 M23 -18 C60 -16 100 -20 135 -17 M36 -48 C27 -37 18 -30 7 -25 C18 -20 28 -12 36 -1 M122 -49 C130 -37 140 -30 151 -25 C140 -19 131 -12 123 -2"/></svg></span> <span class="tw-u"><span class="tw-sum"><svg class="tw-pen" viewBox="0 -84 105 110" style="width:1.05em;height:1.1em;vertical-align:-0.26em" aria-hidden="true"><path d="M89 -58 L86 -75 C62 -74 40 -77 15 -74 C28 -60 42 -45 55 -29 C41 -14 28 1 12 17 C40 14 64 18 91 14 L95 -3"/></svg><span>i</span></span></span> <span class="tw-u"><i class="k1">|</i><i class="k1">p</i><span class="tw-sub"><i class="k1">i</i></span></span> <span class="tw-u"><i class="k3">-</i></span> <span class="tw-u"><i class="k3">q</i><span class="tw-sub"><i class="k2">i</i></span><i class="k3">|</i></span> <span class="tw-u"><i class="k2">=</i></span> <span class="tw-u"><i class="k2">1</i></span></span></span><!--/tex-math--></p>
-        <p class="key">例：<span class="tex">(1, 1, 1, 1)</span> と <span class="tex">(1, 1, 1, 2)</span>。1 つのマスの隣は最大 <span class="tex">8</span> 個である。</p>
+        <p class="key">例：<span class="tex"><span class="nobr">(1, 1, 1, 1)</span></span> と <span class="tex"><span class="nobr">(1, 1, 1, 2)</span></span>。1 つのマスの隣は最大 <span class="tex">8</span> 個である。</p>
         <span class="fig" data-fig="neighbors"></span><p class="cap">中央のマスと<wbr>隣り合うのは、<wbr>丸で囲んだ<wbr> 8 マス。<wbr>同じパネルの<wbr>上下左右に<wbr>加えて、<wbr>左右のパネル<wbr>（<var>z</var> 方向）と<wbr>上下のパネル<wbr>（<var>w</var> 方向）の<wbr>同じ位置の<wbr>マスも<wbr>隣り合う。<wbr>斜めは<wbr>隣り合わない。</p>
         <h3>ルール</h3>
         <ol class="rules">
@@ -300,15 +301,15 @@
         <p class="help-intro">Heyawake (へやわけ, 部屋分け) in four dimensions.</p>
         <h2>How to play</h2>
         <h3>The board</h3>
-        <p>Each cell is a point <span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">,</span> <var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span> with four coordinates. The board can be shown in two ways.</p>
+        <p>Each cell is a point <span class="nobr"><span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">,</span> <var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span></span> with four coordinates. The board can be shown in two ways.</p>
         <dl class="views">
           <div><dt>3D</dt><dd>For an <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var> <span class="tex">×</span> <var>z</var> <span class="tex">×</span> <var>w</var></span> board, <var>w</var> boxes of <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var> <span class="tex">×</span> <var>z</var></span> cells, side by side.</dd></div>
-          <div><dt>Slices</dt><dd>Lists the 2D boards <span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">)</span>, one for each <span class="tex">(</span><var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span>. In other words, <span class="nw"><var>z</var> <span class="tex">×</span> <var>w</var></span> grids of <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var></span> cells side by side.</dd></div>
+          <div><dt>Slices</dt><dd>Lists the 2D boards <span class="nobr"><span class="tex">(</span><var>x</var><span class="tex">,</span> <var>y</var><span class="tex">)</span></span>, one for each <span class="nobr"><span class="tex">(</span><var>z</var><span class="tex">,</span> <var>w</var><span class="tex">)</span></span>. In other words, <span class="nw"><var>z</var> <span class="tex">×</span> <var>w</var></span> grids of <span class="nw"><var>x</var> <span class="tex">×</span> <var>y</var></span> cells side by side.</dd></div>
         </dl>
         <h3>Neighbors</h3>
         <p>Two cells <var>p</var>, <var>q</var> are neighbors when exactly one of their coordinates differs, by exactly 1.</p>
         <p class="eq"><span class="tex-math" data-tex="p \sim q \iff \sum_i |p_i - q_i| = 1" role="img" aria-label="p \sim q \iff \sum_i |p_i - q_i| = 1"><span class="tw" aria-hidden="true"><span class="tw-u"><u><i class="k3">p</i></u></span> <span class="tw-u"><svg class="tw-pen" viewBox="0 -50 52.5 54" style="width:0.525em;height:0.54em;vertical-align:-0.04em" aria-hidden="true"><path d="M5 -20 C11 -36 21 -35 27 -27 C33 -19 42 -19 47 -33"/></svg></span> <span class="tw-u"><u><i class="k1">q</i></u></span> <span class="tw-u"><svg class="tw-pen" viewBox="0 -58 157.5 66" style="width:1.575em;height:0.66em;vertical-align:-0.08em" aria-hidden="true"><path d="M23 -33 C60 -35 100 -31 135 -33 M23 -18 C60 -16 100 -20 135 -17 M36 -48 C27 -37 18 -30 7 -25 C18 -20 28 -12 36 -1 M122 -49 C130 -37 140 -30 151 -25 C140 -19 131 -12 123 -2"/></svg></span> <span class="tw-u"><span class="tw-sum"><svg class="tw-pen" viewBox="0 -84 105 110" style="width:1.05em;height:1.1em;vertical-align:-0.26em" aria-hidden="true"><path d="M89 -58 L86 -75 C62 -74 40 -77 15 -74 C28 -60 42 -45 55 -29 C41 -14 28 1 12 17 C40 14 64 18 91 14 L95 -3"/></svg><span>i</span></span></span> <span class="tw-u"><i class="k1">|</i><i class="k1">p</i><span class="tw-sub"><i class="k1">i</i></span></span> <span class="tw-u"><i class="k3">-</i></span> <span class="tw-u"><i class="k3">q</i><span class="tw-sub"><i class="k2">i</i></span><i class="k3">|</i></span> <span class="tw-u"><i class="k2">=</i></span> <span class="tw-u"><i class="k2">1</i></span></span></span><!--/tex-math--></p>
-        <p class="key">Example: <span class="tex">(1, 1, 1, 1)</span> and <span class="tex">(1, 1, 1, 2)</span>. A cell has at most <span class="tex">8</span> neighbors.</p>
+        <p class="key">Example: <span class="tex"><span class="nobr">(1, 1, 1, 1)</span></span> and <span class="tex"><span class="nobr">(1, 1, 1, 2)</span></span>. A cell has at most <span class="tex">8</span> neighbors.</p>
         <span class="fig" data-fig="neighbors"></span><p class="cap"><span class="ph">The 8 circled cells</span> <span class="ph">touch the center cell:</span> <span class="ph">up, down, left and right</span> <span class="ph">in its own panel,</span> <span class="ph">plus the same position</span> <span class="ph">in the panels</span> <span class="ph">to the left and right (<var>z</var>)</span> <span class="ph">and above and below (<var>w</var>).</span> <span class="ph">Diagonal cells</span> <span class="ph">do not touch.</span></p>
         <h3>Rules</h3>
         <ol class="rules">
