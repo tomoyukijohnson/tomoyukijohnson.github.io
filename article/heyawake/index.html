@@ -28,14 +28,14 @@
     <meta name="color-scheme" content="light dark">
     <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) requestAnimationFrame(function () { root.classList.remove('steady-late'); }); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
     <link rel="stylesheet" href="../../fonts/latin-modern.css?v=ca1698eb">
-    <link rel="stylesheet" href="../../fonts/japanese.css?v=7e1212ac">
+    <link rel="stylesheet" href="../../fonts/japanese.css?v=3b62466e">
     <link data-jp-full data-href="../../fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
     <script src="../../assets/jp-fallback.js?v=d06c56ff" defer></script>
     <link rel="stylesheet" href="../../assets/site.css?v=b1f20873">
     <script defer src="../../assets/latex-spacing.js?v=23b2b523"></script>
     <script defer src="../../assets/tap.js?v=12694300"></script>
     <script defer src="../../assets/copy-tex.js?v=cd4a2782"></script>
-    <script src="../../assets/site-lang.js?v=c79d4ba1"></script>
+    <script src="../../assets/site-lang.js?v=c090218a"></script>
     <!-- start the handwritten title first (added by tools/stamp_assets.py) -->
     <script data-title-preload>(function(){var en=document.documentElement.lang==='en',dark=matchMedia('(prefers-color-scheme: dark)').matches,f='title'+(en?'E':'J')+(dark?'D':'')+'.svg';if(' titleE.svg titleED.svg titleJ.svg titleJD.svg '.indexOf(' '+f+' ')<0)return;var l=document.createElement('link');l.rel='preload';l.as='image';l.href=f;document.head.appendChild(l);})();</script>
     <link rel="stylesheet" href="../../assets/heyawake2d.css?v=a4f2fa99">
