@@ -890,6 +890,7 @@
 
     // nothing to undo or redo: the arrow is grayed out
     const grayArrows = () => {
+      if (window.HeyawakeLesson?.isOpen()) return; // they work on the lesson's board now
       el.querySelector('.hw-bar [data-act="undo"]').disabled = !undo.length;
       el.querySelector('.hw-bar [data-act="redo"]').disabled = !redo.length;
     };
@@ -1076,8 +1077,13 @@
       setInterval(tick, 100);
       // the clock stands still while the first lesson is open (assets/lesson.js), except in a race
       document.addEventListener('lesson', (e) => {
-        if (e.detail.open) held = pz && mode === 'solo' && !paused && !endAt ? now() : 0;
-        else if (held) { startAt += now() - held; held = 0; }
+        if (e.detail.open) {
+          if (counting) { counting = 0; root.classList.remove('counting'); }
+          held = pz && mode === 'solo' && !paused && !endAt ? now() : 0;
+          return;
+        }
+        if (held) { startAt += now() - held; held = 0; }
+        grayArrows();
       });
       // leaving the tab pauses the clock
       window.addEventListener('pagehide', persist);

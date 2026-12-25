@@ -1,12 +1,13 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612251337';
-import { createHints } from './hint.js?v=202612251337';
-import { View3D } from './view3d.js?v=202612251337';
-import { SlicesView } from './slices.js?v=202612251337';
-import { t } from './i18n.js?v=202612251337';
-import { FIGURES } from './figures.js?v=202612251337';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612251337';
+} from './engine.js?v=202612251406';
+import { createHints } from './hint.js?v=202612251406';
+import { View3D } from './view3d.js?v=202612251406';
+import { SlicesView } from './slices.js?v=202612251406';
+import { hsl } from './palette.js?v=202612251406';
+import { t } from './i18n.js?v=202612251406';
+import { FIGURES } from './figures.js?v=202612251406';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612251406';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -56,6 +57,34 @@ document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }
 document.addEventListener('touchmove', (e) => {
   if (e.touches.length > 1 && !e.target.closest('.slices-svg, .view3d-canvas')) e.preventDefault();
 }, { passive: false });
+
+const themeColors = () => {
+  const cs = getComputedStyle(document.documentElement);
+  return {
+    fg: cs.getPropertyValue('--fg').trim(),
+    faint: cs.getPropertyValue('--faint').trim(),
+    box: cs.getPropertyValue('--box').trim(),
+    undecided: cs.getPropertyValue('--undecided').trim(),
+    blackEdge: cs.getPropertyValue('--black-edge').trim(),
+    dark: cs.getPropertyValue('--dark').trim() === '1',
+  };
+};
+
+// the 3D board of the first lesson (assets/lesson.js): this game's own 3D view on the lesson's puzzle.
+// rooms: { id, lo, hi, num, hue }, st: 'u', 'b' or 'w' for each cell. on.onTurn: the player has turned it
+window.HeyawakeLesson.view3d = (el, { size, rooms, st }, on) => {
+  const board = createBoard({
+    id: 'lesson', size,
+    rooms: rooms.map((r) => ({ id: r.id, min: r.lo.map((c) => c + 1), max: r.hi.map((c) => c + 1), clue: r.num, fill: hsl(r.hue, 1, 0.85), edge: hsl(r.hue, 0.74, 0.36) })),
+  });
+  const none = () => {};
+  const view = new View3D(el, board, { colors: themeColors(), onDrawn: on.onDrawn, onTap: none, onHover: none, onLongPress: none });
+  view.setStates(Uint8Array.from(st, (c) => ({ u: UNKNOWN, b: BLACK, w: WHITE })[c]), { error: new Set(), overRooms: new Set(), groupColor: new Map() });
+  view.fitTurned();
+  const c = view.controls, from = [c.getAzimuthalAngle(), c.getPolarAngle()];
+  c.addEventListener('change', () => { if (Math.hypot(c.getAzimuthalAngle() - from[0], c.getPolarAngle() - from[1]) > 0.35) on.onTurn(); });
+  return view;
+};
 
 async function main() {
   // the list and (most likely) the puzzle played last, side by side rather than one after the other
@@ -111,7 +140,7 @@ async function main() {
       else cover.hide(); // already started: straight to the board
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612251337');
+      const { generate } = await import('./generate.js?v=202612251406');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, ...entry.gen,
@@ -138,9 +167,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612251337').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612251406').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612251337', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612251406', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);
@@ -733,17 +762,6 @@ function start(puzzle, race = null) {
   window.addEventListener('keydown', (e) => { if (paused && !$('#help').open && !lessonOpen()) e.stopImmediatePropagation(); }, true);
 
   // ---- views ----
-  const themeColors = () => {
-    const cs = getComputedStyle(document.documentElement);
-    return {
-      fg: cs.getPropertyValue('--fg').trim(),
-      faint: cs.getPropertyValue('--faint').trim(),
-      box: cs.getPropertyValue('--box').trim(),
-      undecided: cs.getPropertyValue('--undecided').trim(),
-      blackEdge: cs.getPropertyValue('--black-edge').trim(),
-      dark: cs.getPropertyValue('--dark').trim() === '1',
-    };
-  };
   let drawn;
   firstFrame = new Promise((r) => { drawn = r; });
   const view = new View3D($('#stage'), board, {
@@ -877,6 +895,11 @@ function start(puzzle, race = null) {
     }
     renderSlices();
 
+    grayArrows();
+  }
+  // nothing to undo or redo: the arrow is gray (during the lesson they work on its board)
+  function grayArrows() {
+    if (lessonOpen()) return;
     $('#undo').disabled = !game.undo.length;
     $('#redo').disabled = !game.redo.length;
   }
@@ -1112,12 +1135,13 @@ function start(puzzle, race = null) {
   view.setLegend($('#axes'));
 
   // 3D / slices tabs
+  const showView = () => { for (const b of document.querySelectorAll('[data-view-pick]')) b.setAttribute('aria-pressed', String(b.dataset.viewPick === viewMode)); };
   const setViewMode = (mode) => {
     $('#stage-wrap').hidden = mode !== '3d';
     $('#slices-wrap').hidden = mode !== 'slices';
     document.body.dataset.view = mode;
     viewMode = mode;
-    for (const b of document.querySelectorAll('[data-view-pick]')) b.setAttribute('aria-pressed', String(b.dataset.viewPick === mode));
+    showView();
     setOpts(false);
     if (mode !== '3d') showLost(false);
     if (mode === 'slices' && !slices) {
@@ -1132,10 +1156,10 @@ function start(puzzle, race = null) {
   };
   let viewMode = '3d', started = false;
   // first time in the 3D view on a touch screen: show the gestures once
+  const tipSeen = coarse ? 'heyawake4d:touchTipSeen' : 'heyawake4d:mouseTipSeen';
   const maybeTouchTip = () => {
-    const seen = coarse ? 'heyawake4d:touchTipSeen' : 'heyawake4d:mouseTipSeen';
-    if (!started || viewMode !== '3d' || $('#help').open || lessonOpen() || store.get(seen)) return;
-    store.set(seen, '1');
+    if (!started || viewMode !== '3d' || $('#help').open || lessonOpen() || store.get(tipSeen)) return;
+    store.set(tipSeen, '1');
     showTouchTip();
   };
   $('#slices-fit').onclick = () => slices && slices.resetZoom();
@@ -1265,7 +1289,19 @@ function start(puzzle, race = null) {
   started = true;
   if ($('#help').open) $('#help').addEventListener('close', maybeTouchTip, { once: true });
   else maybeTouchTip();
-  document.addEventListener('lesson', (e) => { if (e.detail.open) clockStop(); else { clockRun(); maybeTouchTip(); } });
+  document.addEventListener('lesson', (e) => {
+    if (e.detail.open) {
+      if (counting) setPaused(true);
+      clockStop();
+      return;
+    }
+    // back to this puzzle: the buttons show its state again
+    grayArrows();
+    showView();
+    if (e.detail.turned) store.set(tipSeen, '1'); // the lesson has shown how to turn it
+    clockRun();
+    maybeTouchTip();
+  });
 
   if (race) {
     document.body.classList.add('racing');
