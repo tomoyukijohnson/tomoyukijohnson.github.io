@@ -592,7 +592,7 @@
       r1: 'Two black cells|touch.', r2: 'The white cells|are cut apart.', r3: 'A room has|the wrong number|of black cells.', r4: 'A white run|crosses 3 rooms.',
       saved: 'Board saved.', loaded: 'Back to the|saved board.', noSave: 'No board|saved yet.',
       undo: 'Undo', reset: 'Reset', hint: 'Hint', check: 'Check', save: 'Save', load: 'Restore',
-      lv: { easy: 'Easy', normal: 'Normal', oni: 'Fiendish' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
+      lv: { easy: 'Easy', normal: 'Normal', oni: 'Difficult' }, making: 'Making|a puzzle…', solvedIn: 'Solved!|{t}',
       seedK: 'Seed', seedPh: 'Seed, e.g. redcat42', seedPlay: 'Play a seed', word: 'word', go: 'Play', badSeed: 'That seed|cannot be read.', copied: 'Copied',
       link: 'Copy a link to this puzzle', race: 'Compete', quit: 'Quit the race', quitAsk: 'Quit the race?', invite: 'Copy link', raceReplay: 'This race|has already started.|You are solving|the same puzzle now.', result: 'Copy result', startAt: 'Starts at {t}',
       raceOn: 'Hints are off|while competing.', resume: 'Resume', pause: 'Pause', start: 'Start',
