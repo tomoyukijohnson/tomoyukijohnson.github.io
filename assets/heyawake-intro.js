@@ -1,6 +1,8 @@
 // The scrolling entrance to Heyawake (heyawake-intro/). One set of 36 circles from start to end:
-// a sunflower, a 6 x 6 board, a wall of boards, the four rules, the one answer, then the same 36
-// cells as 4 x 3 x 3 and as 3 x 3 x 2 x 2. Everything is SVG and is a function of one number, the
+// a sunflower, a 6 x 6 board, a wall of boards, the rules one by one (the rooms before their
+// numbers), the one answer, then the same 36
+// cells as 4 x 3 x 3 and as 3 x 3 x 2 x 2. The board is drawn as the figures of the article
+// (article/heyawake/fig: 40 units there are 1 here). Everything is SVG and is a function of one number, the
 // moment t (plus a slow drift over time at the start and the end), so it also runs backwards.
 // Scrolling moves t from one checkpoint (STOPS) to the next and always comes to rest on one.
 //
@@ -37,9 +39,9 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
   const f = (x) => Math.round(x * 100) / 100, show = (e, o) => { set(e, 'opacity', f(o)); set(e, 'visibility', o > 0.004 ? 'visible' : 'hidden'); };
 
   // ---- when things happen (t) ----
-  const STOPS = [0, 2.17, 4.1, 5.85, 7.6, 9.25, 11.2, 12.1, 13.45, 15.1], K = STOPS.length - 1, END = STOPS[K];
+  const STOPS = [0, 2.17, 4.1, 5.85, 7.6, 8.95, 10.45, 12.4, 13.3, 14.65, 16.3], K = STOPS.length - 1, END = STOPS[K];
   // how fast the story plays after a swipe (t per second): slower where there is something to see
-  const SLOW = [[1.02, 2.02, 0.8], [5.26, 5.38, 0.2], [7.0, 7.15, 0.2], [8.68, 8.84, 0.2], [10.6, 10.76, 0.25]];
+  const SLOW = [[1.02, 2.02, 0.8], [5.26, 5.38, 0.2], [7.0, 7.15, 0.2], [7.95, 8.8, 0.55], [9.88, 10.04, 0.2], [11.8, 11.96, 0.25]];
   const pace = (t) => SLOW.find(([a, b]) => t >= a && t < b)?.[2] ?? 1.05;
   const GATHER = [0.4, 1.0], LIGHT = [1.02, 1.98], COLORINGS = [2.3, 2.47, 2.64, 2.81], TO_TOUCH = 3.0;
   const inkKeys = Array.from({ length: N }, () => []); // [from, to, black (1) or white (0)]
@@ -50,10 +52,10 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
   turn(TO_TOUCH, 0.14, TOUCH, 0.06);
   turn(5.35, 0.22, SHUT, 0.12);
   turn(7.15, 0.15, JOINED);
-  turn(8.82, 0.2, NEARLY, 0.04);
-  turn(10.76, 0.14, ANSWER);
-  turn(12.6, 0.4, Array(N).fill(0)); // (then the inks of the 3D and the 4D board, below)
-  const CAPS = [[-1, 0.36], [0.72, 2.17], [2.4, 4.25], [4.55, 5.9], [6.15, 7.65], [7.9, 9.3], [9.55, 11.2], [11.42, 12.4], [12.75, 13.85], [14.15, 99]];
+  turn(10.02, 0.2, NEARLY, 0.04);
+  turn(11.96, 0.14, ANSWER);
+  turn(13.8, 0.4, Array(N).fill(0)); // (then the inks of the 3D and the 4D board, below)
+  const CAPS = [[-1, 0.36], [0.72, 2.17], [2.4, 4.25], [4.55, 5.9], [6.15, 7.65], [7.9, 9.0], [9.25, 10.5], [10.75, 12.4], [12.62, 13.6], [13.95, 15.05], [15.35, 99]];
 
   // ---- the same 36 cells in 3 and 4 dimensions ----
   const lattice = (dim) => {
@@ -81,29 +83,33 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
   const flat = Array.from({ length: N }, (_, i) => [(X(i) - 2.5) / 6, (Y(i) - 2.5) / 6]);
   const to3 = match(flat, L3.co.map((c) => see3(c, A3, B3)));
   const to4 = match(to3.map((j) => see3(L3.co[j], A3 + 0.8, B3)), L4.co.map((c) => see4(c, A4, B4, 0.35, 0.2)));
-  inkKeys.forEach((k, i) => { k.pop(); k.push([12.75, 13.05, INK3[to3[i]]], [14.2, 14.5, INK4[to4[i]]]); });
+  inkKeys.forEach((k, i) => { k.pop(); k.push([13.95, 14.25, INK3[to3[i]]], [15.4, 15.7, INK4[to4[i]]]); });
 
   // the sunflower: which of its seeds each cell comes from
   const TURN = 2.399963, seed = match(flat, Array.from({ length: N }, (_, n) => { const th = n * TURN + 0.6, r = 0.107 * Math.sqrt(n + 0.5); return [r * Math.cos(th), r * Math.sin(th)]; }));
 
   // ---- the drawing (units: one cell of the board = 1, so everything scales with it) ----
-  const R = 0.34, B = make('g', {}, svg); // B: everything that lies flat on the board
+  const R = 0.325, B = make('g', {}, svg); // B: everything that lies flat on the board
   const wall = make('g', {}, B), waves = [], tiles = [];
-  const panel = make('rect', { class: 'in-panel', x: -3.2, y: -3.2, width: 6.4, height: 6.4, rx: 0.35 }, B);
-  const gRooms = make('g', {}, B), gFlow = make('g', {}, B), gBond = make('g', {}, B);
+  const FRAME = { class: 'in-panel', x: -3.125, y: -3.125, width: 6.25, height: 6.25, rx: 0.3 }, panel = make('rect', FRAME, B);
+  const gRooms = make('g', {}, B), gLinks = make('g', {}, B), gFlow = make('g', {}, B), gRuns = make('g', {}, B);
   const px = (i) => X(i) - 2.5, py = (i) => Y(i) - 2.5;
+  const turnOf = ROOMS.map((_, k) => k).sort((p, q) => ROOMS[p][0] + ROOMS[p][1] - ROOMS[q][0] - ROOMS[q][1] || p - q); // the rooms appear one by one, from the upper left
   const rooms = ROOMS.map(([a, b, c, d, num], k) => {
-    const g = make('g', {}, gRooms), at0 = { x: f(a - 3 + 0.07), y: f(b - 3 + 0.07), width: f(c - a + 0.86), height: f(d - b + 0.86), rx: 0.26 };
-    return { fill: make('rect', { class: 'in-room', ...at0 }, g), line: make('rect', { class: 'in-roomline', ...at0, pathLength: 1 }, g), t: 7.92 + 0.04 * (a + b) + 0.02 * rand(k), num, first: b * 6 + a, bad: ROOMS[k][4] !== undefined && JOINED.reduce((s, v, i) => s + (roomAt[i] === k ? v : 0), 0) !== num };
+    const g = make('g', {}, gRooms), at0 = { x: a - 2.875, y: b - 2.875, width: c - a + 0.75, height: d - b + 0.75, rx: 0.2 };
+    return { fill: make('rect', { class: 'in-room', ...at0 }, g), line: make('rect', { class: 'in-roomline', ...at0, pathLength: 1 }, g), t: 7.95 + 0.045 * turnOf.indexOf(k), num, first: b * 6 + a, bad: ROOMS[k][4] !== undefined && JOINED.reduce((s, v, i) => s + (roomAt[i] === k ? v : 0), 0) !== num };
   });
-  // the water: from the corner at the lower right through every white cell it can reach
+  // the lines between neighbors: dashed from room to room, orange inside a room (dashed as well until there are rooms)
+  const links = [];
+  for (let i = 0; i < N; i++) for (const j of near[i]) if (j > i) { const l = { x1: px(i), y1: py(i), x2: px(j), y2: py(j) }; make('line', { class: 'in-dash', ...l }, gLinks); if (roomAt[i] === roomAt[j]) links.push({ r: rooms[roomAt[i]], e: make('line', { class: 'in-link', ...l }, gLinks) }); }
+  // the way: from the corner at the lower right to every white cell it can reach
   const reach = (from, ink, seen = Array(N).fill(-1)) => { const q = [from]; seen[from] = 0; for (const i of q) for (const j of near[i]) if (!ink[j] && seen[j] < 0) { seen[j] = seen[i] + 1; q.push(j); } return seen; };
   const wet1 = reach(35, SHUT), far = Math.max(...wet1), pocket = SHUT.map((v, i) => !v && wet1[i] < 0), wet2 = reach(32, JOINED.map((v, i) => +(i !== 32 && !pocket[i])));
   const wetAt = wet1.map((d, i) => (d >= 0 ? 6.3 + (0.62 * d) / far : wet2[i] >= 0 ? 7.28 + 0.06 * wet2[i] : 99));
   const flow = [];
   for (let i = 0; i < N; i++) for (const j of near[i]) if (wetAt[i] < 90 && wetAt[j] < 90 && wetAt[i] < wetAt[j]) flow.push({ i, j, e: make('line', { class: 'in-flow', x1: px(i), y1: py(i) }, gFlow) });
-  const bonds = [];
-  for (let i = 0; i < N; i++) for (const j of near[i]) if (j > i && TOUCH[i] && TOUCH[j]) bonds.push({ i, j, t: 4.98 + 0.22 * rand(i * 3 + j), e: make('line', { class: 'in-bond', x1: px(i), y1: py(i) }, gBond) });
+  // rule 1: the black cells that touch another one
+  const touch = TOUCH.map((v, i) => (v && near[i].some((j) => TOUCH[j]) ? 4.98 + 0.012 * (X(i) + 2 * Y(i)) : 99));
   const gE3 = make('g', {}, svg), gE4 = make('g', {}, svg);
   const lines = (L, g, dim) => L.edges.map(([i, j, d]) => ({ i, j, e: make('line', { class: d === dim ? 'in-edge new' : 'in-edge' }, g) }));
   const e3 = lines(L3, gE3, 2), e4 = lines(L4, gE4, 3);
@@ -112,8 +118,8 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
     const g = make('g', {}, gCells), r = roomAt[i], room = rooms[r];
     make('circle', { class: 'in-cell', r: R }, g);
     return {
-      g, water: make('circle', { class: 'in-water' }, g), ink: make('circle', { class: 'in-ink' }, g), ring: make('circle', { class: 'in-ring', r: R }, g), edge: make('circle', { class: 'in-rim', r: R }, g),
-      num: room.first === i && room.num !== undefined ? make('text', { class: 'in-num', y: 0.17 }, g) : null, n: room.num,
+      g, ink: make('circle', { class: 'in-ink' }, g), edge: make('circle', { class: 'in-rim', r: R }, g), way: make('circle', { class: 'in-mark way', r: R }, g), red: make('circle', { class: 'in-mark', r: R }, g),
+      num: room.first === i && room.num !== undefined ? make('text', { class: 'in-num', y: 0.15 }, g) : null, n: room.num,
     };
   });
   cells.forEach((c) => { if (c.num) c.num.textContent = c.n; });
@@ -127,10 +133,16 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
     for (let k = 0; k <= 6; k++) {
       const i = down ? k * 6 + r : r * 6 + k;
       if (k < 6 && !NEARLY[i]) { run.push(i); continue; }
-      if (run.length > 1) { const seen = []; let bad = 0; for (const c of run) if (!seen.includes(roomAt[c])) { seen.push(roomAt[c]); if (seen.length === 3) bad = down ? Y(c) : X(c); } runs.push({ down, r, a: down ? Y(run[0]) : X(run[0]), b: down ? Y(run[run.length - 1]) : X(run[run.length - 1]), bad, long: seen.length > 2, e: make('line', { class: 'in-run' }, over) }); }
+      if (run.length > 1) { const seen = []; let bad = 0; for (const c of run) if (!seen.includes(roomAt[c])) { seen.push(roomAt[c]); if (seen.length === 3) bad = down ? Y(c) : X(c); } runs.push({ down, r, cells: run, rooms: seen, a: down ? Y(run[0]) : X(run[0]), b: down ? Y(run[run.length - 1]) : X(run[run.length - 1]), bad, long: seen.length > 2, e: make('line', { class: 'in-run' }, gRuns) }); }
       run = [];
     }
   }
+  // the rooms on the line that is too long: A, B, C
+  const gTags = make('g', {}, over);
+  runs.filter((r) => r.long).forEach((r) => r.rooms.forEach((k, n) => {
+    const g = make('g', { transform: `translate(${f(ROOMS[k][0] - 2.9525)} ${f(ROOMS[k][1] - 2.93)})` }, gTags);
+    make('rect', { class: 'in-tag', width: 0.31, height: 0.2675, rx: 0.0525 }, g); make('text', { class: 'in-letter', x: 0.155, y: 0.212 }, g).textContent = 'ABCDEF'[n];
+  }));
   const beam = [make('line', { class: 'in-beam', y1: -3.2, y2: 3.2 }, over), make('line', { class: 'in-beam', x1: -3.2, x2: 3.2 }, over)];
 
   // ---- the counter: always the same width, the zeros in front only pale ----
@@ -148,7 +160,7 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
     const u = Math.log10(Math.max(1, n)) / TOP;
     dot.style.transform = `translateX(${f(u * box.wide)}px)`; bar.style.transform = `scaleX(${u.toFixed(4)})`;
   };
-  const falls = [[5.02, 5.7], [7.02, 7.55], [8.62, 9.06], [10.72, 10.92]]; // when each rule takes its share
+  const falls = [[5.02, 5.7], [7.02, 7.55], [9.82, 10.26], [11.92, 12.12]]; // when each rule takes its share
   const left = (t) => {
     if (t < 2.25) { let n = 0; for (let k = 0; k < N; k++) if (t >= lit(k) + 0.03) n++; return 2 ** n; }
     let v = Math.log(LEFT[0]);
@@ -188,7 +200,7 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
         const id = (a + 50) * 101 + b + 50, k = Math.floor(rand(id) * 12), d = ['', ''];
         for (let i = 0; i < N; i++) d[+(rand(id * 40 + i) < 0.42)] += ring(px(i), py(i));
         const g = make('g', { transform: `translate(${f(a * 7.3)} ${f(b * 7.3)})` }, parts[k]);
-        make('rect', { class: 'in-panel', x: -3.2, y: -3.2, width: 6.4, height: 6.4, rx: 0.35 }, g); make('path', { class: 'in-cell', d: d[0] }, g); make('path', { class: 'in-ink', d: d[1] }, g);
+        make('rect', FRAME, g); make('path', { class: 'in-cell', d: d[0] }, g); make('path', { class: 'in-ink', d: d[1] }, g);
         tiles.push({ g, a: Math.abs(a), b: Math.abs(b), left: a < 0 });
       }
       waves.push(...parts);
@@ -206,8 +218,8 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
   // ---- one moment of the story: t, now in seconds ----
   let order = '';
   function draw(t, now) {
-    const time = still ? 0 : now, zoom = Math.exp(Math.log(zoomOut) * (glide(at(t, 3.2, 3.95)) - glide(at(t, 4.5, 5.0)))) * (1 + 0.05 * step(t, 11.25, 11.6));
-    const S = D * zoom, up = step(t, 12.45, 12.6), flatOn = t < 12.65;
+    const time = still ? 0 : now, zoom = Math.exp(Math.log(zoomOut) * (glide(at(t, 3.2, 3.95)) - glide(at(t, 4.5, 5.0)))) * (1 + 0.05 * step(t, 12.45, 12.8));
+    const S = D * zoom, up = step(t, 13.65, 13.8), flatOn = t < 13.85;
     set(B, 'transform', `translate(${f(cx)} ${f(cy)}) scale(${S.toFixed(3)})`); set(over, 'transform', B.seen.transform);
     show(B, flatOn ? 1 : 0);
     show(panel, step(t, 1.95, 2.15) * (1 - up));
@@ -219,38 +231,38 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
     if (t > 3.2 && t < 5) waves.forEach((g, k) => show(g, step(t, 3.2, 3.35) * (1 - step(t, 4.36 + k * 0.025, 4.42 + k * 0.025))));
     fog.style.opacity = f(step(t, 3.2, 3.4) * (1 - step(t, 4.6, 4.8)));
 
-    // rule 1: the black cells that touch
-    show(gBond, t > 4.9 && t < 5.8 ? 1 : 0);
-    if (t > 4.9 && t < 5.8) for (const b of bonds) { const u = step(t, b.t, b.t + 0.1), v = step(t, 5.38, 5.55); set(b.e, 'x2', f(mix(px(b.i), px(b.j), u))); set(b.e, 'y2', f(mix(py(b.i), py(b.j), u))); show(b.e, u > 0 ? 1 - v : 0); }
-    // rule 2: the water
+    show(gLinks, step(t, 1.95, 2.15) * (1 - up));
+    // rule 2: the way from white cell to white cell
     const dry = 1 - step(t, 7.68, 7.86), wet = t > 6.2 && t < 7.9;
     show(gFlow, wet ? dry : 0);
     if (wet) for (const w of flow) { const u = at(t, wetAt[w.i], wetAt[w.j]); set(w.e, 'x2', f(mix(px(w.i), px(w.j), u))); set(w.e, 'y2', f(mix(py(w.i), py(w.j), u))); show(w.e, u > 0 ? 1 : 0); }
     // rule 3: the rooms
     show(gRooms, t > 7.85 ? 1 - up : 0);
+    for (const l of links) show(l.e, step(t, l.r.t + 0.14, l.r.t + 0.36));
     if (t > 7.85 && flatOn) for (const r of rooms) {
-      const red = r.bad ? step(t, 8.6, 8.68) * (1 - step(t, 8.95, 9.05)) : 0;
+      const red = r.bad ? step(t, 9.8, 9.88) * (1 - step(t, 10.15, 10.25)) : 0;
       set(r.line, 'stroke-dashoffset', f(1 - step(t, r.t, r.t + 0.3))); set(r.line, 'stroke-dasharray', t > r.t + 0.3 ? 'none' : '1 1'); show(r.line, t > r.t ? 1 : 0); show(r.fill, step(t, r.t + 0.14, r.t + 0.36));
       set(r.line, 'class', red > 0.5 ? 'in-roomline bad' : 'in-roomline');
     }
     // rule 4: the straight lines
-    const lined = t > 9.5 && t < 11.3;
-    show(over, lined ? 1 : 0);
+    const lined = t > 10.7 && t < 12.5;
+    show(over, lined ? 1 : 0); show(gRuns, lined ? 1 : 0);
+    const late = Array(N).fill(0);
     if (lined) {
-      const p = [mix(-0.7, 5.7, at(t, 9.6, 10.05)), mix(-0.7, 5.7, at(t, 10.1, 10.55))], cut = step(t, 10.8, 10.92);
-      beam.forEach((b, k) => { const v = p[k] - 2.5; set(b, k ? 'y1' : 'x1', f(v)); set(b, k ? 'y2' : 'x2', f(v)); show(b, bump(t, k ? 10.1 : 9.6, k ? 10.55 : 10.05) ** 0.4); });
+      const p = [mix(-0.7, 5.7, at(t, 10.8, 11.25)), mix(-0.7, 5.7, at(t, 11.3, 11.75))], cut = step(t, 12, 12.12);
+      beam.forEach((b, k) => { const v = p[k] - 2.5; set(b, k ? 'y1' : 'x1', f(v)); set(b, k ? 'y2' : 'x2', f(v)); show(b, bump(t, k ? 11.3 : 10.8, k ? 11.75 : 11.25) ** 0.4); });
       for (const r of runs) {
-        const q = Math.min(p[r.down], r.b + 0.2), a = r.long ? mix(r.a - 0.2, r.a + 0.8, cut) : r.a - 0.2, grow = q > a, u = r.r - 2.5;
-        set(r.e, r.down ? 'x1' : 'y1', u); set(r.e, r.down ? 'x2' : 'y2', u); set(r.e, r.down ? 'y1' : 'x1', f(a - 2.5)); set(r.e, r.down ? 'y2' : 'x2', f(Math.max(a, q) - 2.5));
-        const red = r.long && q >= r.bad - 0.2 && cut < 0.5;
-        set(r.e, 'class', red ? 'in-run bad' : 'in-run'); show(r.e, grow ? (r.long ? 1 - step(t, 10.95, 11.1) : (1 - step(t, 10.05, 10.12) * (r.down ? 0 : 0.75)) * (1 - step(t, 10.56, 10.68))) : 0);
+        const q = Math.min(p[r.down], r.b), grow = q > r.a, u = r.r - 2.5, red = r.long ? step(p[r.down], r.bad - 0.15, r.bad + 0.15) * (1 - cut) : 0;
+        set(r.e, r.down ? 'x1' : 'y1', u); set(r.e, r.down ? 'x2' : 'y2', u); set(r.e, r.down ? 'y1' : 'x1', r.a - 2.5); set(r.e, r.down ? 'y2' : 'x2', f(Math.max(r.a, q) - 2.5));
+        show(r.e, grow ? (1 - red) * (1 - step(t, 11.25, 11.32) * (r.down ? 0 : 1)) * (1 - step(t, 11.76, 11.88)) : 0);
+        if (r.long) { show(gTags, red); for (const i of r.cells) late[i] = red * (p[r.down] >= (r.down ? Y(i) : X(i)) - 0.15 ? 1 : 0); }
       }
-      const w = at(t, 10.8, 11.15); set(splash, 'r', f(R + ease(w) * 1.5)); show(splash, w > 0 && w < 1 ? (1 - w) * 0.8 : 0);
+      const w = at(t, 12, 12.35); set(splash, 'r', f(R + ease(w) * 1.5)); show(splash, w > 0 && w < 1 ? (1 - w) * 0.8 : 0);
     }
 
     // where the 36 cells are
-    const a3 = A3 + (t - 13.3) * 0.75 + time * 0.12, a4 = A4 + (t - 14.7) * 0.3 + time * 0.07, g4 = 0.35 + (t - 14.7) * 0.9 + time * 0.16, h4 = 0.2 + (t - 14.7) * 0.4 + time * 0.05;
-    const S3 = D * 3.15, S4 = D * 2.65, place = [], P3 = t > 12.4 && t < 14.9 ? L3.co.map((c) => see3(c, a3, B3)) : null, P4 = t > 13.9 ? L4.co.map((c) => see4(c, a4, B4, g4, h4)) : null;
+    const a3 = A3 + (t - 14.5) * 0.75 + time * 0.12, a4 = A4 + (t - 15.9) * 0.3 + time * 0.07, g4 = 0.35 + (t - 15.9) * 0.9 + time * 0.16, h4 = 0.2 + (t - 15.9) * 0.4 + time * 0.05;
+    const S3 = D * 3.15, S4 = D * 2.65, place = [], P3 = t > 13.6 && t < 16.1 ? L3.co.map((c) => see3(c, a3, B3)) : null, P4 = t > 15.1 ? L4.co.map((c) => see4(c, a4, B4, g4, h4)) : null;
     const turnSun = time * 0.05 + 0.6 * step(t, 0, 1);
     for (let i = 0; i < N; i++) {
       let x = cx + px(i) * S, y = cy + py(i) * S, s = S, z = 0;
@@ -262,19 +274,19 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
       }
       s *= 1 + 0.16 * bump(t, lit(i), lit(i) + 0.16);
       const d = Math.hypot(X(i) - X(LAST), Y(i) - Y(LAST));
-      s *= 1 + 0.15 * bump(t, 10.86 + d * 0.025, 11.03 + d * 0.025);
-      if (P3) { const p = P3[to3[i]], e = glide(at(t, 12.5 + 0.12 * rand(i), 13.02 + 0.12 * rand(i))); x = mix(x, cx + p[0] * S3, e); y = mix(y, cy + p[1] * S3, e); s = mix(s, D * 0.78 * p[2], e); z = p[3] * e; }
-      if (P4) { const p = P4[to4[i]], e = glide(at(t, 14.0 + 0.12 * rand(i + 60), 14.55 + 0.12 * rand(i + 60))); x = mix(x, cx + p[0] * S4, e); y = mix(y, cy + p[1] * S4, e); s = mix(s, D * 0.66 * p[2], e); z = mix(z, p[3], e); }
+      s *= 1 + 0.15 * bump(t, 12.06 + d * 0.025, 12.23 + d * 0.025);
+      if (P3) { const p = P3[to3[i]], e = glide(at(t, 13.7 + 0.12 * rand(i), 14.22 + 0.12 * rand(i))); x = mix(x, cx + p[0] * S3, e); y = mix(y, cy + p[1] * S3, e); s = mix(s, D * 0.78 * p[2], e); z = p[3] * e; }
+      if (P4) { const p = P4[to4[i]], e = glide(at(t, 15.2 + 0.12 * rand(i + 60), 15.75 + 0.12 * rand(i + 60))); x = mix(x, cx + p[0] * S4, e); y = mix(y, cy + p[1] * S4, e); s = mix(s, D * 0.66 * p[2], e); z = mix(z, p[3], e); }
       place.push([x, y, s, z]);
     }
     // the edges in 3D and 4D
-    const o3 = step(t, 12.98, 13.2) * (1 - step(t, 13.92, 14.08)), o4 = step(t, 14.5, 14.75);
+    const o3 = step(t, 14.18, 14.4) * (1 - step(t, 15.12, 15.28)), o4 = step(t, 15.7, 15.95);
     show(gE3, o3); show(gE4, o4);
     const join = (list, to) => { const back = []; to.forEach((j, i) => { back[j] = i; }); for (const l of list) { const a = place[back[l.i]], b = place[back[l.j]]; set(l.e, 'x1', f(a[0])); set(l.e, 'y1', f(a[1])); set(l.e, 'x2', f(b[0])); set(l.e, 'y2', f(b[1])); set(l.e, 'stroke-opacity', f(0.85 - 0.28 * Math.max(-1, Math.min(1.8, (a[3] + b[3]) / 2)))); } };
     if (o3 > 0) join(e3, to3);
     if (o4 > 0) join(e4, to4);
     // the ones at the back first
-    const now3 = t > 12.4 ? place.map((_, i) => i).sort((a, b) => place[b][3] - place[a][3] || a - b) : place.map((_, i) => i), k3 = now3.join();
+    const now3 = t > 13.6 ? place.map((_, i) => i).sort((a, b) => place[b][3] - place[a][3] || a - b) : place.map((_, i) => i), k3 = now3.join();
     if (k3 !== order) { order = k3; gCells.append(...now3.map((i) => cells[i].g)); }
 
     const wave = 1 - step(t, 0.3, 0.75), pale = step(t, 0.4, 0.75);
@@ -286,10 +298,11 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
       set(c.g, 'transform', `translate(${f(x)} ${f(y)}) scale(${s.toFixed(3)})`);
       set(c.g, 'opacity', f(1 - 0.72 * pale * (1 - step(t, lit(i), lit(i) + 0.05))));
       set(c.ink, 'r', f(ink * R)); show(c.ink, ink > 0.01 ? 1 : 0);
-      const w = wet ? step(t, wetAt[i], wetAt[i] + 0.09) * dry : 0;
-      set(c.water, 'r', f(w * R)); show(c.water, w > 0.01 ? 1 : 0);
-      show(c.ring, pocket[i] ? step(t, 6.95, 7.05) * (1 - step(t, wetAt[i], wetAt[i] + 0.09)) : 0);
-      if (c.num) { show(c.num, step(t, 8.36, 8.56) * (1 - up)); set(c.num, 'class', ink > 0.6 ? 'in-num on' : 'in-num'); set(c.num, 'transform', c.g.seen.transform); }
+      set(c.edge, 'class', ink > 0.6 ? 'in-rim on' : 'in-rim');
+      const way = wet ? step(t, wetAt[i], wetAt[i] + 0.09) : 0;
+      show(c.way, way * dry);
+      show(c.red, Math.max(step(t, touch[i], touch[i] + 0.1) * (1 - step(t, 5.38, 5.5)), wet && pocket[i] ? step(t, 6.95, 7.05) * (1 - way) : 0, late[i]));
+      if (c.num) { show(c.num, step(t, 9.56, 9.76) * (1 - up)); set(c.num, 'class', ink > 0.6 ? 'in-num on' : 'in-num'); set(c.num, 'transform', c.g.seen.transform); }
     }
 
     // the words and the counter
@@ -298,7 +311,7 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
       const key = f(o); if (e.o === key) return; e.o = key;
       e.style.opacity = key; e.style.visibility = o > 0.004 ? 'visible' : 'hidden'; e.style.transform = `translateY(${f((1 - u) * 22 - v * 22)}px)`;
     });
-    const c = step(t, 0.72, 0.9) * (1 - step(t, 12.42, 12.6)); box.style.opacity = f(c); box.style.visibility = c > 0.004 ? 'visible' : 'hidden';
+    const c = step(t, 0.72, 0.9) * (1 - step(t, 13.62, 13.8)); box.style.opacity = f(c); box.style.visibility = c > 0.004 ? 'visible' : 'hidden';
     if (c > 0) count(left(t));
   }
 
@@ -366,7 +379,7 @@ const LEFT = [2 ** 36, 5598861, 1646096, 1033, 1];
     if (Math.abs(to - cur) < 0.0006) cur = to;
     const slip = more - low; settle(still || Math.abs(slip) < 0.3 ? more : low + slip * (1 - Math.exp(-dt / 160)));
     draw(cur, ms / 1000);
-    const drift = !still && (cur < 2.3 || cur > 12.4) && scrollY < track.offsetTop + track.offsetHeight;
+    const drift = !still && (cur < 2.3 || cur > 13.6) && scrollY < track.offsetTop + track.offsetHeight;
     if (cur !== to || low !== more || (drift && !document.hidden)) ask();
   }
   const ask = () => { if (!asked) asked = requestAnimationFrame(frame); };
