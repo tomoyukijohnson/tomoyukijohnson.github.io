@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Made by tools/make_ascii.py from /heyawake/en/index.html: edit that page, not this one. -->
-<html lang="en" data-lang-fixed="en" data-wait-board data-jp-fonts="/fonts/kiwi-maru/regular.woff2?v=2d3c6dc964 /fonts/kiwi-maru/medium.woff2?v=18a5822bc7" data-ascii data-ascii-game>
+<html lang="en" data-lang-fixed="en" data-wait-board data-jp-fonts="/fonts/kiwi-maru/regular.woff2?v=603ad282ae /fonts/kiwi-maru/medium.woff2?v=ee73936b59" data-ascii data-ascii-game>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,7 +31,7 @@
     <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) requestAnimationFrame(function () { root.classList.remove('steady-late'); }); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
     <script defer src="/assets/ascii.js?v=1263bf16"></script>
     <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
-    <link rel="stylesheet" href="/fonts/japanese-typed.css?v=f4814cb5">
+    <link rel="stylesheet" href="/fonts/japanese-typed.css?v=4624a2ee">
     <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
     <script src="/assets/jp-fallback.js?v=d06c56ff" defer></script>
     <link rel="stylesheet" href="/assets/site.css?v=b1f20873">
@@ -39,7 +39,7 @@
     <script defer src="/assets/tap.js?v=12694300"></script>
     <script defer src="/assets/copy-tex.js?v=cd4a2782"></script>
     <!-- language (日本語 / English): not deferred, so the right one shows from the start -->
-    <script src="/assets/site-lang.js?v=a55f4752"></script>
+    <script src="/assets/site-lang.js?v=8a9178be"></script>
     <style>
         .content a { color: inherit; text-underline-offset: 0.2em; }
         .hw2d { margin-top: 0.5rem; }
