@@ -1,12 +1,12 @@
 import {
   createBoard, checkSolution, checkProgress, statesFromSolution, fmt, UNKNOWN, BLACK, WHITE,
-} from './engine.js?v=202612250054';
-import { createHints } from './hint.js?v=202612250054';
-import { View3D } from './view3d.js?v=202612250054';
-import { SlicesView } from './slices.js?v=202612250054';
-import { t } from './i18n.js?v=202612250054';
-import { FIGURES } from './figures.js?v=202612250054';
-import { seedText, readSeed, randomSeed } from './seeds.js?v=202612250054';
+} from './engine.js?v=202612250109';
+import { createHints } from './hint.js?v=202612250109';
+import { View3D } from './view3d.js?v=202612250109';
+import { SlicesView } from './slices.js?v=202612250109';
+import { t } from './i18n.js?v=202612250109';
+import { FIGURES } from './figures.js?v=202612250109';
+import { seedText, readSeed, randomSeed } from './seeds.js?v=202612250109';
 
 // ---- storage (can throw in private browsing or sandboxed iframes) ----------
 const store = {
@@ -110,7 +110,7 @@ async function main() {
       window.pageDrawn?.(); // the page can appear (assets/steady.js)
       checkClock();
       await new Promise((r) => setTimeout(r, 30)); // let the cover paint before the work
-      const { generate } = await import('./generate.js?v=202612250054');
+      const { generate } = await import('./generate.js?v=202612250109');
       const size = entry.size.split(/[×x]/).map(Number);
       const puzzle = generate({
         id: `race-${slot}-${entry.id}`, size, ...entry.gen,
@@ -136,9 +136,9 @@ const numOrNull = (v) => (v && /^\d+$/.test(v) ? Number(v) : null);
 // a generated puzzle: in a worker when the browser has module workers, else here
 function makePuzzle(opts) {
   return new Promise((resolve, reject) => {
-    const here = () => import('./generate.js?v=202612250054').then((m) => resolve(m.generate(opts)), reject);
+    const here = () => import('./generate.js?v=202612250109').then((m) => resolve(m.generate(opts)), reject);
     let w;
-    try { w = new Worker(new URL('./genworker.js?v=202612250054', import.meta.url), { type: 'module' }); } catch { here(); return; }
+    try { w = new Worker(new URL('./genworker.js?v=202612250109', import.meta.url), { type: 'module' }); } catch { here(); return; }
     w.onmessage = (e) => { w.terminate(); resolve(e.data); };
     w.onerror = (e) => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage(opts);

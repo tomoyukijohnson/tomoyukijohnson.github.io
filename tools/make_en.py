@@ -10,14 +10,18 @@ This tool writes the English copies, so edit only the Japanese pages:
   - every relative link turned into an address from the site's root (the copy sits
     one folder deeper), and links to other pages pointed at their English addresses,
 and in both versions the hreflang links that tie the two addresses together.
-It also lists the English addresses in sitemap.xml.
+It also lists the English addresses in sitemap.xml, and sets each page's date there: the
+day its text last changed (remembered in tools/page_dates.json).
 
 Run from the repo root (the fonts workflow runs it on every push to main):
     python3 tools/make_en.py          writes the en/ copies and updates the pages and the sitemap
     python3 tools/make_en.py --check  exits with 1 if anything is out of date
 """
+import hashlib
+import json
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from posixpath import normpath
 from urllib.parse import urljoin, urlsplit
@@ -148,12 +152,25 @@ def english(html, p):
     return re.sub(r'(<!DOCTYPE html>\n?)', lambda m: m.group(1) + NOTE.format(p=p), html, count=1, flags=re.I)
 
 
-def sitemap(text):
+def page_dates(old):
+    """{page: [fingerprint, day]}: a new day only when the page itself changed, not just the ?v= on its links"""
+    today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()  # Japan
+    new = {}
+    for p in PAGES:
+        html = re.sub(r'\?v=\w+', '', (ROOT / p / 'index.html').read_text(encoding='utf-8'))
+        mark = hashlib.sha256(html.encode()).hexdigest()[:12]
+        new[p] = old[p] if p in old and old[p][0] == mark else [mark, today]
+    return new
+
+
+def sitemap(text, dates):
     text = re.sub(r'\s*<url><loc>https://tomowj\.com/(?:en/[^<]*|[^<]*/en/)</loc>(<lastmod>[^<]*</lastmod>)?</url>', '', text)
     adds = ''
     for m in re.finditer(r'<url><loc>https://tomowj\.com/([^<]*)</loc>(<lastmod>[^<]*</lastmod>)?</url>', text):
         if m.group(1) in PAGES:
-            adds += f'\n  <url><loc>{SITE}/{m.group(1)}en/</loc>{m.group(2) or ""}</url>'
+            day = f'<lastmod>{dates[m.group(1)][1]}</lastmod>'
+            text = text.replace(m.group(0), f'<url><loc>{SITE}/{m.group(1)}</loc>{day}</url>')
+            adds += f'\n  <url><loc>{SITE}/{m.group(1)}en/</loc>{day}</url>'
     return text.replace('\n</urlset>', adds + '\n</urlset>')
 
 
@@ -174,8 +191,11 @@ def main():
         if p:
             # the first English addresses (/en/<page>/): a page that sends readers on
             put(ROOT / 'en' / p / 'index.html', MOVED.format(to=f'/{p}en/', url=f'{SITE}/{p}en/'))
+    known = ROOT / 'tools' / 'page_dates.json'
+    dates = page_dates(json.loads(known.read_text(encoding='utf-8')) if known.exists() else {})
+    put(known, json.dumps(dates, indent=1) + '\n')
     sm = ROOT / 'sitemap.xml'
-    put(sm, sitemap(sm.read_text(encoding='utf-8')))
+    put(sm, sitemap(sm.read_text(encoding='utf-8'), dates))
     if check and stale:
         print('out of date (run python3 tools/make_en.py):', ', '.join(stale))
         sys.exit(1)
