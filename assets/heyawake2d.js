@@ -679,15 +679,16 @@
     more: '<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
   };
   // the bar: undo, redo | save, restore, and the hint and the less used tools in the menu under "...".
-  // In a race it is undo, redo | the way out, and save and restore are in the menu (.in-race)
+  // In a race it is undo, redo | the way out, and save and restore are in the menu (.in-race).
+  // hintOut: the hint is in the bar itself (the easy board in the article)
   const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
-  const barTools = () => {
+  const barTools = (hintOut = false) => {
     const b = (k) => `<button type="button" class="hw-icon" data-act="${k}">${icon(k)}</button>`;
-    return b('undo') + b('redo') + '<span class="hw-sep" aria-hidden="true"></span>' + b('save') + b('load') +
+    return b('undo') + b('redo') + '<span class="hw-sep" aria-hidden="true"></span>' + (hintOut ? b('hint') : '') + b('save') + b('load') +
       b('race') +
       `<button type="button" class="hw-icon hw-more-btn" aria-haspopup="menu" aria-expanded="false">${icon('more')}</button>` +
       '<div class="hw-menu" role="menu" hidden>' +
-      ['hint', 'check', 'reset', 'save', 'load'].map((k) => `<button type="button" class="hw-item${k === 'save' || k === 'load' ? ' in-race' : ''}" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') + '</div>';
+      ['hint', 'check', 'reset', 'save', 'load'].filter((k) => !hintOut || k !== 'hint').map((k) => `<button type="button" class="hw-item${k === 'save' || k === 'load' ? ' in-race' : ''}" role="menuitem" data-act="${k}">${icon(k)}<span></span></button>`).join('') + '</div>';
   };
   const setupMore = (bar) => {
     const btn = bar.querySelector('.hw-more-btn'), menu = bar.querySelector('.hw-menu');
@@ -811,9 +812,9 @@
       (page ? '<button type="button" class="hw-start" data-act="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span></span></button>' : '') +
       (page ? '<b class="hw-cd" aria-live="assertive"></b>' : '') +
       (page ? '<div class="hw-cover" aria-live="polite"><b class="hw-count"></b><span class="hw-at"></span><div class="hw-cover-btns"><button type="button" class="hw-invite" data-act="invite"></button><button type="button" class="hw-race hw-quit" data-act="race"></button></div></div>' : '') + '</div>' +
-      '<div class="hw-bar"><button type="button" class="hw-text" data-act="fresh"></button>' +
+      `<div class="hw-bar${page ? '' : ' hint-out'}"><button type="button" class="hw-text" data-act="fresh"></button>` +
       (page ? '<button type="button" class="hw-text hw-result" data-act="result" hidden></button>' : '') +
-      barTools() + '</div>' +
+      barTools(!page) + '</div>' +
       // the message opens under the buttons, so the buttons never move
       '<div class="hw-msgwrap"><p class="hw-msg" role="status" aria-live="polite"></p></div>' +
       (page ? '<div class="hw-row2"><button type="button" class="hw-text hw-race" data-act="race"></button><form class="hw-code"><p class="hw-code-cap"></p><div class="hw-code-row"><div class="hw-code-boxes"><div class="w"></div><span class="sep"></span><div class="w"></div><span class="sep"></span><div class="d"></div><div class="d"></div><input type="text" name="seed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div><button type="submit" class="hw-code-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></button></div><div class="hw-code-sug"></div></form></div>' : '');
