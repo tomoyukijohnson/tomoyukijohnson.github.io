@@ -44,9 +44,9 @@ def in_ascii(html, p):
     game = 'data-wait-board' in html[:400]
     # a normal page also waits (assets/steady.js) until its pictures are characters
     html = re.sub(r'<html ([^>]*)>', lambda m: f'<html {m.group(1)} data-ascii{" data-ascii-game" if game else " data-wait-board"}>', html, count=1)
-    # the "ASCII" link (only the list of articles has one) is on here, and leads back to the normal page
-    html, n = re.subn(r'<a class="ascii-link" href="[^"]*"[^>]*>',
-                      f'<a class="ascii-link on" href="/{p}" aria-label="ASCII をやめる" data-en-aria-label="Leave ASCII">', html)
+    # the normal pages have no link to the ASCII ones for now; the ASCII list of articles keeps a way back
+    html, n = re.subn(r'<span class="page-tools">',
+                      f'<span class="page-tools"><a class="ascii-link on" href="/{p}" aria-label="ASCII をやめる" data-en-aria-label="Leave ASCII">ASCII</a>', html)
     assert n == (p in ('', 'en/')), p
     # the language menu goes from one ASCII page to the other
     html = re.sub(r'(<link rel="alternate" hreflang="[^"]*" href="[^"]*)(">)', r'\1ascii/\2', html)
