@@ -1,0 +1,48 @@
+/* exam.tomowj.com: on top of the shared type of tomowj.com (assets/site.css) */
+:root { --rule: #e2e2e2; --hover: rgba(0, 0, 0, .045); --link: #1f5fbf; --field: #fff; }
+@media (prefers-color-scheme: dark) {
+    :root { --rule: #383838; --hover: rgba(255, 255, 255, .06); --link: #8ab4f8; --field: #272727; }
+}
+main { max-width: 700px; margin: 0 auto; padding: 4rem 20px 3rem; }
+h1 { margin: 0; font-size: 1.9rem; line-height: 1.3; }
+h1 a { color: inherit; text-decoration: none; }
+a { color: var(--link); }
+.lead { margin: .4rem 0 1.4rem; color: var(--muted); }
+
+form { display: flex; gap: .5rem; }
+#q {
+    flex: 1; min-width: 0; padding: .6rem .8rem; font-size: 1.1rem; color: var(--fg);
+    background: var(--field); border: 1px solid var(--rule); border-radius: 10px; -webkit-appearance: none; appearance: none;
+}
+button {
+    padding: .6rem 1.1rem; font-size: 1.05rem; cursor: pointer; border-radius: 10px;
+    border: 1px solid var(--fg); background: var(--fg); color: var(--bg);
+}
+button.show-more { margin: 1rem 0 0; padding: .4rem .9rem; font-size: .95rem; background: none; color: var(--fg); border-color: var(--rule); }
+button.show-more:hover { background: var(--hover); }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.examples { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .8rem 0 0; font-size: .95rem; color: var(--muted); }
+[hidden] { display: none !important; }
+.note { color: var(--muted); margin: 1.6rem 0 0; }
+.note:empty { display: none; }
+
+h2 { margin: 2.4rem 0 .2rem; font-size: 1.35rem; }
+.list > .note { margin: .6rem 0 0; }
+.item { padding: 1rem 0; border-top: 1px solid var(--rule); }
+.item:first-child { border-top: 0; }
+.item h3 { margin: 0; font-size: 1.08rem; line-height: 1.4; overflow-wrap: anywhere; }
+.item h3 a { color: inherit; text-decoration: none; }
+.item h3 a:hover { text-decoration: underline; }
+.item p { margin: .2rem 0 0; font-size: .95rem; }
+.item .by { color: var(--muted); }
+.item .about { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.links a {
+    padding: .2rem .8rem; border: 1px solid var(--rule); border-radius: 8px;
+    font-size: .95rem; color: var(--fg); text-decoration: none;
+}
+.links a:hover { background: var(--hover); }
+.links a.pdf { border-color: var(--link); color: var(--link); font-weight: 600; }
+.places { margin: .6rem 0 0; padding-left: 1.2rem; }
+footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); }

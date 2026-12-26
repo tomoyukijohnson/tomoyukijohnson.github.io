@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Free study PDFs</title>
+    <meta name="description" content="Type a topic and get free textbooks and lecture notes about it, most of them as PDFs.">
+    <link rel="canonical" href="https://exam.tomowj.com/">
+    <link rel="icon" href="data:,">
+    <!-- Full addresses, not ../assets/: this folder also works alone, as the root of exam.tomowj.com -->
+    <link rel="stylesheet" href="https://tomowj.com/fonts/latin-modern.css">
+    <link rel="stylesheet" href="https://tomowj.com/fonts/japanese.css">
+    <link rel="stylesheet" href="https://tomowj.com/assets/site.css">
+    <link rel="stylesheet" href="exam.css">
+    <script defer src="exam.js"></script>
+</head>
+<body>
+    <main>
+        <h1><a href="./">Free study PDFs</a></h1>
+        <p class="lead">Type a topic. Get free textbooks and lecture notes that explain it.</p>
+
+        <form id="form" role="search" action="./">
+            <input id="q" name="q" type="search" aria-label="Topic" placeholder="linear algebra" autocomplete="off" autocapitalize="off" maxlength="100" required>
+            <button>Search</button>
+        </form>
+        <p id="examples" class="examples">
+            Try
+            <a href="?q=linear+algebra">linear algebra</a>
+            <a href="?q=calculus">calculus</a>
+            <a href="?q=quantum+mechanics">quantum mechanics</a>
+            <a href="?q=organic+chemistry">organic chemistry</a>
+            <a href="?q=statistics">statistics</a>
+            <a href="?q=microeconomics">microeconomics</a>
+        </p>
+
+        <p id="status" class="note" role="status"></p>
+        <div id="results" hidden>
+            <section id="books"><h2>Textbooks</h2><div class="list"></div></section>
+            <section id="notes"><h2>Lecture notes and introductions</h2><div class="list"></div></section>
+            <section id="wiki"><h2>Read on the web</h2><div class="list"></div></section>
+            <section id="more"><h2>Look in more places</h2><ul class="places"></ul></section>
+        </div>
+
+        <footer>
+            Results come from the <a href="https://open.umn.edu/opentextbooks/">Open Textbook Library</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>),
+            <a href="https://openalex.org/">OpenAlex</a> and <a href="https://en.wikibooks.org/">Wikibooks</a>.
+            Your search goes from your browser straight to them.
+        </footer>
+    </main>
+</body>
+</html>
