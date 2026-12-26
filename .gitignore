@@ -1,2 +1,4 @@
 .DS_Store
 __pycache__/
+tools/exam_index/node_modules/
+tools/exam_index/work/
