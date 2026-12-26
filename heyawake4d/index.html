@@ -71,8 +71,8 @@
         setTimeout(() => document.documentElement.classList.remove('i18n-wait'), 3000);
       }
       // Mincho for everyone (the English help also names へやわけ, 部屋分け), Gothic for Japanese
-      const hrefs = ['../fonts/harano-aji-subset/mincho.woff2?v=2934aada82'];
-      if (lang === 'ja') hrefs.push('../fonts/harano-aji-subset/gothic.woff2?v=55efebb4a5');
+      const hrefs = ['../fonts/harano-aji-subset/mincho.woff2?v=289166830d'];
+      if (lang === 'ja') hrefs.push('../fonts/harano-aji-subset/gothic.woff2?v=84e245e5a3');
       for (const href of hrefs) {
         const l = document.createElement('link');
         Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
@@ -84,14 +84,14 @@
   <meta name="color-scheme" content="light dark">
   <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) requestAnimationFrame(function () { root.classList.remove('steady-late'); }); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
   <link rel="stylesheet" href="../fonts/latin-modern.css?v=ca1698eb">
-  <link rel="stylesheet" href="../fonts/japanese.css?v=d0340678">
+  <link rel="stylesheet" href="../fonts/japanese.css?v=810194c0">
   <link data-jp-full data-href="../fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
   <script src="../assets/jp-fallback.js?v=d06c56ff" defer></script>
   <link rel="stylesheet" href="../assets/site.css?v=b1f20873">
   <script defer src="../assets/latex-spacing.js?v=23b2b523"></script>
   <script defer src="../assets/tap.js?v=12694300"></script>
   <link rel="stylesheet" href="fonts/latex.css?v=ed4a6b74">
-  <link rel="stylesheet" href="style.css?v=202612260810">
+  <link rel="stylesheet" href="style.css?v=202612260815">
   <link rel="stylesheet" href="../assets/lesson.css?v=6b688052">
   <script defer src="../assets/lesson.js?v=b4f2015a"></script>
   <script type="importmap">
@@ -105,14 +105,14 @@
   <!-- fetch the game's parts side by side, not one after the other -->
   <link rel="preload" href="fonts/lm-math.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/latin-modern/lmsans10-bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="js/engine.js?v=202612260810">
-  <link rel="modulepreload" href="js/hint.js?v=202612260810">
-  <link rel="modulepreload" href="js/view3d.js?v=202612260810">
-  <link rel="modulepreload" href="js/slices.js?v=202612260810">
-  <link rel="modulepreload" href="js/i18n.js?v=202612260810">
-  <link rel="modulepreload" href="js/figures.js?v=202612260810">
-  <link rel="modulepreload" href="js/seeds.js?v=202612260810">
-  <link rel="modulepreload" href="js/palette.js?v=202612260810">
+  <link rel="modulepreload" href="js/engine.js?v=202612260815">
+  <link rel="modulepreload" href="js/hint.js?v=202612260815">
+  <link rel="modulepreload" href="js/view3d.js?v=202612260815">
+  <link rel="modulepreload" href="js/slices.js?v=202612260815">
+  <link rel="modulepreload" href="js/i18n.js?v=202612260815">
+  <link rel="modulepreload" href="js/figures.js?v=202612260815">
+  <link rel="modulepreload" href="js/seeds.js?v=202612260815">
+  <link rel="modulepreload" href="js/palette.js?v=202612260815">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegments2.js">
@@ -120,7 +120,7 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/Line2.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineGeometry.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js">
-  <script type="module" src="js/main.js?v=202612260810"></script>
+  <script type="module" src="js/main.js?v=202612260815"></script>
 </head>
 <body>
   <!-- no bar, no title: just the puzzle and a few black-and-white icons -->

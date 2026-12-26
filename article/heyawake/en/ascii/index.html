@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Made by tools/make_ascii.py from /article/heyawake/en/index.html: edit that page, not this one. -->
-<html lang="en" data-lang-fixed="en" data-jp-fonts="/fonts/kiwi-maru/regular.woff2?v=603ad282ae /fonts/kiwi-maru/medium.woff2?v=ee73936b59" data-ascii data-wait-board>
+<html lang="en" data-lang-fixed="en" data-jp-fonts="/fonts/kiwi-maru/regular.woff2?v=a350831446 /fonts/kiwi-maru/medium.woff2?v=82318f3240" data-ascii data-wait-board>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,14 +30,14 @@
     <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) requestAnimationFrame(function () { root.classList.remove('steady-late'); }); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
     <script defer src="/assets/ascii.js?v=1263bf16"></script>
     <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
-    <link rel="stylesheet" href="/fonts/japanese-typed.css?v=4624a2ee">
+    <link rel="stylesheet" href="/fonts/japanese-typed.css?v=5a132f30">
     <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
     <script src="/assets/jp-fallback.js?v=d06c56ff" defer></script>
     <link rel="stylesheet" href="/assets/site.css?v=b1f20873">
     <script defer src="/assets/latex-spacing.js?v=23b2b523"></script>
     <script defer src="/assets/tap.js?v=12694300"></script>
     <script defer src="/assets/copy-tex.js?v=cd4a2782"></script>
-    <script src="/assets/site-lang.js?v=8a9178be"></script>
+    <script src="/assets/site-lang.js?v=1e14ef27"></script>
     <!-- start the handwritten title first (added by tools/stamp_assets.py) -->
     <script data-title-preload>(function(){var en=document.documentElement.lang==='en',dark=matchMedia('(prefers-color-scheme: dark)').matches,f='title'+(en?'E':'J')+(dark?'D':'')+'.svg';if(' titleE.svg titleED.svg titleJ.svg titleJD.svg '.indexOf(' '+f+' ')<0)return;var l=document.createElement('link');l.rel='preload';l.as='image';l.href='/article/heyawake/'+f;document.head.appendChild(l);})();</script>
     <link rel="stylesheet" href="/assets/heyawake2d.css?v=2eb51eda">
@@ -125,7 +125,7 @@
         }
     </style>
     <!-- shared article layout (spacing like the fish article) and the table of contents -->
-    <link rel="stylesheet" href="/assets/article.css?v=08d04d26">
+    <link rel="stylesheet" href="/assets/article.css?v=14ec5cb3">
     <script defer src="/assets/toc.js?v=043370ed"></script>
     <!-- every picture in characters -->
     <link rel="stylesheet" href="/assets/ascii.css?v=c07a6058">
@@ -148,14 +148,6 @@
             <p class="meta"><span data-l="ja">2026年12月17日</span><span data-l="en" lang="en">December 17, 2026</span></p>
         </header>
         <section class="content">
-        <!-- English readers get the games and, at the bottom, a link to the article, which is in Japanese only -->
-        <div class="ja-only" data-l="en" lang="en">
-            <a class="play-card" href="/heyawake/en/ascii/"><img src="/heyawake/icon.svg?v=4b225863" alt="" width="44" height="44"><span><b>Play Heyawake</b><small><span class="ph">Levels, seeds</span> <span class="ph">and a compete mode</span></small></span><span class="arr" aria-hidden="true">→</span></a>
-            <a class="play-card" href="/double-heyawake/en/ascii/"><img src="/double-heyawake/icon.svg?v=9ee0a08f" alt="" width="44" height="44"><span><b>Play Double Heyawake</b><small><span class="ph">One coloring</span> <span class="ph">solves two boards</span></small></span><span class="arr" aria-hidden="true">→</span></a>
-            <a class="play-card" href="/heyawake4d/en/ascii/"><img src="/heyawake4d/icon.svg?v=766456fe" alt="" width="44" height="44"><span><b>Play 4D Heyawake</b><small><span class="ph">Heyawake on a board</span> <span class="ph">with four coordinates</span> <span class="ph"><var>x</var>, <var>y</var>, <var>z</var>, <var>w</var></span></small></span><span class="arr" aria-hidden="true">→</span></a>
-            <p class="ja-only-link"><a href="/article/heyawake/ascii/?lang=ja" hreflang="ja">This article is only available in Japanese</a></p>
-        </div>
-
         <div lang="ja" data-l="ja">
         <p>へやわけというゲームを同級生に紹介してもらってから、重度のへやわけ中毒となってしまい、拡張されたものも考え始める者になってしまった。</p>
 
@@ -176,11 +168,35 @@
             <li>(R4) 白マスの直線は 3 つ以上の部屋にまたがらない。部屋 <span class="nobr"><span class="roomchip">A</span>, <span class="roomchip">B</span>, <span class="roomchip">B</span>, <span class="roomchip">C</span></span> と並ぶ線では、<span class="roomchip">A</span> の最後のマスから <span class="roomchip">C</span> の最初のマスまでのどこかに黒マスが必要である。<span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r4-ng.svg" width="180" height="78" alt="(R4) に反する例"><img class="hw-rf" src="/article/heyawake/fig/r4-ok.svg" width="180" height="78" alt="(R4) を満たす例"></span></li>
         </ol>
 
-        <!-- a 2D Heyawake to play: every "new puzzle" is generated in the browser (assets/heyawake2d.js) -->
         <p>易しめのへやわけゲームを自動で生成するものを以下におく。マスを押すたびに <span class="dot u"></span>（未定）→ <span class="dot b"></span>（黒）→ <span class="dot w"></span>（白）→ <span class="dot u"></span>（未定）と循環する。ヒントボタンもある。</p>
+        </div>
+        <div lang="en" data-l="en">
+        <p>Ever since a classmate introduced me to a game called Heyawake, I have been badly addicted to it, and I have even started thinking up extended versions of it.</p>
+
+        <h2>What is Heyawake?</h2>
+        <p>Heyawake (Japanese for “dividing rooms”) is a logic puzzle where you color every cell black or white, and exactly one coloring is correct. The board is a grid of cells divided into “rooms,” each outlined by an orange box. There are 4 rules.</p>
+        <ol class="rules">
+            <li>(R1) Two black cells never touch.<span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r1-ng.svg" width="148" height="78" alt="(R1) broken"><img class="hw-rf" src="/article/heyawake/fig/r1-ok.svg" width="148" height="78" alt="(R1) kept"></span></li>
+            <li>(R2) The cells that are not black (white cells) must all be connected.
+                <ul>
+                    <li>“Connected” means that you can get from any white cell to any other by stepping between touching white cells.</li>
+                    <li>This is judged over the whole board.</li>
+                    <li>Black cells in a diagonal line are not a wall by themselves. All that matters is whether the white cells can still reach each other.</li>
+                    <li>It may help to think of it this way: the black cells must not cut the board apart.</li>
+                    <li>A figure with a thick frame shows a whole board, and the frame is its edge. A figure with faded edges shows a piece cut out of a larger board.</li>
+                </ul><span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r2-ng.svg" width="168" height="105" alt="(R2) broken"><img class="hw-rf" src="/article/heyawake/fig/r2-ok.svg" width="168" height="105" alt="(R2) kept"></span>
+            </li>
+            <li>(R3) A room with the number <var>k</var> has exactly <var>k</var> black cells.<span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r3-ng.svg" width="117" height="109" alt="(R3) broken"><img class="hw-rf" src="/article/heyawake/fig/r3-ok.svg" width="117" height="109" alt="(R3) kept"></span></li>
+            <li>(R4) A straight line of white cells never crosses 3 or more rooms. On a line through rooms <span class="nobr"><span class="roomchip">A</span>, <span class="roomchip">B</span>, <span class="roomchip">B</span>, <span class="roomchip">C</span></span>, there must be a black cell somewhere from the last <span class="roomchip">A</span> cell to the first <span class="roomchip">C</span> cell.<span class="hw-rulefig"><img class="hw-rf" src="/article/heyawake/fig/r4-ng.svg" width="180" height="78" alt="(R4) broken"><img class="hw-rf" src="/article/heyawake/fig/r4-ok.svg" width="180" height="78" alt="(R4) kept"></span></li>
+        </ol>
+
+        <p>Below is a generator of easy Heyawake puzzles. Each press on a cell takes it from <span class="dot u"></span> (undecided) to <span class="dot b"></span> (black) to <span class="dot w"></span> (white) and back to <span class="dot u"></span> (undecided). There is a hint button too.</p>
+        </div>
+        <!-- a 2D Heyawake to play: every "new puzzle" is generated in the browser (assets/heyawake2d.js); the one board serves both languages -->
         <div class="hw2d" data-heyawake2d></div>
         <a class="play-card" href="/heyawake/en/ascii/"><img src="/heyawake/icon.svg?v=4b225863" alt="" width="44" height="44"><span><b><span data-l="ja">へやわけで遊ぶ</span><span data-l="en" lang="en">Play Heyawake</span></b><small><span data-l="ja"><span class="ph">難易度・シード・対戦</span></span><span data-l="en" lang="en"><span class="ph">Levels, seeds</span> <span class="ph">and a compete mode</span></span></small></span><span class="arr" aria-hidden="true">→</span></a>
 
+        <div lang="ja" data-l="ja">
         <h2>仮定をおくへやわけ</h2>
         <p>易しいへやわけのレベルはこれらのルールを直接使っていけば次々とマス目が埋まり、最終的には解き切れる。しかし、レベルによっては仮定を置かなければ解けないレベルがあり、これが難しい。</p>
         <p>さらに、ものによっては二重仮定（入れ子）も可能。以下のものが一つの例。</p>
@@ -303,6 +319,133 @@
             <li>結び目理論との繋がりはあるか。
                 <ul>
                     <li>実際、白が全て他の白と繋がっている条件は、白マスを点、隣り合う白マスを辺とするグラフが<strong>連結</strong>であること、つまり白マス全体を結ぶ<strong>全域木</strong>があることに対応する。</li>
+                </ul>
+            </li>
+        </ul>
+        </div>
+        <div lang="en" data-l="en">
+        <h2>Solving with assumptions</h2>
+        <p>In easy Heyawake levels, applying these rules directly fills in one cell after another until the puzzle is solved. Some levels, however, cannot be solved without making an assumption, and these are hard.</p>
+        <p>Some even allow a double assumption, one nested inside another. Here is one example.</p>
+        <p>First, this is what we know so far.</p>
+        <p class="assume-fig">
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/fig/assume-0.svg" width="200" height="231" alt="The board as far as it is known">
+                <span class="assume-cap"><span class="assume-n">What we know</span></span>
+            </span>
+        </p>
+        <p>Assume that <span class="cellchip">A</span> is black and apply the rules, and we get stuck partway. So we make a further assumption about <span class="cellchip">B</span>.</p>
+        <p class="assume-fig">
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/fig/assume-a.svg" width="200" height="231" alt="The board with A assumed black">
+                <span class="assume-cap"><span class="assume-n">① Assume <span class="cellchip">A</span> is black</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/fig/assume-ab.svg" width="200" height="231" alt="The board with A assumed black and then B black">
+                <span class="assume-cap"><span class="assume-n">② Assume <span class="cellchip">A</span> is black,<br>then <span class="cellchip">B</span> is black</span><span class="assume-note bad">→ The line is all white</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/fig/assume-aw.svg" width="200" height="231" alt="The board with A assumed black and then B white">
+                <span class="assume-cap"><span class="assume-n">③ Assume <span class="cellchip">A</span> is black,<br>then <span class="cellchip">B</span> is white</span><span class="assume-note bad">→ The line is all white</span></span>
+            </span>
+        </p>
+        <p class="assume-sum">Whether <span class="cellchip">B</span> is black or white, a line across 3 rooms ends up all white, which breaks (R4). Both cases lead to a contradiction, so the first assumption was wrong and <span class="cellchip">A</span> must be white.</p>
+
+        <h2>Double Heyawake</h2>
+        <a class="play-card" href="/double-heyawake/en/ascii/"><img src="/double-heyawake/icon.svg?v=9ee0a08f" alt="" width="44" height="44"><span><b>Play Double Heyawake</b><small><span class="ph">One coloring</span> <span class="ph">solves two boards</span></small></span><span class="arr" aria-hidden="true">→</span></a>
+        <p>Double Heyawake lays two sets of rooms over the same board: <span class="dh-word-o">orange rooms</span> (filled) and <span class="dh-word-v">violet rooms</span> (outline only). One coloring solves both Heyawake puzzles at once. (R1) and (R2) are the same as in ordinary Heyawake, while the numbers of (R3) and the lines of (R4) are considered for each color separately.</p>
+        <p>This is not the same as solving two separate boards: because they overlap, there are techniques that work only here. Below, a stretch that needs at least 1 black cell because of (R4) is called a <strong>span</strong>. It is the straight line from the last cell of one room to the first cell of the room two rooms further on.</p>
+
+        <h3>Spans inside a room</h3>
+        <p>In ordinary Heyawake, a span reaches over 3 rooms, so it never fits inside a single room. In Double Heyawake, however, a violet span can fit entirely inside an orange room (and the same with the colors swapped).</p>
+        <p>Suppose a room with the number <var>n</var> contains <var>k</var> spans of the other color that do not overlap each other. Every span needs a black cell, so <span class="tex-math" data-tex="n \ge k" role="img" aria-label="n \ge k"><span class="tw" aria-hidden="true"><span class="tw-u"><i class="k1">n</i></span> <span class="tw-u"><u>&gt;</u></span> <span class="tw-u"><i class="k2">k</i></span></span></span><!--/tex-math-->. In particular, if <span class="m"><var>n</var> = <var>k</var></span>, the spans use up all the black cells, and every cell of the room outside the spans is white.</p>
+        <p class="assume-fig low">
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/figdh/inside.svg" width="183" height="89" alt="2 violet spans run through an orange room with the number 2">
+                <span class="assume-cap"><span class="assume-n">Number 2, 2 spans</span><span class="assume-note bad">→ Both end columns are white</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/figdh/shared.svg" width="183" height="95" alt="3 violet spans overlap inside an orange room with the number 1">
+                <span class="assume-cap"><span class="assume-n">Number 1, 3 spans</span><span class="assume-note bad">→ The middle is black</span></span>
+            </span>
+        </p>
+        <p>In the second figure, 3 spans (the violet lines below) overlap. The only way for 1 black cell to satisfy all 3 is to blacken the middle cell, which they all share.</p>
+
+        <h3>The difference between numbers</h3>
+        <p>Suppose an orange room with the number <var>n</var> and a violet room with the number <var>m</var> partly overlap. Let there be <var>s</var> black cells in the orange-only part, <var>t</var> in the violet-only part, and <var>u</var> in the overlap. Then <span class="m"><var>n</var> = <var>s</var> + <var>u</var></span> and <span class="m"><var>m</var> = <var>t</var> + <var>u</var></span>, so</p>
+        <p class="eq"><span class="tex-math" data-tex="n - m = s - t" role="img" aria-label="n - m = s - t"><span class="tw" aria-hidden="true"><span class="tw-u"><i class="k1">n</i></span> <span class="tw-u"><i class="k3">-</i></span> <span class="tw-u">m</span> <span class="tw-u"><i class="k3">=</i></span> <span class="tw-u">s</span> <span class="tw-u"><i class="k1">-</i></span> <span class="tw-u">t</span></span></span><!--/tex-math--></p>
+        <p>and <var>u</var> disappears. The strength of this is that the equation involves only the parts that stick out, even when we know nothing about the overlap.</p>
+        <p class="assume-fig low">
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/figdh/minus-2.svg" width="152" height="127" alt="An orange room with the number 2 overlapping a violet room with the number 1">
+                <span class="assume-cap"><span class="assume-n"><var>s</var> − <var>t</var> = 2 − 1 = 1</span><span class="assume-note bad">→ The right column is white</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/figdh/minus-3.svg" width="152" height="158" alt="An orange room with the number 4 overlapping a violet room with the number 2">
+                <span class="assume-cap"><span class="assume-n"><var>s</var> − <var>t</var> = 4 − 2 = 2</span><span class="assume-note bad">→ Both side columns are decided</span></span>
+            </span>
+        </p>
+        <p>Black cells cannot touch, so there is a limit to how many fit in a column that sticks out. In the first figure, the left column is 2 cells tall and holds at most 1 black cell. So <span class="m"><var>s</var> = 1</span> and <span class="m"><var>t</var> = 0</span>, and the right column is all white. In the second figure, the left column is 3 cells tall and holds at most 2, so <span class="m"><var>s</var> = 2</span> and <span class="m"><var>t</var> = 0</span>, and the top and bottom cells of the left column must be black.</p>
+
+        <h3>A chain between the two colors</h3>
+        <p>The next board has no numbers at all. Let us assume that <span class="cellchip">A</span> is black.</p>
+        <p class="assume-fig">
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/figdh/zero.svg" width="172" height="172" alt="A 5×5 board without numbers">
+                <span class="assume-cap"><span class="assume-n">Puzzle</span></span>
+            </span>
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/figdh/chain.svg" width="172" height="172" alt="The board with A assumed black, where B, C, D, E then turn black in order">
+                <span class="assume-cap"><span class="assume-n">Assume <span class="cellchip">A</span> is black</span><span class="assume-note bad">→ The line is all white</span></span>
+            </span>
+        </p>
+        <p>The cells next to a black cell become white, and when only 1 cell of a span is left, that cell must be black. Its neighbors then become white in turn. In this way the spans of the two colors take effect alternately: <span class="cellchip">A</span> → <span class="cellchip">B</span> (violet) → <span class="cellchip">C</span> (orange) → <span class="cellchip">D</span> (violet) → <span class="cellchip">E</span> (orange). Along the way, any cell that would shut in the white cell in a corner if it were black must be white by (R2). In the end, the 3 cells circled in red are all white and cross 3 orange rooms. Therefore <span class="cellchip">A</span> is white.</p>
+        <p>Looking at one color alone never gives this conclusion. Checking every coloring shows that, with <span class="cellchip">A</span> black, 1 remains for orange alone and 10 for violet alone. Only when the two are laid over each other does the count drop to 0.</p>
+
+        <h3>Puzzles without numbers</h3>
+        <p>The board above has exactly one answer even though it has no numbers. There are 43 colorings that satisfy orange alone and 68 that satisfy violet alone, but only the following one satisfies both.</p>
+        <p class="assume-fig">
+            <span class="assume-step">
+                <img class="assume-board" src="/article/heyawake/figdh/answer.svg" width="172" height="172" alt="The only answer of the board without numbers">
+                <span class="assume-cap"><span class="assume-n">Answer</span></span>
+            </span>
+        </p>
+        <p>So can any coloring be made the answer by the choice of rooms alone? (R4) says that at least 1 black cell is needed, so adding black cells never breaks it. If one more black cell could be added to the answer without breaking (R1) or (R2), that would be an answer too, and there would no longer be only one. In other words, <strong>not a single black cell can be added to the answer of a puzzle without numbers</strong>. The same holds with 3, 4, or more sets of rooms.</p>
+        <p>In the answer above, almost every white cell is indeed next to a black one. As for the remaining <span class="cellchip">P</span> and <span class="cellchip">Q</span>, blackening either would shut in the white cell right next to it.</p>
+        <p>Incidentally, I generated about 3,000 ordinary 7×7 Heyawake puzzles and tried up to 14 sets of violet rooms over each. The average number of clues needed fell from 3.6 to 1.4, and 23% of the puzzles needed none.</p>
+
+        <h2>Heyawake in higher dimensions</h2>
+        <a class="play-card" href="/heyawake4d/en/ascii/"><img src="/heyawake4d/icon.svg?v=766456fe" alt="" width="44" height="44"><span><b>Play 4D Heyawake</b><small><span class="ph">Heyawake on a board</span> <span class="ph">with four coordinates</span> <span class="ph"><var>x</var>, <var>y</var>, <var>z</var>, <var>w</var></span></small></span><span class="arr" aria-hidden="true">→</span></a>
+        <p>After a while, you get used to the two-dimensional game and start to see patterns. People have an intuitive feel for two and three dimensions, so they are good at puzzles there. That is partly why I made a four-dimensional one. To me, it feels much more like working purely logically from the rules.</p>
+
+        <h3>The rules of 4D Heyawake</h3>
+        <p>The rules are almost the same as in two dimensions. The only difference is what it means for cells to touch.</p>
+        <p><strong>The board.</strong> Each cell is a point with 4 coordinates <span class="nobr">(<var>x</var>, <var>y</var>, <var>z</var>, <var>w</var>)</span>. A four-dimensional board cannot be drawn as it is, so the game shows it in 2 ways.</p>
+        <ul>
+            <li><strong>3D</strong>: an <var>x</var>&nbsp;×&nbsp;<var>y</var>&nbsp;×&nbsp;<var>z</var> cube is drawn for each <var>w</var>, and the cubes stand side by side. <var>z</var> is the depth of a cube.</li>
+            <li><strong>Slices</strong>: an <var>x</var>&nbsp;×&nbsp;<var>y</var> board is drawn for each <span class="nobr">(<var>z</var>, <var>w</var>)</span>, with <var>z</var> going across and <var>w</var> going down.</li>
+        </ul>
+        <p>The figure below shows the same 2×2×2×2 board in 3D and as slices. Rooms are four-dimensional boxes, and a room can extend over both <var>w</var>&nbsp;=&nbsp;1 and <var>w</var>&nbsp;=&nbsp;2, as room A does.</p>
+        <span class="f4 f4-board"><picture><source media="(max-width: 720px)" srcset="/article/heyawake/fig4d/board-3d-v.svg" width="339" height="528"><img src="/article/heyawake/fig4d/board-3d.svg" width="704" height="256" alt="The 2×2×2×2 board (3D view)"></picture><img src="/article/heyawake/fig4d/board-sl.svg" width="389" height="422" alt="The same 2×2×2×2 board (slices view)"></span>
+        <p><strong>Neighbors.</strong> Two cells touch when exactly one coordinate differs, and it differs by exactly 1. For example, <span class="nobr">(1, 1, 1, 1)</span> and <span class="nobr">(1, 1, 1, 2)</span> touch. Diagonal cells do not. A cell has at most 8 neighbors.</p>
+        <p>The 4 cells ringed in blue touch the yellow cell <span class="nobr">(1, 1, 1, 1)</span>. In slices, besides the cells to the right and below in the same panel, the cells in the same position in the panel to the right (<var>z</var> direction) and the panel below (<var>w</var> direction) are neighbors too. In 3D, the neighbor in the <var>z</var> direction is deeper in the cube, and the neighbor in the <var>w</var> direction is in the same position in the cube to the right.</p>
+        <span class="f4"><img src="/article/heyawake/fig4d/adj-3d.svg" width="318" height="143" alt="The 4 neighbors of (1, 1, 1, 1) (3D view)"><img src="/article/heyawake/fig4d/adj-sl.svg" width="239" height="185" alt="The 4 neighbors of (1, 1, 1, 1) (slices view)"></span>
+        <p>A cell in the middle rather than in a corner has 8 neighbors. The figure below is a 3×3×3×3 board with the neighbors of the yellow cell <span class="nobr">(2, 2, 2, 2)</span> ringed in blue. There are 2 in each of the directions <var>x</var>, <var>y</var>, <var>z</var>, <var>w</var>: one before and one after.</p>
+        <span class="f4"><picture><source media="(max-width: 720px)" srcset="/article/heyawake/fig4d/adj8-3d-v.svg" width="240" height="561"><img src="/article/heyawake/fig4d/adj8-3d.svg" width="644" height="205" alt="The 8 neighbors of (2, 2, 2, 2) (3D view)"></picture><img src="/article/heyawake/fig4d/adj8-sl.svg" width="421" height="367" alt="The 8 neighbors of (2, 2, 2, 2) (slices view)"></span>
+        <ol class="rules">
+            <li>(R1) Two black cells never touch. Black cells side by side in the <var>z</var> or <var>w</var> direction also touch <span class="nobr">(<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg>).</span> If 2 or more coordinates differ, the cells do not touch <span class="nobr">(<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg>).</span><span class="f4"><img src="/article/heyawake/fig4d/r1-ng-3d.svg" width="318" height="143" alt="(R1) broken (3D view)"><img src="/article/heyawake/fig4d/r1-ng-sl.svg" width="277" height="185" alt="(R1) broken (slices view)"></span><span class="f4"><img src="/article/heyawake/fig4d/r1-ok-3d.svg" width="318" height="143" alt="(R1) kept (3D view)"><img src="/article/heyawake/fig4d/r1-ok-sl.svg" width="277" height="185" alt="(R1) kept (slices view)"></span></li>
+            <li>(R2) The white cells must all be connected. In the <span class="nobr"><svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg> figure,</span> all 4 neighbors of <span class="nobr">(1, 1, 1, 1)</span> are black, so you cannot get from this cell to any other white cell. In the <span class="nobr"><svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg> figure,</span> <span class="nobr">(1, 1, 1, 1)</span> looks surrounded by black if you see only the <var>w</var>&nbsp;=&nbsp;1 panels, but it is connected to the other white cells through its neighbor in the <var>w</var> direction, <span class="nobr">(1, 1, 1, 2)</span> (blue line).<span class="f4"><img src="/article/heyawake/fig4d/r2-ng-3d.svg" width="318" height="143" alt="(R2) broken (3D view)"><img src="/article/heyawake/fig4d/r2-ng-sl.svg" width="277" height="185" alt="(R2) broken (slices view)"></span><span class="f4"><img src="/article/heyawake/fig4d/r2-ok-3d.svg" width="318" height="143" alt="(R2) kept (3D view)"><img src="/article/heyawake/fig4d/r2-ok-sl.svg" width="277" height="185" alt="(R2) kept (slices view)"></span></li>
+            <li>(R3) A room with the number <var>k</var> has exactly <var>k</var> black cells. When a room extends over <var>w</var>&nbsp;=&nbsp;1 and <var>w</var>&nbsp;=&nbsp;2, count the black cells of both together. The number of room A is 2, so 1 black cell is not enough <span class="nobr">(<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="×"><path d="M5 5l14 14M19 5L5 19"/></svg>).</span> The second one differs in 2 coordinates, <var>x</var> and <var>w</var>, so it does not touch the first <span class="nobr">(<svg class="mark-i" viewBox="0 0 24 24" role="img" aria-label="✓"><path d="M3.5 12.5l6 6L21 5.5"/></svg>).</span><span class="f4"><img src="/article/heyawake/fig4d/r3-ng-3d.svg" width="318" height="143" alt="(R3) broken (3D view)"><img src="/article/heyawake/fig4d/r3-ng-sl.svg" width="277" height="185" alt="(R3) broken (slices view)"></span><span class="f4"><img src="/article/heyawake/fig4d/r3-ok-3d.svg" width="318" height="143" alt="(R3) kept (3D view)"><img src="/article/heyawake/fig4d/r3-ok-sl.svg" width="277" height="185" alt="(R3) kept (slices view)"></span></li>
+            <li>(R4) A straight line of white cells never crosses 3 or more rooms. A line can run in any of the directions <var>x</var>, <var>y</var>, <var>z</var>, <var>w</var>. On the 2×2×3×1 board below, a line in the <var>z</var> direction passes through rooms A, B, and C, so there must be a black cell somewhere on it.<span class="f4"><img src="/article/heyawake/fig4d/r4-ng-3d.svg" width="194" height="160" alt="(R4) broken (3D view)"><img src="/article/heyawake/fig4d/r4-ng-sl.svg" width="412" height="102" alt="(R4) broken (slices view)"></span><span class="f4"><img src="/article/heyawake/fig4d/r4-ok-3d.svg" width="194" height="160" alt="(R4) kept (3D view)"><img src="/article/heyawake/fig4d/r4-ok-sl.svg" width="412" height="102" alt="(R4) kept (slices view)"></span></li>
+        </ol>
+
+        <h2>Open questions</h2>
+        <ul>
+            <li>Is there an algorithm that makes boards that need <var>n</var> nested assumptions?</li>
+            <li>What is the smallest board with <var>n</var> nested assumptions?</li>
+            <li>Is there a connection to knot theory?
+                <ul>
+                    <li>In fact, the condition that all white cells are connected corresponds to a graph being <strong>connected</strong>, where the white cells are the points and touching white cells are joined by edges. In other words, there is a <strong>spanning tree</strong> that joins all the white cells.</li>
                 </ul>
             </li>
         </ul>
