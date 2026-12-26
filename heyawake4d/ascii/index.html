@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Made by tools/make_ascii.py from /heyawake4d/index.html: edit that page, not this one. -->
-<html lang="ja" data-wait-board data-jp-fonts="/fonts/kiwi-maru/regular.woff2?v=603ad282ae /fonts/kiwi-maru/medium.woff2?v=ee73936b59" data-ascii data-ascii-game>
+<html lang="ja" data-wait-board data-jp-fonts="/fonts/kiwi-maru/regular.woff2?v=a350831446 /fonts/kiwi-maru/medium.woff2?v=82318f3240" data-ascii data-ascii-game>
 <head>
   <meta charset="UTF-8">
   <!-- app-like on phones: the page itself never zooms (the puzzle has its own zoom) -->
@@ -72,8 +72,8 @@
         setTimeout(() => document.documentElement.classList.remove('i18n-wait'), 3000);
       }
       // Mincho for everyone (the English help also names へやわけ, 部屋分け), Gothic for Japanese
-      const hrefs = ['/fonts/kiwi-maru/regular.woff2?v=603ad282ae'];
-      if (lang === 'ja') hrefs.push('/fonts/kiwi-maru/medium.woff2?v=ee73936b59');
+      const hrefs = ['/fonts/kiwi-maru/regular.woff2?v=a350831446'];
+      if (lang === 'ja') hrefs.push('/fonts/kiwi-maru/medium.woff2?v=82318f3240');
       for (const href of hrefs) {
         const l = document.createElement('link');
         Object.assign(l, { rel: 'preload', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous', href });
@@ -86,14 +86,14 @@
   <script data-steady>(function () { var root = document.documentElement, board = root.hasAttribute('data-wait-board'); var parsed = false, drawn = !board, shown = false, busy = false; root.classList.add('steady-wait'); var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if ((nav && nav.type === 'reload') || document.referrer.indexOf(location.origin + '/') === 0) { root.classList.add('steady-hold'); setTimeout(function () { root.classList.remove('steady-hold'); }, 700); } function show(late) { if (shown) return; shown = true; if (late === true && !drawn) root.classList.add('steady-late'); root.classList.remove('steady-wait', 'steady-hold'); } function fonts(n) { if (!document.fonts) return Promise.resolve(); document.body.getBoundingClientRect(); return document.fonts.ready.then(function () { if (document.fonts.status === 'loading' && n < 5) return fonts(n + 1); }); } function pictures() { return Promise.all([].filter.call(document.images, function (i) { var r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; }).map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })); } function settle() { if (!parsed || !drawn || busy || shown) return; busy = true; fonts(0).then(pictures).then(show, show); } window.pageDrawn = function () { if (drawn) return; drawn = true; if (shown) requestAnimationFrame(function () { root.classList.remove('steady-late'); }); Promise.resolve().then(settle); }; document.addEventListener('DOMContentLoaded', function () { parsed = true; setTimeout(settle, 0); }); setTimeout(function () { show(true); }, board ? 2000 : 3000); })();</script>
   <script defer src="/assets/ascii.js?v=1263bf16"></script>
   <link rel="stylesheet" href="/fonts/latin-modern.css?v=ca1698eb">
-  <link rel="stylesheet" href="/fonts/japanese-typed.css?v=4624a2ee">
+  <link rel="stylesheet" href="/fonts/japanese-typed.css?v=5a132f30">
   <link data-jp-full data-href="/fonts/japanese-full.css?v=0cee2388"> <!-- backup Japanese fonts: added by assets/jp-fallback.js only if the page shows a character the trimmed fonts lack -->
   <script src="/assets/jp-fallback.js?v=d06c56ff" defer></script>
   <link rel="stylesheet" href="/assets/site.css?v=b1f20873">
   <script defer src="/assets/latex-spacing.js?v=23b2b523"></script>
   <script defer src="/assets/tap.js?v=12694300"></script>
   <link rel="stylesheet" href="/heyawake4d/fonts/latex.css?v=ed4a6b74">
-  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612260810">
+  <link rel="stylesheet" href="/heyawake4d/style.css?v=202612260815">
   <link rel="stylesheet" href="/assets/lesson.css?v=6b688052">
   <script defer src="/assets/lesson.js?v=b4f2015a"></script>
   <script type="importmap">
@@ -106,14 +106,14 @@
   </script>
   <!-- fetch the game's parts side by side, not one after the other -->
   <link rel="preload" href="/heyawake4d/fonts/lm-math.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="/heyawake4d/js/engine.js?v=202612260810">
-  <link rel="modulepreload" href="/heyawake4d/js/hint.js?v=202612260810">
-  <link rel="modulepreload" href="/heyawake4d/js/view3d.js?v=202612260810">
-  <link rel="modulepreload" href="/heyawake4d/js/slices.js?v=202612260810">
-  <link rel="modulepreload" href="/heyawake4d/js/i18n.js?v=202612260810">
-  <link rel="modulepreload" href="/heyawake4d/js/figures.js?v=202612260810">
-  <link rel="modulepreload" href="/heyawake4d/js/seeds.js?v=202612260810">
-  <link rel="modulepreload" href="/heyawake4d/js/palette.js?v=202612260810">
+  <link rel="modulepreload" href="/heyawake4d/js/engine.js?v=202612260815">
+  <link rel="modulepreload" href="/heyawake4d/js/hint.js?v=202612260815">
+  <link rel="modulepreload" href="/heyawake4d/js/view3d.js?v=202612260815">
+  <link rel="modulepreload" href="/heyawake4d/js/slices.js?v=202612260815">
+  <link rel="modulepreload" href="/heyawake4d/js/i18n.js?v=202612260815">
+  <link rel="modulepreload" href="/heyawake4d/js/figures.js?v=202612260815">
+  <link rel="modulepreload" href="/heyawake4d/js/seeds.js?v=202612260815">
+  <link rel="modulepreload" href="/heyawake4d/js/palette.js?v=202612260815">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineSegments2.js">
@@ -121,8 +121,8 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/Line2.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineGeometry.js">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/lines/LineMaterial.js">
-  <script type="module" src="/heyawake4d/js/ascii3d.js?v=202612260810"></script>
-  <script type="module" src="/heyawake4d/js/main.js?v=202612260810"></script>
+  <script type="module" src="/heyawake4d/js/ascii3d.js?v=202612260815"></script>
+  <script type="module" src="/heyawake4d/js/main.js?v=202612260815"></script>
   <!-- every picture in characters -->
   <link rel="stylesheet" href="/assets/ascii.css?v=c07a6058">
 </head>
