@@ -276,6 +276,12 @@ html:has(.hw-app) { scroll-behavior: smooth; }
   .hw-bar .hw-sep { margin: 0 3px; }
 }
 @media (max-width: 355px) { .hw-bar .hw-icon { width: 33px; padding: 3.5px 0; background-clip: content-box; } }
+/* the board in the article has one icon more (the hint): narrower icons, still one row */
+@media (max-width: 430px) {
+  .hint-out { --bar-gap: 0px; --icon: clamp(28px, (100vw - 144px) / 6, 40px); }
+  .hint-out .hw-text { padding-left: 0.6rem; padding-right: 0.6rem; margin-right: 0.2rem; }
+  .hint-out .hw-icon { width: var(--icon); padding: calc((40px - var(--icon)) / 2) 0; background-clip: content-box; }
+}
 .hw-more-btn svg circle { fill: currentColor; stroke: none; }
 .hw-bar .hw-more-btn[aria-expanded='true'] { background-color: var(--fg, #111); color: var(--bg, #f9f9f9); }
 .hw-menu { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 15; display: flex; flex-direction: column; min-width: 11.5rem; padding: 4px;
