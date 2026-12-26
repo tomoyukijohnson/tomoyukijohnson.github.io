@@ -1,51 +1,59 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
-    <title>Free study PDFs</title>
-    <meta name="description" content="Type a topic and get free textbooks and lecture notes about it, most of them as PDFs.">
+    <title>問題から逆引き</title>
+    <meta name="description" content="大学数学の問題を入れると、使う概念、似た過去問、解説のPDFが見つかります。">
     <link rel="canonical" href="https://tomowj.com/exam/">
     <link rel="icon" href="data:,">
-    <!-- Full addresses, not ../assets/: this folder can move to its own subdomain as it is -->
+    <!-- ../assets/ ではなく完全なアドレス: このフォルダだけを別のサブドメインに移しても動く -->
     <link rel="stylesheet" href="https://tomowj.com/fonts/latin-modern.css">
-    <link rel="stylesheet" href="https://tomowj.com/fonts/japanese.css">
+    <link rel="stylesheet" href="https://tomowj.com/fonts/japanese-full.css">
     <link rel="stylesheet" href="https://tomowj.com/assets/site.css">
-    <link rel="stylesheet" href="exam.css">
-    <script defer src="exam.js"></script>
+    <link rel="stylesheet" href="app.css">
+    <link rel="preload" href="index.json" as="fetch" crossorigin>
+    <script type="module" src="app.js"></script>
 </head>
 <body>
     <main>
-        <h1><a href="./">Free study PDFs</a></h1>
-        <p class="lead">Type a topic. Get free textbooks and lecture notes that explain it.</p>
+        <h1><a href="./">問題から逆引き</a></h1>
+        <p class="lead">大学数学の問題を入れると、使う概念、似た過去問、解説を探します。</p>
 
-        <form id="form" role="search" action="./">
-            <input id="q" name="q" type="search" aria-label="Topic" placeholder="linear algebra" autocomplete="off" autocapitalize="off" maxlength="100" required>
-            <button>Search</button>
+        <form id="form">
+            <textarea id="q" rows="4" aria-label="問題文" placeholder="問題文を貼り付ける（LaTeXも可）" required></textarea>
+            <div class="row">
+                <label class="file" for="file">写真・PDFを読み込む</label>
+                <input id="file" type="file" accept="image/*,application/pdf">
+                <button class="go">探す</button>
+            </div>
         </form>
-        <p id="examples" class="examples">
-            Try
-            <a href="?q=linear+algebra">linear algebra</a>
-            <a href="?q=calculus">calculus</a>
-            <a href="?q=quantum+mechanics">quantum mechanics</a>
-            <a href="?q=organic+chemistry">organic chemistry</a>
-            <a href="?q=statistics">statistics</a>
-            <a href="?q=microeconomics">microeconomics</a>
-        </p>
-
         <p id="status" class="note" role="status"></p>
+        <div id="pick" hidden><p class="note">どの問題を調べますか。</p><div class="chips"></div></div>
+
+        <div id="start">
+            <h2>例</h2>
+            <ul id="examples" class="examples">
+                <li><button type="button">行列 A = \begin{pmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{pmatrix} の固有値と固有ベクトルを求め、対角化せよ。</button></li>
+                <li><button type="button">D = {(x, y) | x² + y² ≦ 1} のとき、∬_D (x² + y²) dxdy を極座標を用いて求めよ。</button></li>
+                <li><button type="button">微分方程式 y″ + 3y′ + 2y = 0 の一般解を求めよ。</button></li>
+            </ul>
+            <h2>概念から探す</h2>
+            <div id="all"></div>
+        </div>
+
         <div id="results" hidden>
-            <section id="books"><h2>Textbooks</h2><div class="list"></div></section>
-            <section id="notes"><h2>Lecture notes and introductions</h2><div class="list"></div></section>
-            <section id="wiki"><h2>Read on the web</h2><div class="list"></div></section>
-            <section id="more"><h2>Look in more places</h2><ul class="places"></ul></section>
+            <section id="concepts"><h2>使う概念</h2><div class="list"></div></section>
+            <section id="problems"><h2>似た問題・過去問</h2><div class="chips" role="group" aria-label="種類"></div><div class="list"></div></section>
+            <section id="notes"><h2>解説</h2><div class="list"></div></section>
+            <section id="more"><h2>ほかの場所で探す</h2><ul></ul></section>
         </div>
 
         <footer>
-            Results come from the <a href="https://open.umn.edu/opentextbooks/">Open Textbook Library</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>),
-            <a href="https://openalex.org/">OpenAlex</a> and <a href="https://en.wikibooks.org/">Wikibooks</a>.
-            Your search goes from your browser straight to them.
+            <p><span id="size"></span>対象は線形代数、微分積分、微分方程式です。問題は冒頭だけを引用し、全文は各大学のPDFにリンクしています。PDFの権利は各作成者にあります。</p>
+            <p>概念の判定は自動で、「使う概念」の説明はAIが書いたものです。間違いがあるかもしれません。読み込んだ写真とPDFは、この端末の中だけで処理します。</p>
+            <p><a href="en/">English: free textbooks by topic</a></p>
         </footer>
     </main>
 </body>

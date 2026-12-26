@@ -54,7 +54,7 @@ TYPED = [
     ('KiwiMaru_400Regular.ttf', 'regular', '100 500'),
     ('KiwiMaru_500Medium.ttf', 'medium', '600 900'),
 ]
-SKIP_DIRS = ('fonts/', 'tools/', '.github/', 'node_modules/', 'en/')
+SKIP_DIRS = ('fonts/', 'exam/', 'tools/', '.github/', 'node_modules/', 'en/')
 # Always kept, so small edits (a new kana word, a new bracket) never need a re-run.
 BASELINE = [
     (0x3000, 0x303F),  # CJK punctuation: 、。「」『』【】〜 ...

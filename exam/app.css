@@ -1,0 +1,56 @@
+/* /exam/: tomowj.com の共通の書体(assets/site.css)の上に重ねる */
+:root { --rule: #e2e2e2; --hover: rgba(0, 0, 0, .045); --link: #1f5fbf; --field: #fff; }
+@media (prefers-color-scheme: dark) {
+    :root { --rule: #3c3c3c; --hover: rgba(255, 255, 255, .06); --link: #8ab4f8; --field: #272727; }
+}
+[hidden] { display: none !important; }
+main { max-width: 700px; margin: 0 auto; padding: 3.5rem 20px 3rem; }
+h1 { margin: 0; font-size: 1.9rem; line-height: 1.3; }
+h1 a { color: inherit; text-decoration: none; }
+h2 { margin: 2.4rem 0 .6rem; font-size: 1.35rem; }
+h3 { margin: 0; font-size: 1.08rem; line-height: 1.5; }
+a { color: var(--link); }
+.lead { margin: .4rem 0 1.4rem; color: var(--muted); }
+.note { margin: 1rem 0 0; color: var(--muted); }
+.note:empty { display: none; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+textarea {
+    display: block; box-sizing: border-box; width: 100%; padding: .7rem .8rem; resize: vertical;
+    font-size: 1.05rem; line-height: 1.6; color: var(--fg); background: var(--field); border: 1px solid var(--rule); border-radius: 10px;
+}
+.drop textarea { border-color: var(--link); }
+.row { display: flex; gap: .5rem; margin-top: .6rem; }
+.row .go { flex: 1; }
+button, .file {
+    padding: .55rem 1rem; font-size: 1rem; line-height: 1.5; cursor: pointer; border-radius: 10px;
+    border: 1px solid var(--rule); background: none; color: var(--fg);
+}
+button:hover, .file:hover { background: var(--hover); }
+.go, .go:hover { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+#file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#file:focus-visible + .go { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 0; }
+.chips button { padding: .25rem .8rem; font-size: .95rem; border-radius: 8px; }
+.chips button[aria-pressed="true"] { border-color: var(--link); color: var(--link); font-weight: 600; }
+#all h3 { margin: 1rem 0 0; font-size: 1rem; }
+.examples { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.examples button { width: 100%; text-align: left; font-size: .95rem; overflow-wrap: anywhere; }
+
+.item { padding: .9rem 0; border-top: 1px solid var(--rule); }
+.item:first-child { border-top: 0; }
+.item p { margin: .2rem 0 0; font-size: .98rem; overflow-wrap: anywhere; }
+.item .by { color: var(--muted); font-size: .92rem; }
+.concept { padding: .9rem 1rem; margin-top: .6rem; border: 1px solid var(--rule); border-radius: 10px; }
+.concept p { margin: .3rem 0 0; font-size: .98rem; }
+.concept b { font-weight: 600; }
+.concept button { margin-top: .6rem; padding: .2rem .8rem; font-size: .92rem; border-radius: 8px; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.links a { padding: .15rem .8rem; border: 1px solid var(--rule); border-radius: 8px; font-size: .95rem; color: var(--fg); text-decoration: none; }
+.links a:hover { background: var(--hover); }
+.links a.pdf { border-color: var(--link); color: var(--link); }
+.show-more { margin-top: .6rem; }
+#more ul { margin: 0; padding-left: 1.2rem; }
+footer { margin-top: 3.5rem; padding-top: .4rem; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); }
+footer p { margin: .6rem 0 0; }
