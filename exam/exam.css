@@ -1,4 +1,4 @@
-/* exam.tomowj.com: on top of the shared type of tomowj.com (assets/site.css) */
+/* tomowj.com/exam/: on top of the shared type of tomowj.com (assets/site.css) */
 :root { --rule: #e2e2e2; --hover: rgba(0, 0, 0, .045); --link: #1f5fbf; --field: #fff; }
 @media (prefers-color-scheme: dark) {
     :root { --rule: #383838; --hover: rgba(255, 255, 255, .06); --link: #8ab4f8; --field: #272727; }
