@@ -10,6 +10,7 @@ const STEP = 10, MOST = 60; // 一度に出す問題の数と、出す上限
 let now = 0; // いま動いている検索や読み込みの番号。古いものは結果を捨てる
 
 const ready = fetch('index.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const typed = fetch('tex.json').then(r => r.json()).catch(() => ({})); // TeX に打ち直した問題
 ready.then(x => { $('size').textContent = `大学が公開している${x.docs.length}本のPDFから集めた${x.problems.length.toLocaleString()}問の索引です。`; }, () => {});
 
 function el(tag, cls, text) {
@@ -45,6 +46,58 @@ function list(box, items, draw, step) {
     more.addEventListener('click', () => { const n = shown; add(); box.querySelectorAll('.item')[n].querySelector('a').focus(); });
     add();
 }
+
+/* 問題や解説の本体: TeX に打ち直したものは文字と数式で、ほかは元の PDF から切り抜いた画像で出す */
+let katex;
+const math = () => katex ||= new Promise((ok, no) => { // 使うときだけ読む
+    const css = el('link'); css.rel = 'stylesheet'; css.href = 'vendor/katex/katex.min.css'; document.head.append(css);
+    import('./vendor/katex/katex.mjs').then(m => ok(m.default), no);
+});
+function typeset(K, tex) {
+    const box = el('div', 'tex');
+    // $$…$$ は独立した行、それ以外は 1 行が 1 段落
+    tex.split(/(\$\$[^]*?\$\$)/).forEach(part => {
+        if (part.startsWith('$$')) { const d = el('div', 'eq'); K.render(part.slice(2, -2), d, { displayMode: true }); box.append(d); return; }
+        part.split('\n').filter(l => l.trim()).forEach(l => {
+            const p = el('p', /^[(\da-f][\d*]*\)/.test(l) ? 'sub' : '');
+            l.split(/\$([^$]+)\$/).forEach((t, i) => { if (i % 2) { const s = el('span'); K.render(t, s); p.append(s); } else p.append(t); });
+            box.append(p);
+        });
+    });
+    return box;
+}
+function body(d, p, alt) {
+    const name = `${d.i}/${p.g}-${p.r}`, box = el('div', 'body');
+    const picture = () => {
+        if (!p.m) { box.append(el('p', '', alt)); return; }
+        const a = link(`img/${name}.webp`, '', 'cut'), img = el('img');
+        [img.width, img.height] = p.m; img.loading = 'lazy'; img.alt = alt; img.src = a.href;
+        img.style.width = Math.round(p.m[0] * 0.85) + 'px';
+        a.append(img); box.append(a);
+    };
+    typed.then(async t => {
+        if (!t[name]) return picture();
+        try { box.append(typeset(await math(), t[name])); } catch (e) { console.error(e); box.textContent = ''; picture(); }
+    });
+    return box;
+}
+/* 数式を選んでコピーすると LaTeX になる */
+document.addEventListener('copy', e => {
+    const sel = getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return;
+    const r = sel.getRangeAt(0).cloneRange(), at = n => (n.nodeType === 1 ? n : n.parentElement).closest('.katex');
+    const a = at(r.startContainer), b = at(r.endContainer);
+    if (a) r.setStartBefore(a);
+    if (b) r.setEndAfter(b);
+    const part = r.cloneContents();
+    if (!part.querySelector('.katex')) return;
+    part.querySelectorAll('.katex').forEach(k => {
+        const m = k.closest('.katex-display') ? '$$' : '$';
+        k.replaceWith(m + k.querySelector('annotation').textContent + m);
+    });
+    part.querySelectorAll('p, .eq').forEach(x => x.append('\n'));
+    e.clipboardData.setData('text/plain', part.textContent.trim()); e.preventDefault();
+});
 
 /* ---- 検索 ---- */
 async function search(text, only) {
@@ -114,9 +167,9 @@ function problems(index, a) {
     const problem = h => {
         const p = index.problems[h.i], d = index.docs[p.d], e = el('article', 'item');
         e.append(el('p', 'by', [KIND[d.k], d.s, d.y && d.y + '年', d.t].filter(Boolean).join('　')));
-        e.append(el('p', '', p.t));
+        e.append(body(d, p, p.t));
         const l = el('div', 'links');
-        l.append(link(d.u + '#page=' + p.g, `問題${/^\d/.test(p.l) ? ' ' + p.l : ''}（PDF ${p.g}ページ）`, 'pdf'));
+        l.append(link(d.u + '#page=' + p.g, p.m && p.m[2] ? '続きを元のPDFで読む' : '元のPDF'));
         if (typeof d.a === 'string') l.append(link(d.a, '解答'));
         else if (d.a) l.append(el('span', 'by', '同じPDFに解答あり'));
         e.append(l);
@@ -143,8 +196,8 @@ function notes(index, ids) {
     list(box, out.slice(0, 40), n => {
         const d = index.docs[n.d], e = el('article', 'item');
         e.append(el('h3', '', d.t), el('p', 'by', [d.s, byId[n.id].name].join('　')));
-        if (n.h) e.append(el('p', '', n.h));
-        const l = el('div', 'links'); l.append(link(d.u + '#page=' + n.g, `PDF ${n.g}ページ`, 'pdf')); e.append(l);
+        e.append(body(d, n, n.h || byId[n.id].name + 'の解説'));
+        const l = el('div', 'links'); l.append(link(d.u + '#page=' + n.g, '続きを元のPDFで読む')); e.append(l);
         return e;
     }, 15);
 }

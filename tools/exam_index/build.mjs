@@ -66,7 +66,7 @@ function about(url, pages) {
     const ans = [url.replace(/-Exam\.pdf/, '-Exam-ans.pdf'), url.replace(/-b4\.pdf/, '-ans-b4.pdf'), url.replace(/final\.pdf/, 'final-sol.pdf'), url.replace(/report1\.pdf/, 'report1-a.pdf')]
         .find(a => a !== url && sources.includes(a));
     const inside = pages.some(p => /(^|\n)[ \[【(]*(解 ?答 ?例?|略 ?解)[\]】):：.．]?[ \n]/.test(p.normalize('NFKC'))) || (!!note && /解答|略解/.test(note[1]));
-    return { u: url, t: title, s: univ, y: +y || 0, k: note && !/1904|1905|1906|1907/.test(file) ? 'note' : type, a: ans ? ans : inside ? 1 : 0, n: !!note };
+    return { u: url, i: key(url), t: title, s: univ, y: +y || 0, k: note && !/1904|1905|1906|1907/.test(file) ? 'note' : type, a: ans ? ans : inside ? 1 : 0, n: !!note };
 }
 
 /* ---- 冒頭の短い引用 ---- */
@@ -104,6 +104,9 @@ for (const url of sources) {
             best.forEach(b => { if (keep.length < 4 && keep.every(k => Math.abs(k.g - b.g) > 2)) keep.push(b); }); // 離れたページだけ
             keep.forEach(b => {
                 const hit = pages[b.g - 1].split('\n').map(l => normalize(l).trim()).find(l => l.length < 60 && /^(第|定義|定理|命題|例|補題|系|[0-9]+\.[0-9]|[0-9]+ ?第)/.test(l) && c.cues.some(([re, w]) => w >= 2 && re.test(l)));
+                // 切り抜きを始める行: その見出し、なければ手がかりの語が最初に出る行
+                const ls = pages[b.g - 1].split('\n').map(l => normalize(l).trim());
+                b.r = Math.max(0, hit ? ls.indexOf(hit) : ls.findIndex(l => c.cues.some(([re, w]) => w >= 2 && re.test(l))));
                 if (hit) b.h = hit.replace(/[\u0000-\u001f\ue000-\uf8ff]/g, '').slice(0, 44);
                 notes[c.id].push(b); used = true;
             });
@@ -112,10 +115,14 @@ for (const url of sources) {
     if (d.k !== 'note' || /daily|fin-|mid-|final|LA03|answer/.test(url)) split(pages).forEach(p => {
         const a = analyze(p.text), t = excerpt(p.text, p.label);
         if (!a.concepts.length || t.length < 12 || /アンケート|フィロス|利用頻度/.test(t)) return;
+        // グラフの目盛りの数字を問題番号と取り違えたもの
+        if (/^\d(\s+\d){2,}$/.test(pages[p.page - 1].split('\n')[p.from].trim())) return;
+        // 問いかけの言葉がないもの(採点の講評、解答の断片、注意書き)は問題ではない
+        if (!/せよ|求め|示せ|示しなさい|答え[よな]|述べ[よな]|解[けき](?!方)|調べ[よな]|書[けき]な?|描け|挙げよ|確かめよ|選[べび]|表せ|証明し|埋め|なさい|ください|[かだ]ろうか|どうか|何か/.test(normalize(p.text)) || /の主張を確かめよ/.test(t)) return;
         const same = normalize(p.text).replace(/[\s\d.,()]/g, '').slice(0, 70); // 年度をまたいだ同じ問題は 1 つにする
         if (seen.has(same)) return;
         seen.add(same); used = true;
-        problems.push({ d: at, g: p.page, l: p.label, t, c: a.concepts.slice(0, 5), f: a.features, p: a.proof ? 1 : 0 }); raw.push(a.words);
+        problems.push({ d: at, g: p.page, r: p.from, e: p.to, l: p.label, t, c: a.concepts.slice(0, 5), f: a.features, p: a.proof ? 1 : 0 }); raw.push(a.words);
     });
     if (used) docs.push(d);
     else CONCEPTS.forEach(c => { notes[c.id] = notes[c.id].filter(n => n.d !== at); });

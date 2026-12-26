@@ -107,7 +107,7 @@ const HEADS = [
 ];
 export function split(pages) {
     const lines = [];
-    pages.forEach((p, i) => p.split('\n').forEach(l => lines.push([i + 1, l.trim()])));
+    pages.forEach((p, i) => p.split('\n').forEach((l, k) => lines.push([i + 1, l.trim(), k])));
     let best = null;
     HEADS.forEach((re, k) => {
         const heads = []; let last = 0;
@@ -123,9 +123,10 @@ export function split(pages) {
         });
         if (heads.length >= (k === 0 ? 1 : 2) && (!best || heads.length > best.length * (k === 3 ? 3 : 2))) best = heads;
     });
-    if (!best) return pages.map((text, i) => ({ page: i + 1, label: '', text })).filter(p => p.text.trim().length > 15);
+    if (!best) return pages.map((text, i) => ({ page: i + 1, label: '', text, from: 0, to: null })).filter(p => p.text.trim().length > 15);
     return best.map(([n, label], i) => ({
-        page: lines[n][0], label,
+        page: lines[n][0], label, from: lines[n][2], // from: ページの中の何行目からか、to: 同じページにある次の問題の行
+        to: i + 1 < best.length && lines[best[i + 1][0]][0] === lines[n][0] ? lines[best[i + 1][0]][2] : null,
         text: lines.slice(n, i + 1 < best.length ? best[i + 1][0] : n + 60).map(l => l[1]).join('\n')
     })).filter(p => p.text.length > 12);
 }
