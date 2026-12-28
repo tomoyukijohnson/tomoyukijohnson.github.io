@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {'node_modules', '.git', 'fonts', 'en', 'exam'}  # en/: made by tools/make_en.py; exam/: stands alone, links the shared CSS by full address
+SKIP_DIRS = {'node_modules', '.git', 'fonts', 'en'}  # en/: made by tools/make_en.py
 LINK = re.compile(r'((?:href|src|data-href)=")(/?(?:\.\./)*(?:assets/[^"?#]+\.(?:css|js)|fonts/[^"?#/]+\.css|(?:[\w-]+/)*(?:icon|favicon)[\w-]*\.(?:svg|png|ico)))(?:\?v=[0-9a-z]*)?(")')
 # icons too (favicons, home-screen icons, the icons on the game cards): browsers keep
 # them for a long time, so a new icon needs a new address
@@ -40,12 +40,9 @@ def pages():
         copy = p.parent.name == 'ascii' and (p.parent.parent / 'index.html').exists()  # made by tools/make_ascii.py
         if not copy and not SKIP_DIRS.intersection(p.relative_to(ROOT).parts):
             yield p
-    yield from (ROOT / 'exam/index.html', ROOT / 'exam/en/index.html')
 
 
 def stamped(page, html):
-    if 'exam' in page.relative_to(ROOT).parts:  # no stamps there, only the script that loads a broken page again
-        return steady(html)
     def fix(m):
         # a path from the site root (/assets/...) is used where the page can show at any depth (404.html)
         f = (ROOT / m.group(2)[1:] if m.group(2).startswith('/') else page.parent / m.group(2)).resolve()
