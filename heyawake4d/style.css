@@ -334,6 +334,7 @@ body:not([data-view='slices']) .only-slices { display: none; }
 .help .fig-label { font-family: var(--font-text); font-size: 9px; fill: var(--fg); }
 .help .ico { display: inline-flex; flex: none; width: 22px; height: 22px; }
 .help .ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.help .ico .play { display: none; } /* the pause button holds both pictures: here only the bars */
 .help section[data-lang] { display: none; }
 :root[lang='ja'] .help section[data-lang='ja'],
 :root[lang='en'] .help section[data-lang='en'] { display: block; }
