@@ -13,7 +13,8 @@ jump while they load:
     <head>, which starts downloading the one title the reader will see
     (language: titleJ / titleE, dark mode: …D) before anything else.
 And it puts assets/steady.js into the <head> of every page (inline, before the
-stylesheets), so each page appears in one piece, without text or buttons jumping,
+stylesheets), so each page appears in one piece, without text or buttons jumping (and
+loads itself again if a stylesheet or script fails to arrive),
 and links assets/tap.js, so two quick taps never zoom the page on an iPhone.
 Nothing to do by hand: name the files titleJ.svg, titleE.svg, titleJD.svg,
 titleED.svg (any subset) next to the article.
@@ -39,9 +40,12 @@ def pages():
         copy = p.parent.name == 'ascii' and (p.parent.parent / 'index.html').exists()  # made by tools/make_ascii.py
         if not copy and not SKIP_DIRS.intersection(p.relative_to(ROOT).parts):
             yield p
+    yield from (ROOT / 'exam/index.html', ROOT / 'exam/en/index.html')
 
 
 def stamped(page, html):
+    if 'exam' in page.relative_to(ROOT).parts:  # no stamps there, only the script that loads a broken page again
+        return steady(html)
     def fix(m):
         # a path from the site root (/assets/...) is used where the page can show at any depth (404.html)
         f = (ROOT / m.group(2)[1:] if m.group(2).startswith('/') else page.parent / m.group(2)).resolve()
